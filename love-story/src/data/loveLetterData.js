@@ -26,25 +26,69 @@ export const LOVE_LETTER_CONFIG = {
 // Thư mặc định — dùng cho những tháng chưa có thư riêng bên dưới.
 export const defaultMonthlyLetter = {
   id: "monthly-default",
-  title: "Một tháng nữa mình bên nhau 💌",
-  subtitle: "Gửi em, người anh thương nhất",
+  title: "Thêm Một Tháng Có Em 🌙",
+  subtitle: "Gửi em, người anh vẫn muốn thương thật lâu",
   content: `
-    Vậy là chúng ta lại cùng nhau đi qua thêm một tháng nữa rồi.
+    Lại thêm một tháng nữa trôi qua,
+    và mình vẫn ở đây — bên nhau.
 
-    Thời gian trôi nhanh thật, nhưng điều anh thấy may mắn nhất là trong những ngày tháng ấy, anh vẫn có em ở bên cạnh.
+    Có những ngày chẳng có gì đặc biệt,
+    chẳng có những cuộc hẹn thật lớn,
+    chẳng cần một điều gì quá đẹp đẽ.
+    Chỉ là vài câu hỏi han,
+    một tin nhắn chờ nhau,
+    một cái ôm,
+    hay đơn giản là biết rằng
+    cuối một ngày dài vẫn có một người để nhớ về.
 
-    Cảm ơn em vì đã xuất hiện trong cuộc đời anh.
-    Cảm ơn em vì đã cùng anh tạo nên những kỷ niệm thật đẹp.
+    Anh nghĩ,
+    tình yêu có lẽ không nằm ở những điều quá lớn lao.
+    Mà nằm trong cách mình vẫn nhớ đến nhau
+    giữa một ngày rất bình thường.
 
-    Có thể mỗi ngày chúng ta đều bận rộn với những điều riêng,
-    nhưng anh mong rằng chúng ta sẽ luôn dành cho nhau một vị trí thật đặc biệt trong tim.
+    Cảm ơn em
+    vì đã bước vào cuộc đời anh
+    và ở lại lâu hơn anh từng nghĩ.
 
-    Chúc mừng ngày chúng ta gặp nhau tháng này nhé.
+    Cảm ơn những tháng ngày mình đã cùng nhau đi qua,
+    cả những ngày vui,
+    những ngày buồn,
+    những lần giận nhau,
+    và cả những khoảnh khắc
+    chẳng cần nói gì nhưng vẫn hiểu lòng nhau.
+
+    Thời gian rồi sẽ tiếp tục trôi.
+    Một tháng nữa sẽ đến,
+    rồi thêm một tháng nữa.
+
+    Anh chẳng biết tương lai sẽ mang đến cho mình
+    bao nhiêu mùa,
+    bao nhiêu ngày,
+    bao nhiêu lần mình cùng nhau già đi.
+
+    Nhưng nếu được chọn,
+    anh vẫn muốn những tháng ngày sau này
+    có em trong đó.
+
+    Chúc mừng thêm một tháng
+    mình vẫn thương nhau. ❤️
+
+    Mong rằng sau này,
+    khi nhìn lại những ngày tháng hôm nay,
+    chúng ta sẽ mỉm cười và nói:
+
+    "May mà ngày ấy,
+    mình đã không buông tay nhau."
 
     Anh yêu em.
-    Hôm nay, ngày mai và cả những ngày sau nữa. ❤️
+    Không chỉ trong những ngày đặc biệt,
+    mà cả những ngày rất đỗi bình thường.
+
+    Và nếu tình yêu là một hành trình,
+    thì anh vẫn muốn đi tiếp —
+    cùng em.
   `,
-  signature: "Người luôn yêu em Khánh Duy ❤️",
+  signature: "Người vẫn muốn cùng em đi thật lâu — Khánh Duy ❤️",
 };
 
 // Thư riêng theo từng tháng — `month` là 1-12. Tháng nào chưa có ở đây
