@@ -27,6 +27,8 @@ export function useTypewriterSequence(lines, speed = 60, pauseMs = 500) {
   const [completedLines, setCompletedLines] = useState([])
 
   const current = useTypewriter(lines[lineIndex] ?? '', speed, () => {
+    // Danh sách rỗng hoặc đã gõ hết — không đẩy `undefined` vào completedLines.
+    if (lineIndex >= lines.length) return
     setTimeout(() => {
       setCompletedLines((prev) => [...prev, lines[lineIndex]])
       setLineIndex((i) => Math.min(i + 1, lines.length))

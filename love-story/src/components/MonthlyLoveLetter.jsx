@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Mail, MailOpen, X } from 'lucide-react'
 import { useMonthlyAnniversary } from '../hooks/useMonthlyAnniversary'
-import LoveLetterIcon from './LoveLetterIcon'
+import Portal from './ui/Portal'
+
+const EASE = [0.22, 1, 0.36, 1]
 
 // Nội dung thư được viết dạng template string nhiều dòng — tách thành
 // từng đoạn theo dòng trống, gộp khoảng trắng/indent thừa trong mỗi đoạn.
-function parseLetterContent(content) {
+function parseLetterContent(content = '') {
   return content
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.replace(/\s+/g, ' ').trim())
@@ -17,32 +20,21 @@ function LoveLetterButton({ isRead, onClick }) {
     <motion.button
       type="button"
       onClick={onClick}
-      initial={{ opacity: 0, y: 10, scale: 0.9 }}
-      animate={{ opacity: 1, y: [0, -6, 0], scale: 1 }}
-      transition={{
-        opacity: { duration: 0.5 },
-        scale: { duration: 0.5 },
-        y: { duration: 3.2, repeat: Infinity, ease: 'easeInOut' },
-      }}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-      aria-label="Mở lá thư kỷ niệm tháng này"
-      title="Có một lá thư dành cho em 💌"
-      className="glass-card fixed bottom-24 right-5 z-40 flex items-center gap-2 rounded-full py-2 pl-2 pr-3 shadow-lg"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: EASE }}
+      aria-label={isRead ? 'Đọc lại lá thư tháng này' : 'Có một lá thư mới dành cho em'}
+      className="glass flex min-h-12 items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-1.5 shadow-xl transition-transform active:scale-95 sm:pr-4"
     >
       <span
-        className={`relative flex h-9 w-9 items-center justify-center rounded-full bg-rose-500 text-white ${
-          isRead ? '' : 'animate-glow-pulse'
+        className={`relative flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-gold to-rose-400 text-night ${
+          isRead ? '' : 'animate-soft-glow'
         }`}
       >
-        <LoveLetterIcon className="h-4 w-4" />
-        {!isRead && (
-          <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-300 ring-2 ring-[#1a0b1f]" />
-        )}
+        <Mail className="h-4 w-4" aria-hidden="true" />
+        {!isRead && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-plum-900" />}
       </span>
-      <span className="hidden max-w-[10rem] truncate text-xs font-medium text-rose-100 sm:block">
-        Một lá thư dành cho em...
-      </span>
+      <span className="hidden text-sm text-blush sm:block">{isRead ? 'Thư tháng này' : 'Một lá thư cho em…'}</span>
     </motion.button>
   )
 }
@@ -52,11 +44,9 @@ function LoveLetterModal({ letter, onClose, onRead }) {
   const paragraphs = parseLetterContent(letter.content)
 
   useEffect(() => {
-    function handleKey(e) {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', handleKey)
-    return () => window.removeEventListener('keydown', handleKey)
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
   function openEnvelope() {
@@ -69,67 +59,60 @@ function LoveLetterModal({ letter, onClose, onRead }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      transition={{ duration: 0.25 }}
+      role="dialog"
+      aria-modal="true"
+      aria-label={letter.title}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-night/85 p-4 backdrop-blur-md"
       onClick={onClose}
     >
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Đóng lá thư"
-        className="absolute right-4 top-4 z-10 rounded-full bg-white/15 px-3 py-1.5 text-sm text-white hover:bg-white/25 sm:right-6 sm:top-6"
-      >
-        ✕
+      <button type="button" onClick={onClose} aria-label="Đóng lá thư" className="icon-btn glass absolute right-4 top-4 z-10">
+        <X className="h-5 w-5" aria-hidden="true" />
       </button>
 
-      <div className="w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-xl" onClick={(e) => e.stopPropagation()}>
         <AnimatePresence mode="wait">
           {stage === 'envelope' ? (
             <motion.button
               key="envelope"
               type="button"
               onClick={openEnvelope}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.92, filter: 'blur(4px)' }}
-              transition={{ duration: 0.4 }}
-              className="glass-card mx-auto flex w-full max-w-sm flex-col items-center gap-4 rounded-3xl px-8 py-12 text-center"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10, scale: 0.97 }}
+              transition={{ duration: 0.4, ease: EASE }}
+              className="paper group mx-auto flex w-full max-w-sm flex-col items-center gap-4 rounded-[2rem] px-8 py-12 text-center"
             >
-              <span className="animate-glow-pulse flex h-16 w-16 items-center justify-center rounded-full bg-rose-500 text-white">
-                <LoveLetterIcon className="h-7 w-7" />
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-rose-700 text-white shadow-lg transition-transform duration-300 group-hover:scale-105">
+                <MailOpen className="h-7 w-7" aria-hidden="true" />
               </span>
-              <p className="text-sm font-medium text-rose-100">{letter.subtitle}</p>
-              <span className="text-xs text-rose-300">Chạm để mở lá thư</span>
+              <p className="font-display text-xl italic text-ink">{letter.subtitle}</p>
+              <span className="text-xs font-medium uppercase tracking-[0.24em] text-rose-700">Chạm để mở lá thư</span>
             </motion.button>
           ) : (
-            <motion.div
+            <motion.article
               key="letter"
-              initial={{ opacity: 0, scale: 1.08, filter: 'blur(12px)' }}
-              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 0.7, ease: 'easeOut' }}
-              className="glass-card relative flex max-h-[80vh] flex-col overflow-hidden rounded-3xl"
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: EASE }}
+              className="paper flex max-h-[85svh] flex-col overflow-hidden rounded-[1.5rem]"
             >
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-amber-500/10 via-transparent to-rose-500/10" />
-
-              <div className="relative flex flex-1 flex-col gap-5 overflow-y-auto p-6 sm:p-10">
-                <div className="flex flex-col items-center gap-1 text-center">
-                  <span className="text-3xl">💌</span>
-                  <h2 className="mt-1 text-xl font-semibold text-white sm:text-2xl">{letter.title}</h2>
-                  <p className="text-sm italic text-rose-200/80">{letter.subtitle}</p>
-                </div>
-
-                <div className="mx-auto h-px w-16 bg-gradient-to-r from-transparent via-rose-300/50 to-transparent" />
-
-                <div className="space-y-4 text-[15px] italic leading-relaxed text-rose-100/90 sm:text-base">
+              <div className="flex-1 overflow-y-auto px-7 py-10 sm:px-12 sm:py-14">
+                <header className="text-center">
+                  <h2 className="font-display text-3xl font-medium leading-tight text-ink sm:text-4xl">{letter.title}</h2>
+                  {letter.subtitle && <p className="mt-2 font-display text-lg italic text-ink/70">{letter.subtitle}</p>}
+                </header>
+                <div className="mx-auto my-7 h-px w-20 bg-gradient-to-r from-transparent via-rose-700/40 to-transparent" />
+                <div className="space-y-4 font-display text-xl leading-relaxed text-ink/90">
                   {paragraphs.map((paragraph, i) => (
                     <p key={i}>{paragraph}</p>
                   ))}
                 </div>
-
-                <div className="mx-auto h-px w-16 bg-gradient-to-r from-transparent via-rose-300/50 to-transparent" />
-
-                <p className="text-right text-sm font-medium text-rose-300">{letter.signature}</p>
+                {letter.signature && (
+                  <p className="mt-10 text-right font-script text-4xl text-rose-700">{letter.signature}</p>
+                )}
               </div>
-            </motion.div>
+            </motion.article>
           )}
         </AnimatePresence>
       </div>
@@ -141,16 +124,17 @@ export default function MonthlyLoveLetter() {
   const { isActive, letter, isRead, markAsRead } = useMonthlyAnniversary()
   const [open, setOpen] = useState(false)
 
-  if (!isActive) return null
+  if (!isActive || !letter) return null
 
   return (
     <>
       <LoveLetterButton isRead={isRead} onClick={() => setOpen(true)} />
-      <AnimatePresence>
-        {open && (
-          <LoveLetterModal letter={letter} onClose={() => setOpen(false)} onRead={markAsRead} />
-        )}
-      </AnimatePresence>
+      {/* Portal: nút nằm trong cụm nổi z-40, modal phải thoát ra khỏi stacking context đó */}
+      <Portal>
+        <AnimatePresence>
+          {open && <LoveLetterModal letter={letter} onClose={() => setOpen(false)} onRead={markAsRead} />}
+        </AnimatePresence>
+      </Portal>
     </>
   )
 }

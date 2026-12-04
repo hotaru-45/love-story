@@ -1,26 +1,34 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Feather, Gauge, Lock, Music, PenLine, X } from 'lucide-react'
 import { usePreferences } from '../hooks/preferencesContext'
 import ContentSettingsEditor from './ContentSettingsEditor'
 
-function Toggle({ label, checked, onChange }) {
+function Toggle({ icon: Icon, label, description, checked, onChange }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center justify-between rounded-2xl bg-white/10 px-4 py-3 text-left"
+      className="flex w-full items-center gap-4 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-white/5"
     >
-      <span className="text-sm text-rose-100">{label}</span>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/5 text-rose-300">
+        <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] text-blush">{label}</span>
+        {description && <span className="mt-0.5 block text-xs leading-relaxed text-dusk">{description}</span>}
+      </span>
       <span
-        className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors ${
-          checked ? 'bg-rose-500' : 'bg-white/20'
+        aria-hidden="true"
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${
+          checked ? 'bg-rose-500' : 'bg-white/15'
         }`}
       >
         <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
-            checked ? 'translate-x-5' : 'translate-x-0.5'
+          className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ease-out ${
+            checked ? 'translate-x-6' : 'translate-x-1'
           }`}
         />
       </span>
@@ -29,68 +37,84 @@ function Toggle({ label, checked, onChange }) {
 }
 
 export default function SettingsPanel({ onClose, onRelock }) {
-  const { music, reducedMotion, performanceMode, setMusic, setReducedMotion, setPerformanceMode } =
-    usePreferences()
+  const { music, reducedMotion, performanceMode, setMusic, setReducedMotion, setPerformanceMode } = usePreferences()
   const [contentEditorOpen, setContentEditorOpen] = useState(false)
+
+  useEffect(() => {
+    if (contentEditorOpen) return
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose, contentEditorOpen])
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3"
+      transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-night/80 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
     >
       <motion.div
-        initial={{ scale: 0.92, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.95, opacity: 0 }}
-        className="glass-card flex w-full max-w-sm flex-col gap-3 rounded-3xl p-5"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-title"
+        initial={{ y: 40, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 30, opacity: 0 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-md rounded-t-[2rem] bg-plum-900 p-3 pb-[max(1rem,env(safe-area-inset-bottom))] ring-1 ring-white/10 sm:rounded-[2rem] sm:p-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">⚙️ Cài đặt</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full bg-white/15 px-3 py-1 text-sm text-white hover:bg-white/25"
-          >
-            ✕
+        <div className="flex items-center justify-between px-3 pb-2 pt-2">
+          <h3 id="settings-title" className="font-display text-2xl text-blush">
+            Cài đặt
+          </h3>
+          <button type="button" onClick={onClose} aria-label="Đóng cài đặt" className="icon-btn text-mist">
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <Toggle label="🎵 Nhạc nền" checked={music} onChange={setMusic} />
-        <Toggle label="🐢 Giảm hiệu ứng động" checked={reducedMotion} onChange={setReducedMotion} />
-        <Toggle
-          label="📱 Chế độ tiết kiệm hiệu năng"
-          checked={performanceMode}
-          onChange={setPerformanceMode}
-        />
+        <div className="flex flex-col">
+          <Toggle icon={Music} label="Nhạc nền" description="Hiện nút phát nhạc ở góc màn hình" checked={music} onChange={setMusic} />
+          <Toggle
+            icon={Feather}
+            label="Giảm hiệu ứng động"
+            description="Tắt chuyển động, phù hợp khi dễ chóng mặt"
+            checked={reducedMotion}
+            onChange={setReducedMotion}
+          />
+          <Toggle
+            icon={Gauge}
+            label="Tiết kiệm hiệu năng"
+            description="Bớt hiệu ứng mờ kính, mượt hơn trên máy yếu"
+            checked={performanceMode}
+            onChange={setPerformanceMode}
+          />
+        </div>
 
-        <button
-          type="button"
-          onClick={() => setContentEditorOpen(true)}
-          className="rounded-full bg-white/10 px-4 py-3 text-sm font-medium text-rose-100 hover:bg-white/20"
-        >
-          ✏️ Chỉnh sửa nội dung
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            onClose()
-            onRelock?.()
-          }}
-          className="mt-2 rounded-full bg-rose-500/90 px-4 py-2.5 text-sm font-medium text-white hover:bg-rose-600"
-        >
-          🔒 Khoá lại
-        </button>
+        <div className="mt-3 flex flex-col gap-2 border-t border-white/8 px-1 pt-4">
+          <button type="button" onClick={() => setContentEditorOpen(true)} className="btn-ghost w-full">
+            <PenLine className="h-4 w-4" aria-hidden="true" />
+            Chỉnh sửa nội dung
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onClose()
+              onRelock?.()
+            }}
+            className="btn-ghost w-full !border-rose-400/30 !text-rose-200 hover:!bg-rose-500/15"
+          >
+            <Lock className="h-4 w-4" aria-hidden="true" />
+            Khoá lại trang
+          </button>
+        </div>
       </motion.div>
 
       <AnimatePresence>
-        {contentEditorOpen && (
-          <ContentSettingsEditor onClose={() => setContentEditorOpen(false)} />
-        )}
+        {contentEditorOpen && <ContentSettingsEditor onClose={() => setContentEditorOpen(false)} />}
       </AnimatePresence>
     </motion.div>
   )

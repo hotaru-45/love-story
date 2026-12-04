@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { CloudOff, Heart, RotateCcw } from 'lucide-react'
 import { LoveStoryDataContext } from '../hooks/loveStoryDataContext'
 import {
   fetchLoveStoryPage,
@@ -165,10 +166,16 @@ export default function LoveStoryDataProvider({ children }) {
 
   if (loading && !page) {
     return (
-      <div className="flex min-h-svh w-full items-center justify-center bg-gradient-to-b from-[#1a0b1f] via-[#2b1030] to-[#1a0b1f] text-rose-100">
-        <div className="flex flex-col items-center gap-3">
-          <span className="text-3xl animate-pulse">❤️</span>
-          <p className="text-sm text-rose-200/80">Đang tải kỷ niệm của hai người...</p>
+      <div
+        role="status"
+        className="flex min-h-svh w-full items-center justify-center bg-night px-6 text-blush"
+      >
+        <div className="flex flex-col items-center gap-5">
+          <Heart className="h-8 w-8 animate-pulse text-rose-400" fill="currentColor" aria-hidden="true" />
+          <p className="font-display text-xl italic text-mist">Đang mở lại kỷ niệm của hai người…</p>
+          <p className="max-w-xs text-center text-xs text-dusk">
+            Lần đầu có thể mất vài chục giây vì máy chủ đang thức dậy.
+          </p>
         </div>
       </div>
     )
@@ -176,14 +183,18 @@ export default function LoveStoryDataProvider({ children }) {
 
   if (error && !page) {
     return (
-      <div className="flex min-h-svh w-full items-center justify-center bg-gradient-to-b from-[#1a0b1f] via-[#2b1030] to-[#1a0b1f] px-6 text-center text-rose-100">
-        <div className="flex flex-col items-center gap-3">
-          <p className="text-sm text-rose-200/80">Không thể tải dữ liệu: {error}</p>
-          <button
-            type="button"
-            onClick={load}
-            className="rounded-full bg-rose-500 px-5 py-2 text-sm font-medium text-white hover:bg-rose-600"
-          >
+      <div role="alert" className="flex min-h-svh w-full items-center justify-center bg-night px-6 text-center text-blush">
+        <div className="flex max-w-sm flex-col items-center gap-4">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-500/10 text-rose-300">
+            <CloudOff className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <h1 className="font-display text-3xl">Chưa kết nối được</h1>
+          <p className="text-sm leading-relaxed text-mist">
+            Máy chủ đang bận hoặc mất kết nối. Thử lại sau giây lát nhé.
+          </p>
+          <p className="break-all rounded-xl bg-white/5 px-3 py-2 font-mono text-xs text-dusk">{error}</p>
+          <button type="button" onClick={load} className="btn-primary mt-2">
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Thử lại
           </button>
         </div>

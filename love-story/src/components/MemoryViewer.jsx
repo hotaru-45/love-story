@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { moodMeta } from '../data/moodMeta'
+import { BookOpen, NotebookPen, X, ZoomIn, ZoomOut } from 'lucide-react'
+import { getMood } from '../data/moodMeta'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 
-const EMOTION_STOPS = ['😢', '😐', '🙂', '😄', '🥰']
+const EMOTION_LABELS = ['Buồn', 'Bình thường', 'Vui', 'Rất vui', 'Hạnh phúc']
+const EASE = [0.22, 1, 0.36, 1]
 
 export default function MemoryViewer({ story, onClose }) {
   const [zoomed, setZoomed] = useState(false)
@@ -11,12 +13,19 @@ export default function MemoryViewer({ story, onClose }) {
   const [draftNote, setDraftNote] = useState('')
   const [notesByStory, setNotesByStory] = useLocalStorage('love-story-notes', {})
   const [emotionByStory, setEmotionByStory] = useLocalStorage('love-story-emotions', {})
-  const theme = moodMeta[story.mood]
+  const theme = getMood(story.mood)
   const notes = notesByStory[story.id] || []
   const emotion = emotionByStory[story.id] ?? 50
-  const emotionEmoji = EMOTION_STOPS[Math.min(4, Math.floor(emotion / 20))]
+  const emotionLabel = EMOTION_LABELS[Math.min(4, Math.floor(emotion / 20))]
 
-  function saveNote() {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  function saveNote(e) {
+    e.preventDefault()
     if (!draftNote.trim()) return
     setNotesByStory((prev) => ({
       ...prev,
@@ -25,64 +34,65 @@ export default function MemoryViewer({ story, onClose }) {
     setDraftNote('')
   }
 
+  function removeNote(index) {
+    setNotesByStory((prev) => ({
+      ...prev,
+      [story.id]: (prev[story.id] || []).filter((_, i) => i !== index),
+    }))
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 backdrop-blur-sm sm:p-6"
+      transition={{ duration: 0.2 }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="memory-viewer-title"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-night/85 backdrop-blur-md sm:items-center sm:p-6"
       onClick={onClose}
     >
       <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.92, opacity: 0 }}
-        className="glass-card flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-3xl"
+        initial={{ y: 40, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 30, opacity: 0 }}
+        transition={{ duration: 0.35, ease: EASE }}
+        className="flex max-h-[92svh] w-full max-w-lg flex-col overflow-hidden rounded-t-[2rem] bg-plum-900 ring-1 ring-white/10 sm:rounded-[2rem]"
         onClick={(e) => e.stopPropagation()}
       >
-        <motion.div
-          drag="y"
-          dragConstraints={{ top: 0, bottom: 0 }}
-          dragElastic={0.4}
-          onDragEnd={(_, info) => {
-            if (info.offset.y > 80) onClose()
-          }}
-          className="flex w-full cursor-grab justify-center py-2 active:cursor-grabbing sm:hidden"
-        >
-          <span className="h-1.5 w-12 rounded-full bg-white/30" />
-        </motion.div>
-
-        <div className="relative h-72 w-full overflow-hidden">
+        <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden">
           <motion.div
             animate={{ scale: zoomed ? 2 : 1 }}
             drag={zoomed}
-            dragConstraints={{ left: -120, right: 120, top: -120, bottom: 120 }}
-            dragElastic={0.2}
-            transition={{ duration: 0.3 }}
-            onClick={() => !zoomed && setZoomed(true)}
-            className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${theme.gradient} text-7xl ${
+            dragConstraints={{ left: -160, right: 160, top: -120, bottom: 120 }}
+            dragElastic={0.15}
+            transition={{ duration: 0.35, ease: EASE }}
+            onDoubleClick={() => setZoomed((z) => !z)}
+            className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${theme.gradient} ${
               zoomed ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
             }`}
           >
             {story.image ? (
-              <img
-                src={story.image}
-                alt={story.title}
-                loading="lazy"
-                className="h-full w-full object-cover"
-              />
+              <img src={story.image} alt={story.title} draggable={false} className="h-full w-full object-cover" />
             ) : (
-              theme.emoji
+              <theme.Icon className="h-16 w-16 text-white/80" strokeWidth={1.25} aria-hidden="true" />
             )}
           </motion.div>
 
-          <button
-            type="button"
-            onClick={() => setZoomed((z) => !z)}
-            className="absolute right-3 top-3 rounded-full bg-black/40 px-2 py-1 text-[11px] text-white hover:bg-black/60"
-          >
-            {zoomed ? 'Thu nhỏ' : 'Bấm để zoom'}
-          </button>
+          <div className="absolute right-3 top-3 flex gap-2">
+            <button
+              type="button"
+              onClick={() => setZoomed((z) => !z)}
+              aria-label={zoomed ? 'Thu nhỏ ảnh' : 'Phóng to ảnh'}
+              className="icon-btn glass"
+            >
+              {zoomed ? <ZoomOut className="h-4 w-4" aria-hidden="true" /> : <ZoomIn className="h-4 w-4" aria-hidden="true" />}
+            </button>
+            <button type="button" onClick={onClose} aria-label="Đóng" className="icon-btn glass">
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
 
           <AnimatePresence>
             {showStory && (
@@ -90,8 +100,8 @@ export default function MemoryViewer({ story, onClose }) {
                 initial={{ y: '100%' }}
                 animate={{ y: 0 }}
                 exit={{ y: '100%' }}
-                transition={{ duration: 0.3, ease: 'easeOut' }}
-                className="absolute inset-x-0 bottom-0 max-h-full overflow-y-auto bg-black/70 p-4 text-sm leading-relaxed text-rose-50 backdrop-blur-md"
+                transition={{ duration: 0.35, ease: EASE }}
+                className="absolute inset-x-0 bottom-0 max-h-full overflow-y-auto bg-night/85 p-5 text-[15px] leading-relaxed text-blush backdrop-blur-md"
               >
                 {story.content}
               </motion.div>
@@ -99,73 +109,80 @@ export default function MemoryViewer({ story, onClose }) {
           </AnimatePresence>
         </div>
 
-        <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-5">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-white">{story.title}</h3>
-            <span className="text-xs text-rose-200/80">{story.date}</span>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-6">
+          <div>
+            <p className="text-xs uppercase tracking-[0.24em] text-gold">{story.date}</p>
+            <h3 id="memory-viewer-title" className="mt-1 font-display text-3xl leading-tight text-blush">
+              {story.title}
+            </h3>
             <button
               type="button"
               onClick={() => setShowStory((s) => !s)}
-              className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium text-rose-100 hover:bg-white/25"
+              aria-expanded={showStory}
+              className="btn-ghost mt-4"
             >
-              {showStory ? 'Ẩn câu chuyện' : '❓ Chuyện gì đã xảy ra hôm đó?'}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium text-rose-100 hover:bg-white/25"
-            >
-              ✕ Đóng
+              <BookOpen className="h-4 w-4 text-rose-300" aria-hidden="true" />
+              {showStory ? 'Ẩn câu chuyện' : 'Chuyện gì đã xảy ra hôm đó?'}
             </button>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <p className="text-xs font-medium uppercase tracking-wide text-rose-200/70">
-              Ký ức này khiến bạn cảm thấy...
-            </p>
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">{emotionEmoji}</span>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={emotion}
-                onChange={(e) =>
-                  setEmotionByStory((prev) => ({ ...prev, [story.id]: Number(e.target.value) }))
-                }
-                className="flex-1 accent-rose-500"
-              />
-            </div>
+          <div>
+            <label htmlFor="emotion-range" className="flex items-center justify-between text-sm text-mist">
+              <span>Ký ức này khiến bạn thấy…</span>
+              <span className="font-medium text-rose-200">{emotionLabel}</span>
+            </label>
+            <input
+              id="emotion-range"
+              type="range"
+              min={0}
+              max={100}
+              value={emotion}
+              aria-valuetext={emotionLabel}
+              onChange={(e) => setEmotionByStory((prev) => ({ ...prev, [story.id]: Number(e.target.value) }))}
+              className="mt-3 h-11 w-full cursor-pointer accent-rose-500"
+            />
           </div>
 
-          <div className="mt-1 flex flex-col gap-2">
-            <p className="text-xs font-medium uppercase tracking-wide text-rose-200/70">
-              Ghi chú của bạn (lưu trên máy này)
+          <div>
+            <p className="flex items-center gap-2 text-sm text-mist">
+              <NotebookPen className="h-4 w-4 text-gold" aria-hidden="true" />
+              Ghi chú của bạn <span className="text-dusk">(lưu trên máy này)</span>
             </p>
-            {notes.map((note, i) => (
-              <p key={i} className="rounded-xl bg-white/10 px-3 py-2 text-sm text-rose-100">
-                📝 {note}
-              </p>
-            ))}
-            <div className="flex gap-2">
+            {notes.length > 0 && (
+              <ul className="mt-3 flex flex-col gap-2">
+                {notes.map((note, i) => (
+                  <li
+                    key={i}
+                    className="group flex items-start justify-between gap-2 rounded-2xl bg-white/5 py-2.5 pl-4 pr-1 text-[15px] text-blush"
+                  >
+                    <span className="py-1">{note}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeNote(i)}
+                      aria-label="Xoá ghi chú"
+                      className="icon-btn h-9 w-9 text-dusk hover:text-rose-300"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <form onSubmit={saveNote} className="mt-3 flex gap-2">
+              <label htmlFor="memory-note" className="sr-only">
+                Ghi chú mới
+              </label>
               <input
+                id="memory-note"
                 value={draftNote}
                 onChange={(e) => setDraftNote(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && saveNote()}
-                placeholder="Thêm một note nhỏ về ký ức này..."
-                className="flex-1 rounded-full bg-white/10 px-4 py-2 text-sm text-white placeholder:text-rose-200/50 focus:outline-none"
+                placeholder="Một note nhỏ về ký ức này..."
+                className="field"
               />
-              <button
-                type="button"
-                onClick={saveNote}
-                className="rounded-full bg-rose-500 px-4 py-2 text-sm font-medium text-white hover:bg-rose-600"
-              >
+              <button type="submit" className="btn-primary shrink-0 px-5" disabled={!draftNote.trim()}>
                 Lưu
               </button>
-            </div>
+            </form>
           </div>
         </div>
       </motion.div>

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
 
 function getElapsed(startDate) {
   const start = new Date(startDate).getTime()
+  if (Number.isNaN(start)) return null
   const diff = Math.max(0, Date.now() - start)
 
   return {
@@ -14,26 +14,11 @@ function getElapsed(startDate) {
   }
 }
 
-function TimeUnit({ value, label, beat }) {
-  return (
-    <div className="flex flex-col items-center rounded-2xl border border-white/20 bg-white/10 px-3 py-3 backdrop-blur-md sm:px-5 sm:py-4">
-      <motion.span
-        key={beat}
-        initial={{ scale: 1.15 }}
-        animate={{ scale: 1 }}
-        transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="text-2xl font-semibold text-rose-100 sm:text-4xl"
-      >
-        {String(value).padStart(2, '0')}
-      </motion.span>
-      <span className="mt-1 text-[11px] uppercase tracking-wide text-rose-200/80 sm:text-xs">
-        {label}
-      </span>
-    </div>
-  )
-}
+const pad = (n) => String(n).padStart(2, '0')
 
-export default function LoveCounter({ compact = false }) {
+// Số ngày là con số chính (to, serif); giờ/phút/giây là phụ. Dùng
+// tabular-nums để chữ số không nhảy bề ngang mỗi giây.
+export default function LoveCounter() {
   const { coupleInfo } = useLoveStoryData()
   const [elapsed, setElapsed] = useState(() => getElapsed(coupleInfo.startDate))
 
@@ -42,20 +27,30 @@ export default function LoveCounter({ compact = false }) {
     return () => clearInterval(id)
   }, [coupleInfo.startDate])
 
+  if (!elapsed) return null
+
   return (
-    <div className="animate-glow-pulse flex flex-col items-center gap-3 rounded-3xl p-4">
-      {!compact && (
-        <span key={elapsed.seconds} className="animate-pulse-once text-3xl">
-          💓
+    <div className="mx-auto flex w-fit flex-col items-center gap-4 sm:flex-row sm:gap-8">
+      <div className="flex items-baseline gap-3">
+        <span className="font-display text-6xl font-medium lining-nums tabular-nums leading-none text-blush sm:text-7xl">
+          {elapsed.days.toLocaleString('vi-VN')}
         </span>
-      )}
-      <div
-        className={`grid grid-cols-4 gap-2 sm:gap-4 ${compact ? 'max-w-xs' : 'max-w-md'} mx-auto`}
-      >
-        <TimeUnit value={elapsed.days} label="Ngày" beat={`d${elapsed.seconds}`} />
-        <TimeUnit value={elapsed.hours} label="Giờ" beat={`h${elapsed.seconds}`} />
-        <TimeUnit value={elapsed.minutes} label="Phút" beat={`m${elapsed.seconds}`} />
-        <TimeUnit value={elapsed.seconds} label="Giây" beat={`s${elapsed.seconds}`} />
+        <span className="text-sm uppercase tracking-[0.25em] text-mist">ngày</span>
+      </div>
+
+      <span aria-hidden="true" className="hidden h-12 w-px bg-white/15 sm:block" />
+
+      <div className="flex items-center gap-5">
+        {[
+          ['giờ', elapsed.hours],
+          ['phút', elapsed.minutes],
+          ['giây', elapsed.seconds],
+        ].map(([label, value]) => (
+          <div key={label} className="flex flex-col items-center">
+            <span className="font-display text-3xl lining-nums tabular-nums leading-none text-blush">{pad(value)}</span>
+            <span className="mt-1.5 text-xs uppercase tracking-[0.2em] text-dusk">{label}</span>
+          </div>
+        ))}
       </div>
     </div>
   )

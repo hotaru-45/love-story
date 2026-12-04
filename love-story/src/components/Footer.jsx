@@ -1,28 +1,27 @@
-import { useState } from 'react'
-import { AnimatePresence } from 'framer-motion'
+import { Heart, Settings } from 'lucide-react'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
-import SettingsPanel from './SettingsPanel'
 
-export default function Footer({ onRelock }) {
-  const { footerInfo } = useLoveStoryData()
-  const [settingsOpen, setSettingsOpen] = useState(false)
+export default function Footer({ onOpenSettings }) {
+  const { footerInfo, coupleInfo } = useLoveStoryData()
 
   return (
-    <footer className="flex flex-col items-center gap-3 px-6 py-10 text-center text-sm text-rose-200/70">
-      <p>Thực hiện với ❤️ bởi {footerInfo.madeBy}</p>
-      <button
-        type="button"
-        onClick={() => setSettingsOpen(true)}
-        className="rounded-full bg-white/10 px-4 py-1.5 text-xs font-medium text-rose-100 hover:bg-white/20"
-      >
-        ⚙️ Cài đặt
-      </button>
-
-      <AnimatePresence>
-        {settingsOpen && (
-          <SettingsPanel onClose={() => setSettingsOpen(false)} onRelock={onRelock} />
-        )}
-      </AnimatePresence>
+    <footer className="relative z-10 border-t border-white/5 px-6 pb-28 pt-14 text-center">
+      <p className="font-script text-4xl text-gradient-rose">
+        {coupleInfo.person1} &amp; {coupleInfo.person2}
+      </p>
+      {footerInfo.madeBy && (
+        <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-dusk">
+          Thực hiện với
+          <Heart className="h-3.5 w-3.5 text-rose-400" fill="currentColor" aria-label="tình yêu" />
+          bởi <span className="text-mist">{footerInfo.madeBy}</span>
+        </p>
+      )}
+      <div className="mt-6">
+        <button type="button" onClick={onOpenSettings} className="btn-ghost">
+          <Settings className="h-4 w-4" aria-hidden="true" />
+          Cài đặt
+        </button>
+      </div>
     </footer>
   )
 }

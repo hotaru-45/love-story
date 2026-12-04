@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
+import { X } from 'lucide-react'
 import {
   App as AntdApp,
   Tabs,
@@ -344,28 +345,33 @@ export default function ContentSettingsEditor({ onClose }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-3 sm:p-6"
-      onClick={onClose}
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-night/85 p-3 backdrop-blur-sm sm:p-6"
+      onClick={(e) => {
+        e.stopPropagation()
+        onClose()
+      }}
     >
       <motion.div
-        initial={{ scale: 0.95, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.97, opacity: 0 }}
-        className="glass-card flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl p-5 sm:p-6"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="content-editor-title"
+        initial={{ y: 24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 16, opacity: 0 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="flex max-h-[90svh] w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] bg-plum-900 p-3 ring-1 ring-white/10 sm:p-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-white">✏️ Chỉnh sửa nội dung</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full bg-white/15 px-3 py-1 text-sm text-white hover:bg-white/25"
-          >
-            ✕
+        <div className="flex items-center justify-between px-3 pb-3 pt-1">
+          <h3 id="content-editor-title" className="font-display text-2xl text-blush">
+            Chỉnh sửa nội dung
+          </h3>
+          <button type="button" onClick={onClose} aria-label="Đóng" className="icon-btn text-mist">
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="overflow-y-auto rounded-2xl bg-white p-4">
+        <div className="overflow-y-auto rounded-3xl bg-white p-4 sm:p-5">
           <Tabs
             items={[
               { key: 'general', label: 'Thông tin chung', children: <GeneralSettingsForm onClose={onClose} /> },

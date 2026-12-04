@@ -3,13 +3,14 @@ import { AnimatePresence } from 'framer-motion'
 import { usePreferences } from '../hooks/preferencesContext'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
 import FloatingHearts from '../components/FloatingHearts'
+import TopNav from '../components/TopNav'
 import HomeIntro from '../components/HomeIntro'
 import UnlockSystem from '../components/UnlockSystem'
 import ScrollDepthUnlocker from '../components/ScrollDepthUnlocker'
 import MusicToggle from '../components/MusicToggle'
 import MonthlyLoveLetter from '../components/MonthlyLoveLetter'
 import Footer from '../components/Footer'
-import LogoutButton from '../components/LogoutButton'
+import SettingsPanel from '../components/SettingsPanel'
 
 const StoryEngine = lazy(() => import('../components/StoryEngine'))
 const TimelineMap = lazy(() => import('../components/TimelineMap'))
@@ -19,27 +20,34 @@ const FinalLetter = lazy(() => import('../components/FinalLetter'))
 const StoryViewer = lazy(() => import('../components/StoryViewer'))
 const MemoryAssistant = lazy(() => import('../components/MemoryAssistant'))
 
+// Giữ chỗ đúng chiều cao gần đúng để tránh layout shift khi chunk tải xong.
 function SectionSkeleton() {
   return (
-    <div className="mx-auto my-10 h-40 w-full max-w-3xl animate-pulse rounded-3xl bg-white/5" />
+    <div className="mx-auto my-24 w-full max-w-5xl px-6" aria-hidden="true">
+      <div className="mx-auto h-4 w-24 animate-pulse rounded-full bg-white/5" />
+      <div className="mx-auto mt-4 h-10 w-72 animate-pulse rounded-full bg-white/5" />
+      <div className="mt-12 h-72 w-full animate-pulse rounded-[2rem] bg-white/[0.04]" />
+    </div>
   )
 }
 
 export default function Experience({ onRelock }) {
   const { stories } = useLoveStoryData()
   const [storyIndex, setStoryIndex] = useState(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const { lite } = usePreferences()
 
   return (
-    <div
-      className={`relative min-h-svh overflow-x-hidden bg-gradient-to-b from-[#1a0b1f] via-[#2b1030] to-[#1a0b1f] ${
-        lite ? 'lite-mode' : ''
-      }`}
-    >
+    <div className={`relative min-h-svh overflow-x-clip bg-night text-blush ${lite ? 'lite-mode' : ''}`}>
+      {/* Ánh sáng nền tĩnh — rẻ hơn nhiều so với blob động */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(60%_40%_at_15%_10%,rgba(190,18,60,0.14),transparent),radial-gradient(50%_40%_at_90%_70%,rgba(230,196,138,0.07),transparent)]"
+      />
       <FloatingHearts />
-      <LogoutButton onRelock={onRelock} />
+      <TopNav onOpenSettings={() => setSettingsOpen(true)} onRelock={onRelock} />
 
-      <div className="relative z-10">
+      <main className="relative z-10">
         <HomeIntro />
         <Suspense fallback={<SectionSkeleton />}>
           <StoryEngine onOpen={setStoryIndex} />
@@ -60,17 +68,29 @@ export default function Experience({ onRelock }) {
         <Suspense fallback={<SectionSkeleton />}>
           <FinalLetter />
         </Suspense>
-        <Footer onRelock={onRelock} />
-      </div>
+      </main>
+      <Footer onOpenSettings={() => setSettingsOpen(true)} />
 
-      <MusicToggle />
-      <MonthlyLoveLetter />
+      {/* Cụm nút nổi góc phải dưới: thư tháng (nếu có) + nhạc */}
+      <div
+        className="fixed bottom-5 right-4 z-40 flex flex-col items-end gap-3 sm:right-6"
+        style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        <MonthlyLoveLetter />
+        <MusicToggle />
+      </div>
       <Suspense fallback={null}>
         <MemoryAssistant onOpenStory={setStoryIndex} />
       </Suspense>
 
       <AnimatePresence>
-        {storyIndex !== null && (
+        {settingsOpen && (
+          <SettingsPanel onClose={() => setSettingsOpen(false)} onRelock={onRelock} />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {storyIndex !== null && stories[storyIndex] && (
           <Suspense fallback={null}>
             <StoryViewer
               stories={stories}

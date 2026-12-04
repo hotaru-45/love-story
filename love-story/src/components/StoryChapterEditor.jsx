@@ -37,7 +37,7 @@ function MoodSelector({ value, onChange }) {
                 : 'border-gray-200 bg-white text-gray-500 hover:border-rose-200 hover:bg-rose-50/60'
             }`}
           >
-            <span>{meta.emoji}</span>
+            <meta.Icon className="h-4 w-4" aria-hidden="true" />
             <span>{meta.label}</span>
           </button>
         )

@@ -8,7 +8,25 @@ import LoveStoryDataProvider from './components/LoveStoryDataProvider'
 import Login from './pages/Login'
 import Experience from './pages/Experience'
 import { usePreferences } from './hooks/preferencesContext'
+import viVN from 'antd/locale/vi_VN'
 import { clearAuthenticated, isAuthenticated, AUTH_EXPIRED_EVENT } from './utils/auth'
+
+// Token antd đồng bộ với design system trong styles/index.css (rose-600 đạt
+// tương phản 4.5:1 với chữ trắng; font Be Vietnam Pro).
+const APP_THEME = {
+  token: {
+    colorPrimary: '#e11d48',
+    colorLink: '#e11d48',
+    borderRadius: 14,
+    fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+    controlHeight: 40,
+    controlHeightLG: 48,
+  },
+  components: {
+    Button: { primaryShadow: 'none', fontWeight: 500 },
+    Modal: { borderRadiusLG: 24 },
+  },
+}
 
 // Lắng nghe sự kiện phát ra khi API phát hiện token hết hạn (xem
 // `utils/auth.js#notifyAuthExpired`) và điều hướng về trang Login thay vì để
@@ -44,7 +62,7 @@ function HomeRoute() {
   }
 
   return (
-    <ConfigProvider theme={{ token: { colorPrimary: '#fb7185', borderRadius: 16 } }}>
+    <ConfigProvider theme={APP_THEME} locale={viVN}>
       <AntdApp>
         <LoveStoryDataProvider>
           <UnlockProvider>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { Pause, Play } from 'lucide-react'
 import { usePreferences } from '../hooks/preferencesContext'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
 
@@ -19,41 +19,44 @@ export default function MusicToggle() {
     }
   }, [playing, music])
 
-  if (!music) return null
+  if (!music || !musicSrc) return null
 
   return (
     <>
-      <audio ref={audioRef} src={musicSrc} loop />
-      <motion.button
+      <audio ref={audioRef} src={musicSrc} loop preload="none" />
+      <button
         type="button"
         onClick={() => setPlaying((p) => !p)}
-        whileTap={{ scale: 0.95 }}
-        aria-label={playing ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
-        className="glass-card fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full px-3 py-2 shadow-lg"
+        aria-label={playing ? 'Tạm dừng nhạc nền' : 'Phát nhạc nền'}
+        aria-pressed={playing}
+        className="glass flex min-h-12 items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-1.5 shadow-xl transition-transform active:scale-95 sm:pr-4"
       >
         <span
-          className={`flex h-9 w-9 items-center justify-center rounded-full bg-rose-500 text-base text-white ${
-            playing ? 'animate-pulse-once' : ''
+          className={`flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-rose-700 text-white ${
+            playing ? 'animate-soft-glow' : ''
           }`}
         >
-          {playing ? '⏸' : '▶'}
+          {playing ? (
+            <Pause className="h-4 w-4" fill="currentColor" aria-hidden="true" />
+          ) : (
+            <Play className="ml-0.5 h-4 w-4" fill="currentColor" aria-hidden="true" />
+          )}
         </span>
-        <span className="hidden max-w-[9rem] truncate text-xs font-medium text-rose-100 sm:block">
-          {playing ? trackTitle : 'Nhạc nền'}
+        <span className="hidden max-w-[10rem] truncate text-sm text-blush sm:block">
+          {playing ? trackTitle || 'Đang phát' : 'Nhạc nền'}
         </span>
-        <span className="hidden items-end gap-0.5 pr-1 sm:flex">
-          {[0, 1, 2].map((bar) => (
-            <span
-              key={bar}
-              className="w-0.5 rounded-full bg-rose-200"
-              style={{
-                height: playing ? undefined : '20%',
-                animation: playing ? `waveform 0.7s ease-in-out ${bar * 0.15}s infinite` : 'none',
-              }}
-            />
-          ))}
-        </span>
-      </motion.button>
+        {playing && (
+          <span className="hidden h-3.5 items-end gap-0.5 sm:flex" aria-hidden="true">
+            {[0, 1, 2].map((bar) => (
+              <span
+                key={bar}
+                className="waveform-bar h-full w-0.5 rounded-full bg-rose-300"
+                style={{ animationDelay: `${bar * 0.15}s` }}
+              />
+            ))}
+          </span>
+        )}
+      </button>
     </>
   )
 }

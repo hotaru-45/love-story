@@ -1,72 +1,276 @@
+/* antd (StyleProvider layer) nằm giữa base và utilities của Tailwind */
+@layer theme, base, antd, components, utilities;
 @import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   Design system "Midnight Rose" — nền tối ấm, nhấn hồng rose + vàng gold.
+   Tạo bằng skill ui-ux-pro-max (pattern Scroll-Triggered Storytelling).
+   Mọi màu dùng trong component đi qua token dưới đây (bg-night, text-mist...).
+   ------------------------------------------------------------------ */
+@theme {
+  --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-script: 'Great Vibes', 'Cormorant Garamond', cursive;
+
+  --color-night: #0d0a10;
+  --color-plum-950: #120d16;
+  --color-plum-900: #18111d;
+  --color-plum-800: #211727;
+  --color-plum-700: #2e2035;
+
+  /* Văn bản trên nền tối — đều đạt ≥ 4.5:1 so với --color-night */
+  --color-blush: #f6e9ee;
+  --color-mist: #cdbcc7;
+  --color-dusk: #a08d99;
+
+  --color-gold: #e6c48a;
+  --color-gold-soft: #f3dfb8;
+
+  /* Giấy thư */
+  --color-paper: #fbf6ee;
+  --color-ink: #3a2a30;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  background: #1a0b1f;
+  font-family: var(--font-sans);
+  background: var(--color-night);
+  color: var(--color-blush);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(251, 113, 133, 0.35);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Trình duyệt tự điền (autofill) tô nền xanh nhạt — giữ đúng màu nền tối */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-blush);
+  caret-color: var(--color-blush);
+  -webkit-box-shadow: 0 0 0 1000px #1c1520 inset;
+  transition: background-color 9999s ease-out 0s;
 }
 
 ::-webkit-scrollbar {
   width: 8px;
 }
+::-webkit-scrollbar-track {
+  background: var(--color-night);
+}
 ::-webkit-scrollbar-thumb {
-  background: rgba(244, 114, 182, 0.4);
+  background: rgba(251, 113, 133, 0.35);
   border-radius: 999px;
 }
 
-@keyframes heartbeat {
-  0%, 100% { transform: scale(1); }
-  15% { transform: scale(1.18); }
-  30% { transform: scale(1); }
-  45% { transform: scale(1.12); }
-  60% { transform: scale(1); }
+/* ---------- Bề mặt dùng chung ---------- */
+/* Trong @layer components để class Tailwind (md:hidden, !px-3…) ghi đè được. */
+@layer components {
+
+.surface {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.05) inset, 0 24px 60px -30px rgba(0, 0, 0, 0.7);
 }
 
-@keyframes pulse-once {
-  0% { transform: scale(1); }
-  30% { transform: scale(1.35); }
-  100% { transform: scale(1); }
+.glass {
+  background: rgba(24, 17, 29, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
+
+/* Giữ tên cũ cho các component chỉnh sửa còn dùng */
+.glass-card {
+  background: rgba(24, 17, 29, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.paper {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.7), transparent 60%),
+    linear-gradient(180deg, #fbf6ee, #f5ecdf);
+  color: var(--color-ink);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(58, 42, 48, 0.08);
+}
+
+.text-gradient-rose {
+  background: linear-gradient(100deg, #fecdd3 0%, #fb7185 45%, #e6c48a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.divider-ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-gold);
+}
+.divider-ornament::before,
+.divider-ornament::after {
+  content: '';
+  height: 1px;
+  width: 3rem;
+  background: linear-gradient(90deg, transparent, currentColor);
+  opacity: 0.6;
+}
+.divider-ornament::after {
+  transform: scaleX(-1);
+}
+
+/* Nút dùng chung — chạm tối thiểu 44px, có trạng thái hover/active/focus */
+.btn-primary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.7rem 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #fff;
+  background: linear-gradient(135deg, #f43f5e, #e11d48 55%, #be123c);
+  box-shadow: 0 10px 30px -10px rgba(225, 29, 72, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 200ms var(--ease-out-soft), box-shadow 200ms var(--ease-out-soft), filter 200ms;
+  cursor: pointer;
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 16px 36px -12px rgba(225, 29, 72, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.btn-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.6rem 1.15rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-blush);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: background-color 200ms, border-color 200ms, transform 200ms var(--ease-out-soft);
+  cursor: pointer;
+}
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.btn-ghost:active {
+  transform: scale(0.97);
+}
+.btn-ghost:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.icon-btn {
+  display: inline-flex;
+  height: 44px;
+  width: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--color-blush);
+  transition: background-color 200ms, color 200ms, transform 200ms var(--ease-out-soft);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+.field {
+  min-height: 44px;
+  width: 100%;
+  border-radius: 999px;
+  padding: 0.6rem 1.1rem;
+  font-size: 1rem;
+  color: var(--color-blush);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: border-color 200ms, background-color 200ms, box-shadow 200ms;
+}
+.field::placeholder {
+  color: var(--color-dusk);
+}
+.field:focus {
+  outline: none;
+  border-color: rgba(251, 113, 133, 0.6);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.15);
+}
+
+.grain::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+}
+
+/* ---------- Keyframes ---------- */
 
 @keyframes float-up {
-  0% {
-    transform: translateY(0) translateX(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-50vh) translateX(10px) rotate(10deg);
-  }
-  100% {
-    transform: translateY(-100vh) translateX(-10px) rotate(-10deg);
-  }
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: var(--heart-opacity, 0.4); }
+  90% { opacity: var(--heart-opacity, 0.4); }
+  100% { transform: translate3d(-12px, -105vh, 0) rotate(-12deg); opacity: 0; }
 }
 
 @keyframes waveform {
-  0%, 100% { height: 30%; }
-  50% { height: 100%; }
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
 }
 
 @keyframes ken-burns {
-  0% { transform: scale(1) translate(0, 0); }
-  100% { transform: scale(1.12) translate(-1%, -1%); }
-}
-
-@keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 16px 2px rgba(244, 114, 182, 0.25); }
-  50% { box-shadow: 0 0 32px 6px rgba(244, 114, 182, 0.45); }
+  0% { transform: scale(1.02) translate3d(0, 0, 0); }
+  100% { transform: scale(1.12) translate3d(-1%, -1.5%, 0); }
 }
 
 @keyframes typing-dot {
   0%, 100% { transform: translateY(0); opacity: 0.4; }
   50% { transform: translateY(-3px); opacity: 1; }
-}
-
-@keyframes lock-pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.08); }
 }
 
 @keyframes shake {
@@ -81,74 +285,55 @@ body {
   100% { opacity: 1; transform: translateY(0); }
 }
 
-.animate-heartbeat {
-  animation: heartbeat 1.6s ease-in-out infinite;
+@keyframes soft-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.45); }
+  50% { box-shadow: 0 0 0 10px rgba(251, 113, 133, 0); }
 }
 
-.animate-pulse-once {
-  animation: pulse-once 0.4s ease-out;
+@keyframes scroll-cue {
+  0% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(14px); opacity: 0; }
 }
 
-.animate-float-up {
-  animation: float-up linear infinite;
-}
-
-.animate-ken-burns {
-  animation: ken-burns 18s ease-in-out infinite alternate;
-}
-
-.animate-glow-pulse {
-  animation: glow-pulse 2s ease-in-out infinite;
+.animate-float-up { animation: float-up linear infinite; }
+.animate-ken-burns { animation: ken-burns 22s ease-in-out infinite alternate; }
+.animate-shake { animation: shake 0.5s; }
+.animate-fade-in-up { animation: fade-in-up 0.7s var(--ease-out-soft) both; }
+.animate-soft-glow { animation: soft-glow 2.4s ease-out infinite; }
+.animate-scroll-cue { animation: scroll-cue 1.8s ease-in-out infinite; }
+.waveform-bar {
+  transform-origin: bottom;
+  animation: waveform 0.7s ease-in-out infinite;
 }
 
 .rewind-filter {
   filter: grayscale(0.6) sepia(0.4) contrast(1.1);
 }
 
-.glass-card {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(16px);
-}
-
-.animate-lock-pulse {
-  animation: lock-pulse 2s ease-in-out infinite;
-}
-
-.animate-shake {
-  animation: shake 0.5s;
-}
-
-.animate-fade-in-up {
-  animation: fade-in-up 0.6s ease-out both;
-}
-
-/* Mobile performance mode / reduced motion — kills continuous, GPU-costly
-   effects while leaving one-shot feedback animations (shake, pulse-once)
-   untouched. */
-.lite-mode .animate-glow-pulse,
-.lite-mode .animate-lock-pulse {
+/* Chế độ nhẹ (máy yếu / giảm hiệu ứng) — tắt hiệu ứng liên tục tốn GPU */
+.lite-mode .animate-soft-glow,
+.lite-mode .animate-ken-burns {
   animation: none;
+}
+.lite-mode .glass,
+.lite-mode .glass-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(24, 17, 29, 0.94);
 }
 .lite-mode .rewind-filter {
   filter: none;
 }
-.lite-mode .glass-card {
-  backdrop-filter: blur(6px);
-}
-.lite-mode .home-blob {
-  filter: blur(24px) !important;
-}
 
-/* Ô chọn ảnh cỡ lớn dùng trong StoryChapterEditor (cột trái) — xem
-   ImagePickerField.jsx (`size="large"`). Chỉ đổi kích thước/khung hiển thị,
-   không đổi hành vi chọn ảnh của antd Upload. */
+/* ---------- antd: ô chọn ảnh lớn & modal chương (StoryChapterEditor) ---------- */
+
 .image-picker-large.ant-upload-wrapper .ant-upload.ant-upload-select {
   width: 100%;
   height: 14rem;
   border-radius: 1.25rem;
-  border: 1.5px dashed rgba(244, 114, 182, 0.45);
-  background: rgba(244, 114, 182, 0.05);
+  border: 1.5px dashed rgba(225, 29, 72, 0.4);
+  background: rgba(225, 29, 72, 0.04);
   margin: 0;
 }
 
@@ -159,9 +344,6 @@ body {
   }
 }
 
-/* Modal "Thêm/Sửa chương" — StoryChapterEditor.jsx. Header/footer antd đã
-   nằm ngoài phần thân cuộn (styles.body) nên tự nhiên "sticky"; phần dưới
-   đây chỉ chỉnh full-screen/bottom-sheet trên mobile theo yêu cầu thiết kế. */
 .story-chapter-modal .ant-modal-header,
 .story-chapter-modal .ant-modal-footer {
   border-color: rgba(0, 0, 0, 0.06);
@@ -186,9 +368,12 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *:not(.animate-float-up):not(.animate-ken-burns),
-  *:not(.animate-float-up):not(.animate-ken-burns)::before,
-  *:not(.animate-float-up):not(.animate-ken-burns)::after {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
