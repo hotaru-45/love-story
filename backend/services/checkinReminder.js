@@ -47,7 +47,9 @@ function buildMail({ herName, hisName, left, siteUrl, date }) {
 }
 
 // force: bỏ qua giờ 18:00 (dùng khi test thủ công). Trả về lý do để log/trả về endpoint.
-async function runCheckinReminder({ force = false } = {}) {
+// test: gửi bản xem thử tới NOTIFY_TO (không gửi cho nữ, không kiểm tra/đánh dấu gì).
+async function runCheckinReminder({ force = false, test = false } = {}) {
+  if (test) return sendTestReminder();
   const to = process.env.REMINDER_TO;
   if (!to) return { sent: false, reason: 'REMINDER_TO chưa đặt' };
   if (!isMailConfigured()) return { sent: false, reason: 'SMTP chưa cấu hình' };
@@ -95,6 +97,27 @@ async function runCheckinReminder({ force = false } = {}) {
   }
   logger.info(`Checkin reminder sent for ${date}`);
   return { sent: true, date };
+}
+
+async function sendTestReminder() {
+  const to = process.env.NOTIFY_TO;
+  if (!to) return { sent: false, reason: 'NOTIFY_TO chưa đặt' };
+  if (!isMailConfigured()) return { sent: false, reason: 'SMTP chưa cấu hình' };
+  const company = await Companies().findOne({ code_company: COMPANY_CODE }).lean();
+  const tenant = company?.id_tenant;
+  const her = tenant ? await Users(tenant).findOne({ partner: 'female', is_delete: { $ne: true } }).lean() : null;
+  const him = tenant ? await Users(tenant).findOne({ partner: 'male', is_delete: { $ne: true } }).lean() : null;
+  const date = todayKey();
+  const mail = buildMail({
+    herName: her?.full_name || 'Em',
+    hisName: him?.full_name || 'Anh',
+    left: 20,
+    siteUrl: process.env.SITE_URL || 'https://hotaru-45.github.io/love-story/',
+    date,
+  });
+  await sendMail({ to, ...mail, subject: `[Thử] ${mail.subject}` });
+  logger.info('Test reminder sent');
+  return { sent: true, test: true, date };
 }
 
 module.exports = { runCheckinReminder, buildMail };

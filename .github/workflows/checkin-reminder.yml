@@ -10,6 +10,11 @@ on:
   schedule:
     - cron: '0 11 * * *'
   workflow_dispatch:
+    inputs:
+      test:
+        description: 'Chỉ gửi mail THỬ tới NOTIFY_TO (không gửi cho nữ)'
+        type: boolean
+        default: true
 
 jobs:
   remind:
@@ -20,11 +25,12 @@ jobs:
         env:
           BACKEND_URL: ${{ secrets.BACKEND_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          QUERY: ${{ github.event_name == 'workflow_dispatch' && inputs.test && '?test=1' || '' }}
         run: |
           # Render free có thể mất ~1 phút để thức dậy → thử lại vài lần.
           for i in 1 2 3 4 5; do
             code=$(curl -s -o resp.json -w '%{http_code}' --max-time 120 -X POST \
-              -H "x-cron-secret: $CRON_SECRET" "$BACKEND_URL/cron/checkin-reminder") || code=000
+              -H "x-cron-secret: $CRON_SECRET" "$BACKEND_URL/cron/checkin-reminder$QUERY") || code=000
             echo "attempt $i → HTTP $code: $(cat resp.json 2>/dev/null)"
             [ "$code" = "200" ] && exit 0
             [ "$code" = "401" ] && { echo "CRON_SECRET không khớp"; exit 1; }

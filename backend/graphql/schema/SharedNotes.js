@@ -3,6 +3,7 @@ const { composeResolvers } = require('@graphql-tools/resolvers-composition');
 const { SharedNotes } = require('../../models');
 const NoteSchema = require('../../models/schemas/T2006_SharedNotes');
 const { getCurrentMember } = require('../utils/coupleMember');
+const { notifyNewNote } = require('../../services/noteNotify');
 
 const MAX_LENGTH = 1000;
 const COLORS = NoteSchema.statics.COLORS;
@@ -58,6 +59,7 @@ const resolvers = {
         author_partner: me.partner,
         author_name: me.full_name || me.username,
       }).save();
+      notifyNewNote({ author: me, content: doc.content });
       return doc.toObject();
     },
 
