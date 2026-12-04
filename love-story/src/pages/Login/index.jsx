@@ -49,10 +49,6 @@ function shake(el) {
   );
 }
 
-function isFormValid(values) {
-  return Boolean(values.username?.trim()) && Boolean(values.password) && Boolean(values.meetingDate);
-}
-
 // antd ở chế độ tối, đồng bộ màu với design system (styles/index.css).
 const loginTheme = {
   algorithm: antdTheme.darkAlgorithm,
@@ -178,8 +174,10 @@ function LoginCard({ anniversaryPassword, settingsReady, settingsError, onRetry 
   const [submitting, setSubmitting] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const dateRef = useRef(null);
-  const values = Form.useWatch([], form) ?? {};
-  const canSubmit = isFormValid(values) && settingsReady;
+  // Không khoá nút theo việc đã điền đủ hay chưa: ô ngày của antd chỉ chốt giá
+  // trị khi nhấn Enter hoặc rời ô — nếu khoá nút, người gõ ngày rồi bấm thẳng
+  // nút sẽ không bấm được. Thiếu ô nào thì Form tự báo lỗi ngay dưới ô đó.
+  const canSubmit = settingsReady;
 
   async function handleLogin(formValues) {
     if (!isMeetingDateValid(formValues.meetingDate, anniversaryPassword)) {
@@ -206,6 +204,24 @@ function LoginCard({ anniversaryPassword, settingsReady, settingsError, onRetry 
     navigate("/home", { replace: true });
   }
 
+  // Gõ ngày rồi bấm thẳng nút: form kiểm tra ngay lúc bấm, trước khi ô ngày kịp
+  // chốt giá trị (antd chốt khi ô mất focus) → tưởng ô ngày trống, rồi lỗi tự
+  // biến mất khi giá trị được chốt — người dùng thấy "bấm không ăn". Nếu chỉ
+  // thiếu đúng ô ngày, chờ một nhịp rồi gửi lại một lần.
+  const retriedRef = useRef(false);
+  function handleFinishFailed({ errorFields }) {
+    const onlyDate = errorFields.length === 1 && errorFields[0].name[0] === "meetingDate";
+    if (!onlyDate || retriedRef.current) {
+      retriedRef.current = false;
+      return;
+    }
+    retriedRef.current = true;
+    setTimeout(() => {
+      if (form.getFieldValue("meetingDate")) form.submit();
+      else retriedRef.current = false;
+    }, 50);
+  }
+
   return (
     <div className={`w-full max-w-[420px] transition-[opacity,transform] duration-500 ${leaving ? "translate-y-2 opacity-0" : "opacity-100"}`}>
       <div className="animate-fade-in-up">
@@ -219,7 +235,11 @@ function LoginCard({ anniversaryPassword, settingsReady, settingsError, onRetry 
           form={form}
           layout="vertical"
           requiredMark={false}
-          onFinish={handleLogin}
+          onFinish={(values) => {
+            retriedRef.current = false;
+            handleLogin(values);
+          }}
+          onFinishFailed={handleFinishFailed}
           autoComplete="on"
           className="!mt-9"
         >
