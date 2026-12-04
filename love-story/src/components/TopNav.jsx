@@ -5,10 +5,12 @@ import { useLoveStoryData } from '../hooks/loveStoryDataContext'
 import { scrollToSection } from '../utils/scrollToSection'
 
 const NAV_SECTIONS = [
+  { id: 'check-in', label: 'Điểm danh' },
   { id: 'story-engine', label: 'Chuyện kể' },
   { id: 'timeline-map', label: 'Hành trình' },
   { id: 'gallery', label: 'Album' },
   { id: 'chat-memory', label: 'Tin nhắn' },
+  { id: 'notes', label: 'Note' },
   { id: 'final-letter', label: 'Lá thư' },
 ]
 
@@ -16,6 +18,8 @@ const NAV_SECTIONS = [
 function useAvailableSections() {
   const { stories, chatMessages, finalLetter } = useLoveStoryData()
   const has = {
+    'check-in': true,
+    notes: true,
     'story-engine': true,
     'timeline-map': stories.length > 0,
     gallery: true,
@@ -106,14 +110,14 @@ export default function TopNav({ onOpenSettings, onRelock }) {
           <span className="font-display text-xl font-medium tracking-wide">{initials || 'Love Story'}</span>
         </a>
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-0.5 lg:flex">
           {sections.map(({ id, label }) => (
             <li key={id}>
               <a
                 href={`#${id}`}
                 onClick={(e) => scrollToSection(e, id)}
                 aria-current={active === id ? 'true' : undefined}
-                className={`relative inline-flex min-h-11 items-center rounded-full px-3.5 text-sm transition-colors ${
+                className={`relative inline-flex min-h-11 items-center rounded-full px-3 text-sm transition-colors ${
                   active === id ? 'text-blush' : 'text-mist hover:text-blush'
                 }`}
               >
@@ -143,7 +147,7 @@ export default function TopNav({ onOpenSettings, onRelock }) {
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
-            className="icon-btn md:hidden"
+            className="icon-btn lg:hidden"
             aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
@@ -161,7 +165,7 @@ export default function TopNav({ onOpenSettings, onRelock }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="flex flex-col gap-1 px-4 pb-4 md:hidden"
+            className="flex flex-col gap-1 px-4 pb-4 lg:hidden"
           >
             {sections.map(({ id, label }, i) => (
               <li key={id}>

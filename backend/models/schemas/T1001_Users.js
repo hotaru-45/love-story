@@ -61,6 +61,22 @@ var schema = new mongoose.Schema(
             default: 'STAFF',
             description: 'phân quyền người dùng',
         },
+        partner: {
+            type: String,
+            enum: ['', 'male', 'female'],
+            default: '',
+            description: 'vai trong cặp đôi: male (nam) / female (nữ); rỗng = chỉ xem, không điểm danh',
+        },
+        auto_check_in: {
+            type: Boolean,
+            default: false,
+            description: 'tự điểm danh mỗi ngày (ghi khi có người mở trang trong ngày)',
+        },
+        last_reminder_date: {
+            type: String,
+            default: '',
+            description: 'ngày (YYYY-MM-DD) đã gửi mail nhắc điểm danh gần nhất',
+        },
         is_super_admin: {
             type: Boolean,
             default: false,

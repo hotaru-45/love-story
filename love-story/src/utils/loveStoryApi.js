@@ -226,3 +226,69 @@ export async function updateLoveStorySettings(input) {
   )
   return data.LoveStorySettings_update
 }
+
+// ---------------------------------------------------------------------------
+// Điểm danh hằng ngày + note chung (xem backend/graphql/schema/CheckIns.* và
+// SharedNotes.*). Ngày luôn do server tính theo giờ Việt Nam.
+// ---------------------------------------------------------------------------
+
+const CHECK_IN_FIELDS = `
+  today year_start target_days full_days current_streak best_streak
+  today_male today_female milestone_reached
+  me { _id username full_name partner }
+  days { date male female }
+`
+
+const SHARED_NOTE_FIELDS = `_id content color author_id author_partner author_name pinned created_at updated_at`
+
+// Hai request riêng: một phần lỗi không kéo phần kia trắng theo.
+export async function fetchCheckInStatus() {
+  const data = await graphqlRequest(`query { CheckIn_status { ${CHECK_IN_FIELDS} } }`)
+  return data.CheckIn_status
+}
+
+export async function fetchSharedNotes() {
+  const data = await graphqlRequest(`query { Shared_notes { ${SHARED_NOTE_FIELDS} } }`)
+  return data.Shared_notes || []
+}
+
+export async function checkInToday() {
+  const data = await graphqlRequest(`mutation { CheckIn_today { ${CHECK_IN_FIELDS} } }`)
+  return data.CheckIn_today
+}
+
+export async function createSharedNote({ content, color }) {
+  const data = await graphqlRequest(
+    `mutation($content: String!, $color: String) { SharedNote_create(content: $content, color: $color) { ${SHARED_NOTE_FIELDS} } }`,
+    { content, color },
+  )
+  return data.SharedNote_create
+}
+
+export async function updateSharedNote({ _id, content, color }) {
+  const data = await graphqlRequest(
+    `mutation($_id: ID!, $content: String, $color: String) { SharedNote_update(_id: $_id, content: $content, color: $color) { ${SHARED_NOTE_FIELDS} } }`,
+    { _id, content, color },
+  )
+  return data.SharedNote_update
+}
+
+export async function pinSharedNote(_id, pinned) {
+  const data = await graphqlRequest(
+    `mutation($_id: ID!, $pinned: Boolean!) { SharedNote_pin(_id: $_id, pinned: $pinned) { ${SHARED_NOTE_FIELDS} } }`,
+    { _id, pinned },
+  )
+  return data.SharedNote_pin
+}
+
+export async function deleteSharedNote(_id) {
+  await graphqlRequest(`mutation($_id: ID!) { SharedNote_delete(_id: $_id) }`, { _id })
+}
+
+export async function restoreSharedNote(_id) {
+  const data = await graphqlRequest(
+    `mutation($_id: ID!) { SharedNote_restore(_id: $_id) { ${SHARED_NOTE_FIELDS} } }`,
+    { _id },
+  )
+  return data.SharedNote_restore
+}

@@ -5,6 +5,7 @@ import { App as AntdApp, ConfigProvider } from 'antd'
 import PreferencesProvider from './components/PreferencesProvider'
 import UnlockProvider from './components/UnlockProvider'
 import LoveStoryDataProvider from './components/LoveStoryDataProvider'
+import DailyProvider from './components/DailyProvider'
 import Login from './pages/Login'
 import Experience from './pages/Experience'
 import { usePreferences } from './hooks/preferencesContext'
@@ -65,9 +66,11 @@ function HomeRoute() {
     <ConfigProvider theme={APP_THEME} locale={viVN}>
       <AntdApp>
         <LoveStoryDataProvider>
-          <UnlockProvider>
-            <Experience onRelock={handleRelock} />
-          </UnlockProvider>
+          <DailyProvider>
+            <UnlockProvider>
+              <Experience onRelock={handleRelock} />
+            </UnlockProvider>
+          </DailyProvider>
         </LoveStoryDataProvider>
       </AntdApp>
     </ConfigProvider>

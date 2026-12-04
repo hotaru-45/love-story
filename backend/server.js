@@ -13,12 +13,30 @@ const { UserMasters, Companies, Users, connectBase } = require('./models');
 const { SECRET, SECRET_MASTER } = require('./constants');
 const { hashPassword } = require('./graphql/utils/passwordHash');
 const { seedLoveStoryContent } = require('./seed/seedLoveStoryContent');
+const { seedCouple } = require('./seed/seedCouple');
+const { CronJob } = require('cron');
+const { runCheckinReminder } = require('./services/checkinReminder');
 
 const EventEmitter = require('node:events');
 const logger = require('./logger');
 const myEvents = new EventEmitter();
 
+// Dự phòng cho GitHub Actions: nếu server đang thức thì tự kiểm tra mỗi 15 phút
+// từ 18:00–23:45 giờ VN. runCheckinReminder tự chống gửi trùng trong ngày.
+function startReminderCron() {
+  CronJob.from({
+    cronTime: '0 */15 18-23 * * *',
+    timeZone: 'Asia/Ho_Chi_Minh',
+    start: true,
+    onTick: () =>
+      runCheckinReminder()
+        .then((r) => r.sent && logger.info(`reminder (cron): ${JSON.stringify(r)}`))
+        .catch((err) => logger.error(err.stack || err.message)),
+  });
+}
+
 async function starting() {
+  startReminderCron();
   var server_1 = undefined;
   var server_2 = undefined;
   if (process.env.PORT_SSL) {
@@ -101,7 +119,13 @@ async function seedCoupleAccount() {
 async function seedCoupleContent() {
   const company = await Companies().findOne({ code_company: COUPLE_COMPANY_CODE }).lean();
   if (!company) return;
-  await seedLoveStoryContent(company.id_tenant);
+  // Chạy độc lập: seed nội dung cũ (upload Cloudinary) lỗi không được chặn seed điểm danh.
+  await Promise.allSettled([
+    seedLoveStoryContent(company.id_tenant),
+    seedCouple(company.id_tenant),
+  ]).then((results) =>
+    results.forEach((r) => r.status === 'rejected' && logger.error(r.reason?.stack || r.reason))
+  );
 }
 
 async function setup() {

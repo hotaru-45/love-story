@@ -44,6 +44,12 @@ module.exports = {
     ChatMessages: (idTenant) => {
         return getModelByTenant(idTenant, 'chat-messages', require('./schemas/T2004_ChatMessages'));
     },
+    CheckIns: (idTenant) => {
+        return getModelByTenant(idTenant, 'check-ins', require('./schemas/T2005_CheckIns'));
+    },
+    SharedNotes: (idTenant) => {
+        return getModelByTenant(idTenant, 'shared-notes', require('./schemas/T2006_SharedNotes'));
+    },
 };
 
 const mongoOption = {

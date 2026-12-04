@@ -5,6 +5,7 @@ const setCors = require('./utils/cors');
 const graphqlController = require('./controllers/graphql');
 const uploadController = require('./controllers/upload');
 const loadFileController = require('./controllers/loadFile');
+const cronReminderController = require('./controllers/cronReminder');
 
 const DIST_UI = path.join(__dirname, '../dist');
 const DIST_MASTER = path.join(__dirname, '../dist2');
@@ -46,6 +47,9 @@ router.on('OPTIONS', '*', (req, res, params) => {
 //------------------------------Graphql--------------------------------------------------
 router.on('GET', '/graphql', graphqlController.graphiql);
 router.on('POST', '/graphql', graphqlController.graphqlHandler);
+
+//------------------------------Cron (nhắc điểm danh)------------------------------------
+router.on('POST', '/cron/checkin-reminder', cronReminderController);
 
 //------------------------------Files----------------------------------------------------
 router.on('GET', '/load-file/*', loadFileController);

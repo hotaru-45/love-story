@@ -17,6 +17,8 @@ const TimelineMap = lazy(() => import('../components/TimelineMap'))
 const MemoryGallery = lazy(() => import('../components/MemoryGallery'))
 const ChatReplay = lazy(() => import('../components/ChatReplay'))
 const FinalLetter = lazy(() => import('../components/FinalLetter'))
+const DailyCheckIn = lazy(() => import('../components/DailyCheckIn'))
+const SharedNotes = lazy(() => import('../components/SharedNotes'))
 const StoryViewer = lazy(() => import('../components/StoryViewer'))
 const MemoryAssistant = lazy(() => import('../components/MemoryAssistant'))
 
@@ -50,6 +52,9 @@ export default function Experience({ onRelock }) {
       <main className="relative z-10">
         <HomeIntro />
         <Suspense fallback={<SectionSkeleton />}>
+          <DailyCheckIn />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
           <StoryEngine onOpen={setStoryIndex} />
         </Suspense>
         <Suspense fallback={<SectionSkeleton />}>
@@ -64,6 +69,9 @@ export default function Experience({ onRelock }) {
         <ScrollDepthUnlocker />
         <Suspense fallback={<SectionSkeleton />}>
           <ChatReplay onOpenStory={setStoryIndex} />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
+          <SharedNotes />
         </Suspense>
         <Suspense fallback={<SectionSkeleton />}>
           <FinalLetter />

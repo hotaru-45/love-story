@@ -1,0 +1,33 @@
+# Nhắc điểm danh qua email lúc 18:00 giờ Việt Nam (11:00 UTC) mỗi ngày.
+# Gọi endpoint backend trên Render (đồng thời đánh thức Render free nếu đang ngủ).
+# Cần 2 secret trong repo: Settings → Secrets and variables → Actions
+#   BACKEND_URL  vd. https://lovestory-backend.onrender.com
+#   CRON_SECRET  giống hệt biến CRON_SECRET đặt trên Render
+# Lưu ý: GitHub có thể chạy lịch trễ vài phút đến ~30 phút lúc cao điểm.
+name: Nhắc điểm danh 18h
+
+on:
+  schedule:
+    - cron: '0 11 * * *'
+  workflow_dispatch:
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Gọi backend gửi mail nhắc
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          # Render free có thể mất ~1 phút để thức dậy → thử lại vài lần.
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o resp.json -w '%{http_code}' --max-time 120 -X POST \
+              -H "x-cron-secret: $CRON_SECRET" "$BACKEND_URL/cron/checkin-reminder") || code=000
+            echo "attempt $i → HTTP $code: $(cat resp.json 2>/dev/null)"
+            [ "$code" = "200" ] && exit 0
+            [ "$code" = "401" ] && { echo "CRON_SECRET không khớp"; exit 1; }
+            sleep 30
+          done
+          exit 1

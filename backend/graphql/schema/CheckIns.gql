@@ -1,0 +1,34 @@
+type CoupleMember {
+    _id: ID
+    username: String
+    full_name: String
+    partner: String
+}
+
+type CheckInDay {
+    date: String
+    male: Boolean
+    female: Boolean
+}
+
+type CheckInStatus {
+    today: String
+    year_start: String
+    target_days: Int
+    full_days: Int
+    current_streak: Int
+    best_streak: Int
+    today_male: Boolean
+    today_female: Boolean
+    milestone_reached: Boolean
+    me: CoupleMember
+    days: [CheckInDay]
+}
+
+type Query {
+    CheckIn_status: CheckInStatus
+}
+
+type Mutation {
+    CheckIn_today: CheckInStatus
+}

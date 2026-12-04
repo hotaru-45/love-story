@@ -1,0 +1,23 @@
+type SharedNote {
+    _id: ID
+    content: String
+    color: String
+    author_id: String
+    author_partner: String
+    author_name: String
+    pinned: Boolean
+    created_at: String
+    updated_at: String
+}
+
+type Query {
+    Shared_notes: [SharedNote]
+}
+
+type Mutation {
+    SharedNote_create(content: String!, color: String): SharedNote
+    SharedNote_update(_id: ID!, content: String, color: String): SharedNote
+    SharedNote_pin(_id: ID!, pinned: Boolean!): SharedNote
+    SharedNote_delete(_id: ID!): Boolean
+    SharedNote_restore(_id: ID!): SharedNote
+}

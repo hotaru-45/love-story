@@ -84,6 +84,11 @@ input:-webkit-autofill:focus {
 /* ---------- Bề mặt dùng chung ---------- */
 /* Trong @layer components để class Tailwind (md:hidden, !px-3…) ghi đè được. */
 @layer components {
+/* Cormorant mặc định dùng số kiểu cổ (old-style) — ép số thẳng hàng cho dễ đọc */
+.font-display {
+  font-variant-numeric: lining-nums;
+}
+
 
 .surface {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));

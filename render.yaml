@@ -34,3 +34,18 @@ services:
         generateValue: true
       - key: SECRET_PASS_MASTER
         generateValue: true
+      # Điểm danh + nhắc điểm danh qua email (xem backend/services/checkinReminder.js)
+      - key: COUPLE_PASSWORD
+        sync: false
+      - key: CRON_SECRET
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: REMINDER_TO
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: Khánh Duy
+      - key: SITE_URL
+        value: https://hotaru-45.github.io/love-story/
