@@ -36,13 +36,21 @@ async function graphqlRequest(query, variables) {
   return json?.data
 }
 
+// Ảnh gốc upload thẳng (không resize) nên có thể nặng vài MB — chèn transform
+// Cloudinary ngay trên URL (không tốn thêm request) để giảm dung lượng: nén
+// tự động + đổi sang định dạng nhẹ hơn (webp/avif) khi trình duyệt hỗ trợ +
+// giới hạn chiều rộng tối đa, không phóng to ảnh nhỏ hơn.
+const CLOUDINARY_TRANSFORM = 'f_auto,q_auto,w_1600,c_limit'
+
 // Ảnh upload mới lưu trên Cloudinary — FILE đã là URL đầy đủ, dùng thẳng.
 // FILE kiểu cũ ("story-chapters/uuid.png", trước khi đổi sang Cloudinary)
 // vẫn phục vụ qua /load-file, xác thực bằng query string vì <img src> không
 // gửi được header tuỳ biến. Xem `backend/router/utils/verifyToken.js`.
 export function fileUrl(file) {
   if (!file?.FILE) return null
-  if (/^https?:\/\//.test(file.FILE)) return file.FILE
+  if (/^https?:\/\//.test(file.FILE)) {
+    return file.FILE.replace('/upload/', `/upload/${CLOUDINARY_TRANSFORM}/`)
+  }
   const params = new URLSearchParams({ token: getToken() || '', tenant: getTenant() || '' })
   return `${API_BASE_URL}/load-file/${file.FILE}?${params.toString()}`
 }

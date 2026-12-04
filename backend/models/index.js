@@ -4,6 +4,7 @@ const logger = require('../logger');
 
 module.exports = {
     isValidTenant,
+    connectBase,
     Users: (idTenant) => {
         return getModelByTenant(idTenant, 'users', require('./schemas/T1001_Users'));
     },
@@ -47,7 +48,30 @@ module.exports = {
 
 const mongoOption = {
     autoIndex: process.env.NODE_ENV !== 'production',
+    serverSelectionTimeoutMS: 15000,
 };
+
+// Mọi model đều đi qua `baseConn` (KHÔNG phải connection mặc định của
+// mongoose). Nếu lần kết nối ĐẦU TIÊN của baseConn thất bại, Mongoose không tự
+// thử lại → mọi query bị buffer rồi lỗi "buffering timed out after 10000ms"
+// trong khi server vẫn chạy (healthz vẫn ok). Nên phải await kết nối này lúc
+// khởi động, thử lại vài lần, và ném lỗi nếu vẫn không được.
+async function connectBase(retries = 5) {
+    if (!process.env.MONGODB_DATA_URL) throw new Error('Missing env MONGODB_DATA_URL');
+    for (let attempt = 1; ; attempt++) {
+        const conn = getBaseConnection();
+        try {
+            await conn.asPromise();
+            return conn;
+        } catch (err) {
+            logger.error(`mongo base connection FAILED (attempt ${attempt}/${retries}): ${err.message}`);
+            if (baseConn === conn) baseConn = null;
+            await conn.close().catch(() => {});
+            if (attempt >= retries) throw err;
+            await new Promise((r) => setTimeout(r, 3000 * attempt));
+        }
+    }
+}
 
 let baseConn = null;
 const getBaseConnection = () => {

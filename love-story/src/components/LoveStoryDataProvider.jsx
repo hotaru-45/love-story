@@ -86,6 +86,16 @@ export default function LoveStoryDataProvider({ children }) {
     load()
   }, [load])
 
+  // Mutation trả sẵn document đầy đủ (xem STORY_CHAPTER_FIELDS/GALLERY_PHOTO_FIELDS/
+  // CHAT_MESSAGE_FIELDS trong loveStoryApi.js) — patch thẳng vào state cục bộ thay vì
+  // gọi lại toàn bộ LoveStory_page sau mỗi lần thêm/sửa/xoá.
+  const patchList = useCallback((key, updater) => {
+    setPage((prev) => ({
+      ...prev,
+      [key]: updater(prev?.[key] || []).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)),
+    }))
+  }, [])
+
   const stories = useMemo(() => (page?.stories || []).map(mapStory), [page])
   const galleryPhotos = useMemo(() => (page?.gallery || []).map(mapGalleryPhoto), [page])
   const chatMessages = useMemo(() => (page?.chat || []).map(mapChatMessage), [page])
@@ -107,50 +117,50 @@ export default function LoveStoryDataProvider({ children }) {
       uploadImage: uploadImageRequest,
 
       createStory: async (input) => {
-        await createStoryChapter(input)
-        await load()
+        const created = await createStoryChapter(input)
+        patchList('stories', (list) => [...list, created])
       },
       updateStory: async (id, input) => {
-        await updateStoryChapter({ _id: id, ...input })
-        await load()
+        const updated = await updateStoryChapter({ _id: id, ...input })
+        patchList('stories', (list) => list.map((s) => (s._id === id ? updated : s)))
       },
       deleteStory: async (id) => {
         await deleteStoryChapter(id)
-        await load()
+        patchList('stories', (list) => list.filter((s) => s._id !== id))
       },
 
       createGalleryPhoto: async (input) => {
-        await createGalleryPhotoRequest(input)
-        await load()
+        const created = await createGalleryPhotoRequest(input)
+        patchList('gallery', (list) => [...list, created])
       },
       updateGalleryPhoto: async (id, input) => {
-        await updateGalleryPhotoRequest({ _id: id, ...input })
-        await load()
+        const updated = await updateGalleryPhotoRequest({ _id: id, ...input })
+        patchList('gallery', (list) => list.map((p) => (p._id === id ? updated : p)))
       },
       deleteGalleryPhoto: async (id) => {
         await deleteGalleryPhotoRequest(id)
-        await load()
+        patchList('gallery', (list) => list.filter((p) => p._id !== id))
       },
 
       createChatMessage: async (input) => {
-        await createChatMessageRequest(input)
-        await load()
+        const created = await createChatMessageRequest(input)
+        patchList('chat', (list) => [...list, created])
       },
       updateChatMessage: async (id, input) => {
-        await updateChatMessageRequest({ _id: id, ...input })
-        await load()
+        const updated = await updateChatMessageRequest({ _id: id, ...input })
+        patchList('chat', (list) => list.map((m) => (m._id === id ? updated : m)))
       },
       deleteChatMessage: async (id) => {
         await deleteChatMessageRequest(id)
-        await load()
+        patchList('chat', (list) => list.filter((m) => m._id !== id))
       },
 
       updateSettings: async (input) => {
-        await updateLoveStorySettings(input)
-        await load()
+        const updated = await updateLoveStorySettings(input)
+        setPage((prev) => ({ ...prev, settings: updated }))
       },
     }),
-    [loading, error, load, stories, galleryPhotos, chatMessages, lockedChapterId, settings],
+    [loading, error, load, patchList, stories, galleryPhotos, chatMessages, lockedChapterId, settings],
   )
 
   if (loading && !page) {

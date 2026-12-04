@@ -8,10 +8,8 @@ const cluster = require('cluster');
 const numCPUs = require('os').availableParallelism();
 const process = require('process');
 
-const mongoose = require('mongoose');
-
 const router = require('./router');
-const { UserMasters, Companies, Users } = require('./models');
+const { UserMasters, Companies, Users, connectBase } = require('./models');
 const { SECRET, SECRET_MASTER } = require('./constants');
 const { hashPassword } = require('./graphql/utils/passwordHash');
 const { seedLoveStoryContent } = require('./seed/seedLoveStoryContent');
@@ -66,13 +64,6 @@ async function starting() {
   }
 }
 
-const { LRUCache } = require('lru-cache');
-const cache = new LRUCache({
-  max: 100,
-  ttl: 1000 * 180,
-});
-const pendingQueries = new Map();
-
 // Company/user dùng cho trang Login của website kỷ niệm (FE: love-story).
 // Đăng nhập thật qua GraphQL `login(code_company, username, password)`.
 const COUPLE_COMPANY_CODE = 'LOVESTORY';
@@ -114,8 +105,7 @@ async function seedCoupleContent() {
 }
 
 async function setup() {
-  mongoose
-    .connect(process.env.MONGODB_DATA_URL)
+  connectBase()
     .then(async () => {
       logger.info('Setup DB!');
       UserMasters().findOne({ username: 'sadmin' })
@@ -155,9 +145,12 @@ async function setup() {
     });
   } else {
     logger.info(`Worker ${process.pid} started`);
-    await mongoose.connect(process.env.MONGODB_DATA_URL);
+    // Không mở được DB thì thoát hẳn để Render tự khởi động lại, thay vì chạy
+    // server "sống" nhưng mọi query đều timeout.
+    await connectBase();
     await starting().catch((err) => logger.error(err.stack ? err.stack : err.message));
   }
 })().catch((e) => {
-  logger.error(e.stack);
+  logger.error(e.stack ? e.stack : e.message);
+  process.exit(1);
 });
