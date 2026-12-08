@@ -259,6 +259,8 @@ function DayCell({ date, state, isToday }) {
   )
 }
 
+// Chia theo "tháng yêu" (vd. 24/12 → 23/01) thay vì tháng dương lịch: một năm
+// yêu bắt đầu giữa tháng sẽ vắt qua 13 tháng dương lịch, còn tháng yêu đúng 12.
 function buildMonths(status) {
   const byDate = new Map(status.days.map((d) => [d.date, d]))
   // Mốc là 365 ngày ĐỦ (không cần liên tiếp): lỡ ngày nào thì lịch phải kéo dài
@@ -266,22 +268,21 @@ function buildMonths(status) {
   const start = dayjs(status.year_start)
   const remaining = Math.max(0, status.target_days - status.full_days)
   const byTarget = start.add(status.target_days - 1, 'day')
-  const byToday = dayjs(status.today).add(remaining, 'day')
+  // Hôm nay chưa đủ đôi thì chính hôm nay là 1 trong các ngày còn thiếu.
+  const todayRow = byDate.get(status.today)
+  const todayFull = Boolean(todayRow?.male && todayRow?.female)
+  const byToday = dayjs(status.today).add(todayFull ? remaining : remaining - 1, 'day')
   const end = byToday.isAfter(byTarget) ? byToday : byTarget
   const months = []
-  let cursor = start.startOf('month')
-  while (cursor.isBefore(end) || cursor.isSame(end, 'month')) {
-    const first = cursor
+  for (let i = 0; ; i++) {
+    const first = start.add(i, 'month')
+    if (first.isAfter(end, 'day')) break
+    const nextFirst = start.add(i + 1, 'month')
+    const last = nextFirst.subtract(1, 'day').isAfter(end, 'day') ? end : nextFirst.subtract(1, 'day')
     const lead = (first.day() + 6) % 7 // thứ 2 là cột đầu
     const cells = Array.from({ length: lead }, () => null)
-    for (let d = 1; d <= first.daysInMonth(); d++) {
-      const day = first.date(d)
+    for (let day = first; !day.isAfter(last, 'day'); day = day.add(1, 'day')) {
       const key = day.format('YYYY-MM-DD')
-      const inRange = !day.isBefore(start, 'day') && !day.isAfter(end, 'day')
-      if (!inRange) {
-        cells.push({ key, state: 'out' })
-        continue
-      }
       const row = byDate.get(key)
       let state = 'empty'
       if (row?.male && row?.female) state = 'full'
@@ -290,8 +291,15 @@ function buildMonths(status) {
       cells.push({ key, state })
     }
     const full = cells.filter((c) => c?.state === 'full').length
-    months.push({ key: first.format('YYYY-MM'), label: first.format('MMMM YYYY'), cells, full })
-    cursor = cursor.add(1, 'month')
+    months.push({
+      key: first.format('YYYY-MM-DD'),
+      from: first.format('YYYY-MM-DD'),
+      to: last.format('YYYY-MM-DD'),
+      label: `Tháng thứ ${i + 1}`,
+      range: `${first.format('DD/MM')} – ${last.format('DD/MM')}`,
+      cells,
+      full,
+    })
   }
   return months
 }
@@ -300,8 +308,7 @@ function HeartCalendar() {
   const { status } = useDaily()
   const [showAll, setShowAll] = useState(false)
   const months = useMemo(() => buildMonths(status), [status])
-  const todayMonth = status.today.slice(0, 7)
-  const found = months.findIndex((m) => m.key === todayMonth)
+  const found = months.findIndex((m) => m.from <= status.today && status.today <= m.to)
   const todayIdx = found === -1 ? months.length - 1 : found
   const visible = showAll ? months : months.slice(Math.max(0, todayIdx - 3), todayIdx + 1)
 
@@ -327,9 +334,11 @@ function HeartCalendar() {
 
       <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
         {visible.map((m) => (
-          <section key={m.key} aria-label={`${m.label}: ${m.full} ngày trọn vẹn`}>
+          <section key={m.key} aria-label={`${m.label} (${m.range}): ${m.full} ngày trọn vẹn`}>
             <div className="mb-2 flex items-baseline justify-between">
-              <h4 className="text-sm capitalize text-blush">{m.label}</h4>
+              <h4 className="text-sm text-blush">
+                {m.label} <span className="text-xs lining-nums text-dusk">· {m.range}</span>
+              </h4>
               <span className="text-xs lining-nums text-dusk">{m.full} tim</span>
             </div>
             <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] text-dusk" aria-hidden="true">

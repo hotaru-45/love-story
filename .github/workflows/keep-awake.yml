@@ -1,0 +1,18 @@
+# Render free cho backend "ngủ" sau 15 phút không có request → lần mở web đầu
+# tiên phải chờ ~20s để thức dậy. Ping /healthz mỗi 10 phút để giữ nó thức.
+# Render free có 750 giờ/tháng, một service chạy suốt tháng ~744 giờ — vừa đủ.
+# Lưu ý: GitHub tự tắt lịch chạy nếu repo không có commit nào trong 60 ngày.
+name: Giữ backend thức
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /healthz
+        run: curl -s -o /dev/null -w "HTTP %{http_code} in %{time_total}s\n" --max-time 120 https://lovestory-backend.onrender.com/healthz || true

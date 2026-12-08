@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { App as AntdApp, ConfigProvider, DatePicker, Form, Input, theme as antdTheme } from "antd";
+import { App as AntdApp, ConfigProvider, Form, Input, theme as antdTheme } from "antd";
 import viVN from "antd/locale/vi_VN";
-import { ArrowRight, CalendarHeart, Heart, KeyRound, LoaderCircle, RotateCcw, User } from "lucide-react";
+import { ArrowRight, Heart, KeyRound, LoaderCircle, RotateCcw, User } from "lucide-react";
 import dayjs from "dayjs";
 import "dayjs/locale/vi";
 import { setAuthenticated } from "../../utils/auth";
@@ -12,8 +12,6 @@ import { fetchPublicSettings, fileUrl } from "../../utils/loveStoryApi";
 dayjs.locale("vi");
 
 // Tài khoản đăng nhập được xác thực thật qua GraphQL (backend), xem `utils/api.js`.
-// Ngày quan trọng là lớp kiểm tra riêng ở FE, giá trị lấy từ
-// `LoveStory_public_settings` (BE) thay vì hardcode trong bundle.
 const MEETING_DATE_FORMAT = "DD/MM/YYYY";
 
 // Câu xoay vòng ở góc ảnh — chỉ là gia vị cảm xúc, không ảnh hưởng logic.
@@ -27,27 +25,6 @@ const LOVE_QUOTES = [
 ];
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function isMeetingDateValid(meetingDate, anniversaryPassword) {
-  return Boolean(meetingDate) && Boolean(anniversaryPassword) && meetingDate.format(MEETING_DATE_FORMAT) === anniversaryPassword;
-}
-
-// Rung ô nhập bằng Web Animations API — chạy lại được mỗi lần sai, kể cả khi
-// giá trị không đổi (class CSS thì chỉ chạy được một lần).
-function shake(el) {
-  if (!el || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  el.animate(
-    [
-      { transform: "translateX(0)" },
-      { transform: "translateX(-6px)" },
-      { transform: "translateX(6px)" },
-      { transform: "translateX(-4px)" },
-      { transform: "translateX(4px)" },
-      { transform: "translateX(0)" },
-    ],
-    { duration: 420, easing: "ease-out" }
-  );
-}
 
 // antd ở chế độ tối, đồng bộ màu với design system (styles/index.css).
 const loginTheme = {
@@ -68,7 +45,6 @@ const loginTheme = {
   },
   components: {
     Input: { activeShadow: "0 0 0 4px rgba(251,113,133,0.15)", hoverBorderColor: "rgba(251,113,133,0.5)" },
-    DatePicker: { activeShadow: "0 0 0 4px rgba(251,113,133,0.15)", hoverBorderColor: "rgba(251,113,133,0.5)" },
     Form: { labelColor: "#cdbcc7", verticalLabelPadding: "0 0 6px" },
   },
 };
@@ -150,42 +126,14 @@ function Showcase({ coupleInfo, heroBackground }) {
   );
 }
 
-// Form.Item truyền value/onChange xuống con trực tiếp — bọc DatePicker trong
-// div có ref để rung cả ô mà không phải remount (sẽ mất giá trị đang chọn).
-function DatePickerShake({ innerRef, ...props }) {
-  return (
-    <div ref={innerRef}>
-      <DatePicker
-        {...props}
-        size="large"
-        className="w-full"
-        format={MEETING_DATE_FORMAT}
-        placeholder="DD/MM/YYYY"
-        suffixIcon={<CalendarHeart className="h-4 w-4 text-dusk" aria-hidden="true" />}
-      />
-    </div>
-  );
-}
-
-function LoginCard({ anniversaryPassword, settingsReady, settingsError, onRetry }) {
+function LoginCard({ settingsReady, settingsError, onRetry }) {
   const navigate = useNavigate();
   const { notification } = AntdApp.useApp();
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const dateRef = useRef(null);
-  // Không khoá nút theo việc đã điền đủ hay chưa: ô ngày của antd chỉ chốt giá
-  // trị khi nhấn Enter hoặc rời ô — nếu khoá nút, người gõ ngày rồi bấm thẳng
-  // nút sẽ không bấm được. Thiếu ô nào thì Form tự báo lỗi ngay dưới ô đó.
-  const canSubmit = settingsReady;
 
   async function handleLogin(formValues) {
-    if (!isMeetingDateValid(formValues.meetingDate, anniversaryPassword)) {
-      shake(dateRef.current);
-      form.setFields([{ name: "meetingDate", errors: ["Ngày này chưa đúng rồi, nhớ lại xem nào"] }]);
-      return;
-    }
-
     setSubmitting(true);
     const { token, tenant, error } = await loginRequest({
       username: formValues.username.trim(),
@@ -204,24 +152,6 @@ function LoginCard({ anniversaryPassword, settingsReady, settingsError, onRetry 
     navigate("/home", { replace: true });
   }
 
-  // Gõ ngày rồi bấm thẳng nút: form kiểm tra ngay lúc bấm, trước khi ô ngày kịp
-  // chốt giá trị (antd chốt khi ô mất focus) → tưởng ô ngày trống, rồi lỗi tự
-  // biến mất khi giá trị được chốt — người dùng thấy "bấm không ăn". Nếu chỉ
-  // thiếu đúng ô ngày, chờ một nhịp rồi gửi lại một lần.
-  const retriedRef = useRef(false);
-  function handleFinishFailed({ errorFields }) {
-    const onlyDate = errorFields.length === 1 && errorFields[0].name[0] === "meetingDate";
-    if (!onlyDate || retriedRef.current) {
-      retriedRef.current = false;
-      return;
-    }
-    retriedRef.current = true;
-    setTimeout(() => {
-      if (form.getFieldValue("meetingDate")) form.submit();
-      else retriedRef.current = false;
-    }, 50);
-  }
-
   return (
     <div className={`w-full max-w-[420px] transition-[opacity,transform] duration-500 ${leaving ? "translate-y-2 opacity-0" : "opacity-100"}`}>
       <div className="animate-fade-in-up">
@@ -235,11 +165,7 @@ function LoginCard({ anniversaryPassword, settingsReady, settingsError, onRetry 
           form={form}
           layout="vertical"
           requiredMark={false}
-          onFinish={(values) => {
-            retriedRef.current = false;
-            handleLogin(values);
-          }}
-          onFinishFailed={handleFinishFailed}
+          onFinish={handleLogin}
           autoComplete="on"
           className="!mt-9"
         >
@@ -261,16 +187,7 @@ function LoginCard({ anniversaryPassword, settingsReady, settingsError, onRetry 
             />
           </Form.Item>
 
-          <Form.Item
-            name="meetingDate"
-            label="Ngày đầu tiên gặp nhau"
-            extra={<span className="text-xs text-dusk">Câu hỏi bí mật chỉ hai đứa biết</span>}
-            rules={[{ required: true, message: "Vui lòng chọn ngày gặp nhau" }]}
-          >
-            <DatePickerShake innerRef={dateRef} />
-          </Form.Item>
-
-          <button type="submit" disabled={!canSubmit || submitting} className="btn-primary mt-4 w-full py-3.5 text-base">
+          <button type="submit" disabled={submitting} className="btn-primary mt-4 w-full py-3.5 text-base">
             {submitting ? (
               <>
                 <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -317,8 +234,6 @@ function usePublicSettings() {
         if (!cancelled) setSettings(data || {});
       })
       .catch(() => {
-        // Không đặt settings = {} — nếu không, ngày kỷ niệm thành "" và mọi lần
-        // đăng nhập đều bị báo sai ngày thay vì báo lỗi máy chủ.
         if (!cancelled) setError(true);
       });
     return () => {
@@ -341,12 +256,11 @@ function usePublicSettings() {
       startDate: settings?.start_date || DEFAULT_COUPLE_INFO.startDate,
     },
     heroBackground: fileUrl(settings?.FILE_HERO_BACKGROUND),
-    anniversaryPassword: settings?.anniversary_password || "",
   };
 }
 
 function LoginScreen() {
-  const { ready, error, retry, coupleInfo, heroBackground, anniversaryPassword } = usePublicSettings();
+  const { ready, error, retry, coupleInfo, heroBackground } = usePublicSettings();
 
   return (
     <div className="relative flex min-h-svh w-full flex-col bg-night text-blush md:h-svh md:flex-row md:overflow-hidden">
@@ -357,7 +271,6 @@ function LoginScreen() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_50%_at_80%_10%,rgba(190,18,60,0.18),transparent)]"
         />
         <LoginCard
-          anniversaryPassword={anniversaryPassword}
           settingsReady={ready}
           settingsError={error}
           onRetry={retry}
