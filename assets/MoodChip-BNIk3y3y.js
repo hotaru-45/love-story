@@ -1,0 +1,1 @@
+import{l as e}from"./framer-motion-C_k_xRb-.js";import{t}from"./moodMeta-Bog7f5Qv.js";var n=e();function r({mood:e}){let r=t(e);return(0,n.jsxs)(`span`,{className:`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${r.tint}`,children:[(0,n.jsx)(r.Icon,{className:`h-3.5 w-3.5`,"aria-hidden":`true`}),r.label]})}export{r as t};
