@@ -1,0 +1,8 @@
+type Query {
+    Push_public_key: String
+}
+
+type Mutation {
+    PushSubscription_save(endpoint: String!, p256dh: String!, auth: String!): Boolean
+    PushSubscription_remove(endpoint: String!): Boolean
+}

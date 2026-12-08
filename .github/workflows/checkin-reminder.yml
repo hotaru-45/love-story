@@ -1,13 +1,16 @@
-# Nhắc điểm danh qua email lúc 18:00 giờ Việt Nam (11:00 UTC) mỗi ngày.
+# Việc hằng ngày: 08:00 giờ VN (01:00 UTC) mở thư hẹn giờ + nhắc sự kiện,
+# 18:00 giờ VN (11:00 UTC) nhắc điểm danh qua email. Cả hai lần đều gọi cùng
+# endpoint; backend tự quyết định việc nào cần chạy và chống gửi trùng.
 # Gọi endpoint backend trên Render (đồng thời đánh thức Render free nếu đang ngủ).
 # Cần 2 secret trong repo: Settings → Secrets and variables → Actions
 #   BACKEND_URL  vd. https://lovestory-backend.onrender.com
 #   CRON_SECRET  giống hệt biến CRON_SECRET đặt trên Render
 # Lưu ý: GitHub có thể chạy lịch trễ vài phút đến ~30 phút lúc cao điểm.
-name: Nhắc điểm danh 18h
+name: Việc hằng ngày (8h & 18h)
 
 on:
   schedule:
+    - cron: '0 1 * * *'
     - cron: '0 11 * * *'
   workflow_dispatch:
     inputs:
@@ -21,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Gọi backend gửi mail nhắc
+      - name: Gọi backend chạy việc hằng ngày
         env:
           BACKEND_URL: ${{ secrets.BACKEND_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}

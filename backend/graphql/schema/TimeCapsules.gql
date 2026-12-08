@@ -1,0 +1,24 @@
+type TimeCapsule {
+    _id: ID
+    title: String
+    content: String
+    author_partner: String
+    author_name: String
+    open_at: String
+    days_left: Int
+    locked: Boolean
+    is_mine: Boolean
+    unread: Boolean
+    created_at: String
+}
+
+type Query {
+    Time_capsules: [TimeCapsule]
+}
+
+type Mutation {
+    TimeCapsule_create(title: String!, content: String!, open_at: String!): TimeCapsule
+    TimeCapsule_update(_id: ID!, title: String, content: String, open_at: String): TimeCapsule
+    TimeCapsule_delete(_id: ID!): Boolean
+    TimeCapsule_mark_read(_id: ID!): TimeCapsule
+}

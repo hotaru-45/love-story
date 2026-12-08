@@ -50,6 +50,21 @@ module.exports = {
     SharedNotes: (idTenant) => {
         return getModelByTenant(idTenant, 'shared-notes', require('./schemas/T2006_SharedNotes'));
     },
+    DailyAnswers: (idTenant) => {
+        return getModelByTenant(idTenant, 'daily-answers', require('./schemas/T2007_DailyAnswers'));
+    },
+    CoupleEvents: (idTenant) => {
+        return getModelByTenant(idTenant, 'couple-events', require('./schemas/T2008_CoupleEvents'));
+    },
+    BucketItems: (idTenant) => {
+        return getModelByTenant(idTenant, 'bucket-items', require('./schemas/T2010_BucketItems'));
+    },
+    PushSubscriptions: (idTenant) => {
+        return getModelByTenant(idTenant, 'push-subscriptions', require('./schemas/T2011_PushSubscriptions'));
+    },
+    TimeCapsules: (idTenant) => {
+        return getModelByTenant(idTenant, 'time-capsules', require('./schemas/T2009_TimeCapsules'));
+    },
 };
 
 const mongoOption = {

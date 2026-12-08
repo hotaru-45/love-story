@@ -1,0 +1,13 @@
+type OnThisDayItem {
+    kind: String
+    ref_id: String
+    date: String
+    months_ago: Int
+    title: String
+    excerpt: String
+    FILE_IMAGE: File
+}
+
+type Query {
+    On_this_day: [OnThisDayItem]
+}

@@ -2,11 +2,7 @@ const auth = require('../auth');
 const { composeResolvers } = require('@graphql-tools/resolvers-composition');
 const { StoryChapters } = require('../../models');
 const { resolveUploadFile } = require('../utils/resolveUploadFile');
-
-async function nextSortOrder(tenant) {
-    const last = await StoryChapters(tenant).findOne({ is_delete: { $ne: true } }).sort({ sort_order: -1 }).lean();
-    return (last?.sort_order ?? -1) + 1;
-}
+const { nextSortOrder } = require('../utils/storyChapters');
 
 const resolvers = {
     Query: {

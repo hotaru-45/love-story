@@ -1,0 +1,21 @@
+type CoupleEvent {
+    _id: ID
+    title: String
+    kind: String
+    date: String
+    base_date: String
+    days_left: Int
+    auto: Boolean
+    repeat_yearly: Boolean
+    remind_days_before: Int
+}
+
+type Query {
+    Couple_events_upcoming(limit: Int): [CoupleEvent]
+}
+
+type Mutation {
+    CoupleEvent_create(title: String!, date: String!, kind: String, repeat_yearly: Boolean, remind_days_before: Int): CoupleEvent
+    CoupleEvent_update(_id: ID!, title: String, date: String, kind: String, repeat_yearly: Boolean, remind_days_before: Int): CoupleEvent
+    CoupleEvent_delete(_id: ID!): Boolean
+}

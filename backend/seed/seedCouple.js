@@ -4,7 +4,7 @@
 //  2) Điền sẵn 345 ngày "đủ" (cả hai đã điểm danh) kết thúc hôm qua, để còn
 //     đúng 20 ngày điểm danh nữa là tròn 365. Chỉ chạy một lần.
 const logger = require('../logger');
-const { Users, CheckIns, SharedNotes } = require('../models');
+const { Users, CheckIns } = require('../models');
 const { SECRET } = require('../constants');
 const { hashPassword } = require('../graphql/utils/passwordHash');
 const { todayKey, fromKey, toKey } = require('../graphql/utils/coupleDate');
@@ -73,12 +73,6 @@ async function seedCheckIns(tenant) {
     logger.info(`Seeded ${seedDays} full check-in days ending ${toKey(yesterday)}`);
   }
 
-  // autoIndex tắt ở production → tự tạo index (gồm unique date+partner).
-  // Lỗi (vd. dữ liệu trùng cũ) không được chặn khởi động; upsert vẫn giữ an toàn.
-  await Model.createIndexes().catch((err) => logger.error(`check-ins index: ${err.message}`));
-  await SharedNotes(tenant)
-    .createIndexes()
-    .catch((err) => logger.error(`shared-notes index: ${err.message}`));
 }
 
 async function seedCouple(tenant) {

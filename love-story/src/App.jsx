@@ -11,6 +11,7 @@ import Experience from './pages/Experience'
 import { usePreferences } from './hooks/preferencesContext'
 import viVN from 'antd/locale/vi_VN'
 import { clearAuthenticated, isAuthenticated, AUTH_EXPIRED_EVENT } from './utils/auth'
+import { unlinkPushOnLogout } from './hooks/usePushSubscription'
 
 // Token antd đồng bộ với design system trong styles/index.css (rose-600 đạt
 // tương phản 4.5:1 với chữ trắng; font Be Vietnam Pro).
@@ -57,7 +58,8 @@ function HomeRoute() {
     return <Navigate to="/" replace />
   }
 
-  function handleRelock() {
+  async function handleRelock() {
+    await unlinkPushOnLogout()
     clearAuthenticated()
     navigate('/', { replace: true })
   }

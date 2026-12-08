@@ -59,7 +59,7 @@ const resolvers = {
         author_partner: me.partner,
         author_name: me.full_name || me.username,
       }).save();
-      notifyNewNote({ author: me, content: doc.content });
+      notifyNewNote({ tenant: context.tenant, author: me, content: doc.content });
       return doc.toObject();
     },
 

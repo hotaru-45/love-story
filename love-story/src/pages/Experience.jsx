@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { usePreferences } from '../hooks/preferencesContext'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
@@ -11,6 +12,7 @@ import MusicToggle from '../components/MusicToggle'
 import MonthlyLoveLetter from '../components/MonthlyLoveLetter'
 import Footer from '../components/Footer'
 import SettingsPanel from '../components/SettingsPanel'
+import InstallPrompt from '../components/pwa/InstallPrompt'
 
 const StoryEngine = lazy(() => import('../components/StoryEngine'))
 const TimelineMap = lazy(() => import('../components/TimelineMap'))
@@ -21,6 +23,9 @@ const DailyCheckIn = lazy(() => import('../components/DailyCheckIn'))
 const SharedNotes = lazy(() => import('../components/SharedNotes'))
 const StoryViewer = lazy(() => import('../components/StoryViewer'))
 const MemoryAssistant = lazy(() => import('../components/MemoryAssistant'))
+const TodayStrip = lazy(() => import('../components/today/TodayStrip'))
+const TimeCapsules = lazy(() => import('../components/capsules/TimeCapsules'))
+const BucketList = lazy(() => import('../components/bucket/BucketList'))
 
 // Giữ chỗ đúng chiều cao gần đúng để tránh layout shift khi chunk tải xong.
 function SectionSkeleton() {
@@ -33,11 +38,35 @@ function SectionSkeleton() {
   )
 }
 
+// Link từ mail / thông báo dạng #/home#capsules → cuộn tới section đó khi nó
+// đã render (các section được lazy-load nên thử lại trong vài giây).
+function useScrollToHashSection() {
+  const { hash } = useLocation()
+  useEffect(() => {
+    const id = decodeURIComponent(hash.replace(/^#/, ''))
+    if (!id) return
+    let tries = 0
+    let timer
+    const attempt = () => {
+      const el = document.getElementById(id)
+      if (el) el.scrollIntoView({ block: 'start' })
+      else if (++tries < 40) timer = setTimeout(attempt, 150)
+    }
+    timer = setTimeout(attempt, 300)
+    return () => clearTimeout(timer)
+  }, [hash])
+}
+
 export default function Experience({ onRelock }) {
+  useScrollToHashSection()
   const { stories } = useLoveStoryData()
   const [storyIndex, setStoryIndex] = useState(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const { lite } = usePreferences()
+  const openStoryById = (id) => {
+    const i = stories.findIndex((s) => s.id === id)
+    if (i !== -1) setStoryIndex(i)
+  }
 
   return (
     <div className={`relative min-h-svh overflow-x-clip bg-night text-blush ${lite ? 'lite-mode' : ''}`}>
@@ -51,6 +80,9 @@ export default function Experience({ onRelock }) {
 
       <main className="relative z-10">
         <HomeIntro />
+        <Suspense fallback={null}>
+          <TodayStrip onOpenStory={openStoryById} />
+        </Suspense>
         <Suspense fallback={<SectionSkeleton />}>
           <DailyCheckIn />
         </Suspense>
@@ -66,12 +98,18 @@ export default function Experience({ onRelock }) {
         <Suspense fallback={<SectionSkeleton />}>
           <MemoryGallery />
         </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
+          <BucketList onOpenStory={openStoryById} />
+        </Suspense>
         <ScrollDepthUnlocker />
         <Suspense fallback={<SectionSkeleton />}>
           <ChatReplay onOpenStory={setStoryIndex} />
         </Suspense>
         <Suspense fallback={<SectionSkeleton />}>
           <SharedNotes />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
+          <TimeCapsules />
         </Suspense>
         <Suspense fallback={<SectionSkeleton />}>
           <FinalLetter />
@@ -87,6 +125,7 @@ export default function Experience({ onRelock }) {
         <MonthlyLoveLetter />
         <MusicToggle />
       </div>
+      <InstallPrompt />
       <Suspense fallback={null}>
         <MemoryAssistant onOpenStory={setStoryIndex} />
       </Suspense>

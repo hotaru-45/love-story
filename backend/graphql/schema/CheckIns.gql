@@ -9,6 +9,8 @@ type CheckInDay {
     date: String
     male: Boolean
     female: Boolean
+    male_mood: String
+    female_mood: String
 }
 
 type CheckInStatus {
@@ -20,6 +22,8 @@ type CheckInStatus {
     best_streak: Int
     today_male: Boolean
     today_female: Boolean
+    today_male_mood: String
+    today_female_mood: String
     milestone_reached: Boolean
     me: CoupleMember
     days: [CheckInDay]
@@ -30,5 +34,6 @@ type Query {
 }
 
 type Mutation {
-    CheckIn_today: CheckInStatus
+    CheckIn_today(mood: String): CheckInStatus
+    CheckIn_set_mood(mood: String!): CheckInStatus
 }

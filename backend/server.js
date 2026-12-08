@@ -15,22 +15,23 @@ const { hashPassword } = require('./graphql/utils/passwordHash');
 const { seedLoveStoryContent } = require('./seed/seedLoveStoryContent');
 const { seedCouple } = require('./seed/seedCouple');
 const { CronJob } = require('cron');
-const { runCheckinReminder } = require('./services/checkinReminder');
+const { runDailyJobs } = require('./services/dailyJobs');
+const { ensureIndexes } = require('./seed/ensureIndexes');
 
 const EventEmitter = require('node:events');
 const logger = require('./logger');
 const myEvents = new EventEmitter();
 
-// Dự phòng cho GitHub Actions: nếu server đang thức thì tự kiểm tra mỗi 15 phút
-// từ 18:00–23:45 giờ VN. runCheckinReminder tự chống gửi trùng trong ngày.
+// Dự phòng cho GitHub Actions: nếu server đang thức thì chạy các việc hằng
+// ngày mỗi 15 phút từ 08:00–23:45 giờ VN. Mỗi việc tự chống gửi trùng.
 function startReminderCron() {
   CronJob.from({
-    cronTime: '0 */15 18-23 * * *',
+    cronTime: '0 */15 8-23 * * *',
     timeZone: 'Asia/Ho_Chi_Minh',
     start: true,
     onTick: () =>
-      runCheckinReminder()
-        .then((r) => r.sent && logger.info(`reminder (cron): ${JSON.stringify(r)}`))
+      runDailyJobs()
+        .then((r) => logger.debug(`daily jobs (cron): ${JSON.stringify(r)}`))
         .catch((err) => logger.error(err.stack || err.message)),
   });
 }
@@ -122,7 +123,8 @@ async function seedCoupleContent() {
   // Chạy độc lập: seed nội dung cũ (upload Cloudinary) lỗi không được chặn seed điểm danh.
   await Promise.allSettled([
     seedLoveStoryContent(company.id_tenant),
-    seedCouple(company.id_tenant),
+    // Index tạo SAU seed điểm danh (giống trước đây) — kể cả khi seed lỗi.
+    seedCouple(company.id_tenant).finally(() => ensureIndexes(company.id_tenant)),
   ]).then((results) =>
     results.forEach((r) => r.status === 'rejected' && logger.error(r.reason?.stack || r.reason))
   );

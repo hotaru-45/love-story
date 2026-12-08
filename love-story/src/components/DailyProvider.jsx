@@ -4,6 +4,9 @@ import {
   fetchCheckInStatus,
   fetchSharedNotes,
   checkInToday,
+  setCheckInMood,
+  fetchDailyQuestion,
+  submitDailyAnswer,
   createSharedNote,
   updateSharedNote,
   pinSharedNote,
@@ -21,12 +24,15 @@ const sortNotes = (list) =>
 export default function DailyProvider({ children }) {
   const [status, setStatus] = useState(null)
   const [notes, setNotes] = useState([])
+  const [question, setQuestion] = useState(null)
   const [error, setError] = useState(null)
   // genRef tăng mỗi khi có thao tác ghi: kết quả poll bắt đầu TRƯỚC thao tác
   // đó (dữ liệu cũ) sẽ bị bỏ, không ghi đè trạng thái vừa cập nhật.
   const genRef = useRef(0)
   const busyRef = useRef(0)
   const inFlightRef = useRef(false)
+  // Đổi cảm xúc liên tục: chỉ áp kết quả của lần gửi mới nhất.
+  const moodSeqRef = useRef(0)
 
   const refresh = useCallback(async () => {
     if (busyRef.current > 0 || inFlightRef.current) return
@@ -34,10 +40,11 @@ export default function DailyProvider({ children }) {
     const gen = genRef.current
     const stale = () => gen !== genRef.current || busyRef.current > 0
     try {
-      const [s, n] = await Promise.allSettled([fetchCheckInStatus(), fetchSharedNotes()])
+      const [s, n, q] = await Promise.allSettled([fetchCheckInStatus(), fetchSharedNotes(), fetchDailyQuestion()])
       if (stale()) return
       if (s.status === 'fulfilled') setStatus(s.value)
       if (n.status === 'fulfilled') setNotes(sortNotes(n.value))
+      if (q.status === 'fulfilled') setQuestion(q.value)
       const failed = s.status === 'rejected' ? s.reason : null
       setError(failed ? failed.message || 'Không tải được dữ liệu' : null)
     } finally {
@@ -72,18 +79,49 @@ export default function DailyProvider({ children }) {
     () => ({
       status,
       notes,
+      question,
       error,
       loading: status === null && !error,
       refresh,
 
-      checkIn: () =>
+      checkIn: (mood) =>
         withBusy(async () => {
           const partner = status?.me?.partner
           if (partner) setStatus((s) => (s ? { ...s, [`today_${partner}`]: true } : s))
           try {
-            setStatus(await checkInToday())
+            setStatus(await checkInToday(mood))
           } catch (err) {
             if (partner) setStatus((s) => (s ? { ...s, [`today_${partner}`]: false } : s))
+            throw err
+          }
+        }),
+
+      // Trả lời câu hỏi hôm nay → server tính luôn là điểm danh, nên làm mới
+      // trạng thái điểm danh sau khi gửi xong.
+      submitAnswer: async (text) => {
+        await withBusy(async () => {
+          setQuestion(await submitDailyAnswer(text))
+          const partner = status?.me?.partner
+          if (partner) setStatus((s) => (s ? { ...s, [`today_${partner}`]: true } : s))
+        })
+        refresh()
+      },
+
+      // Đổi cảm xúc hôm nay (lạc quan, lỗi thì hoàn tác). Chưa điểm danh thì
+      // server tính luôn là điểm danh.
+      setMood: (mood) =>
+        withBusy(async () => {
+          const partner = status?.me?.partner
+          if (!partner) return
+          const key = `today_${partner}_mood`
+          const prev = status?.[key] ?? ''
+          const seq = ++moodSeqRef.current
+          setStatus((s) => (s ? { ...s, [key]: mood } : s))
+          try {
+            const next = await setCheckInMood(mood)
+            if (seq === moodSeqRef.current) setStatus(next)
+          } catch (err) {
+            if (seq === moodSeqRef.current) setStatus((s) => (s ? { ...s, [key]: prev } : s))
             throw err
           }
         }),
@@ -130,7 +168,7 @@ export default function DailyProvider({ children }) {
             })
         }),
     }),
-    [status, notes, error, refresh, withBusy],
+    [status, notes, question, error, refresh, withBusy],
   )
 
   return <DailyContext.Provider value={value}>{children}</DailyContext.Provider>

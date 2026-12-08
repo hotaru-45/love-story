@@ -125,6 +125,11 @@ export default function LoveStoryDataProvider({ children }) {
         const updated = await updateStoryChapter({ _id: id, ...input })
         patchList('stories', (list) => list.map((s) => (s._id === id ? updated : s)))
       },
+      // Chương do nơi khác tạo sẵn (vd. hoàn thành điều muốn làm) → chèn thẳng vào danh sách.
+      addStoryLocal: (rawChapter) => {
+        if (!rawChapter?._id) return
+        patchList('stories', (list) => [...list.filter((s) => s._id !== rawChapter._id), rawChapter])
+      },
       deleteStory: async (id) => {
         await deleteStoryChapter(id)
         patchList('stories', (list) => list.filter((s) => s._id !== id))

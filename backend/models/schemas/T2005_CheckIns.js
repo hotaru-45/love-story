@@ -1,4 +1,5 @@
 var mongoose = require('mongoose');
+const { MOODS } = require('../../graphql/utils/moods');
 
 // Mỗi người mỗi ngày đúng 1 bản ghi. Ngày "đủ" = có cả bản ghi male lẫn female.
 var schema = new mongoose.Schema(
@@ -24,6 +25,12 @@ var schema = new mongoose.Schema(
       type: Boolean,
       default: false,
       description: 'do hệ thống tự điểm danh (tài khoản bật auto_check_in)',
+    },
+    mood: {
+      type: String,
+      enum: MOODS,
+      default: '',
+      description: 'cảm xúc hôm đó (rỗng = chưa chọn)',
     },
     is_seed: {
       type: Boolean,

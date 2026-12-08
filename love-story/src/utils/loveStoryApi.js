@@ -234,9 +234,9 @@ export async function updateLoveStorySettings(input) {
 
 const CHECK_IN_FIELDS = `
   today year_start target_days full_days current_streak best_streak
-  today_male today_female milestone_reached
+  today_male today_female today_male_mood today_female_mood milestone_reached
   me { _id username full_name partner }
-  days { date male female }
+  days { date male female male_mood female_mood }
 `
 
 const SHARED_NOTE_FIELDS = `_id content color author_id author_partner author_name pinned created_at updated_at`
@@ -252,9 +252,20 @@ export async function fetchSharedNotes() {
   return data.Shared_notes || []
 }
 
-export async function checkInToday() {
-  const data = await graphqlRequest(`mutation { CheckIn_today { ${CHECK_IN_FIELDS} } }`)
+export async function checkInToday(mood) {
+  const data = await graphqlRequest(
+    `mutation($mood: String) { CheckIn_today(mood: $mood) { ${CHECK_IN_FIELDS} } }`,
+    { mood: mood || null },
+  )
   return data.CheckIn_today
+}
+
+export async function setCheckInMood(mood) {
+  const data = await graphqlRequest(
+    `mutation($mood: String!) { CheckIn_set_mood(mood: $mood) { ${CHECK_IN_FIELDS} } }`,
+    { mood },
+  )
+  return data.CheckIn_set_mood
 }
 
 export async function createSharedNote({ content, color }) {
@@ -291,4 +302,179 @@ export async function restoreSharedNote(_id) {
     { _id },
   )
   return data.SharedNote_restore
+}
+
+// ── Thư hẹn giờ ──────────────────────────────────────────────────────────────
+// Server trả content = null cho thư còn khoá khi người xem không phải người viết.
+const TIME_CAPSULE_FIELDS = `_id title content author_partner author_name open_at days_left locked is_mine unread created_at`
+
+export async function fetchTimeCapsules() {
+  const data = await graphqlRequest(`query { Time_capsules { ${TIME_CAPSULE_FIELDS} } }`)
+  return data.Time_capsules || []
+}
+
+export async function createTimeCapsule({ title, content, open_at }) {
+  const data = await graphqlRequest(
+    `mutation($title: String!, $content: String!, $open_at: String!) { TimeCapsule_create(title: $title, content: $content, open_at: $open_at) { ${TIME_CAPSULE_FIELDS} } }`,
+    { title, content, open_at },
+  )
+  return data.TimeCapsule_create
+}
+
+export async function updateTimeCapsule({ _id, title, content, open_at }) {
+  const data = await graphqlRequest(
+    `mutation($_id: ID!, $title: String, $content: String, $open_at: String) { TimeCapsule_update(_id: $_id, title: $title, content: $content, open_at: $open_at) { ${TIME_CAPSULE_FIELDS} } }`,
+    { _id, title, content, open_at },
+  )
+  return data.TimeCapsule_update
+}
+
+export async function deleteTimeCapsule(_id) {
+  await graphqlRequest(`mutation($_id: ID!) { TimeCapsule_delete(_id: $_id) }`, { _id })
+}
+
+export async function markCapsuleRead(_id) {
+  const data = await graphqlRequest(
+    `mutation($_id: ID!) { TimeCapsule_mark_read(_id: $_id) { ${TIME_CAPSULE_FIELDS} } }`,
+    { _id },
+  )
+  return data.TimeCapsule_mark_read
+}
+
+// ── Câu hỏi mỗi ngày ─────────────────────────────────────────────────────────
+// partner_answer = null cho tới khi mình trả lời (server quyết định).
+const DAILY_QUESTION_FIELDS = `date question my_answer partner_answered partner_answer`
+
+export async function fetchDailyQuestion() {
+  const data = await graphqlRequest(`query { Daily_question { ${DAILY_QUESTION_FIELDS} } }`)
+  return data.Daily_question
+}
+
+export async function submitDailyAnswer(answer) {
+  const data = await graphqlRequest(
+    `mutation($answer: String!) { DailyAnswer_submit(answer: $answer) { ${DAILY_QUESTION_FIELDS} } }`,
+    { answer },
+  )
+  return data.DailyAnswer_submit
+}
+
+export async function fetchAnswerHistory(before, limit = 20) {
+  const data = await graphqlRequest(
+    `query($before: String, $limit: Int) { Daily_answers_history(before: $before, limit: $limit) { date question male_answer female_answer } }`,
+    { before: before || null, limit },
+  )
+  return data.Daily_answers_history || []
+}
+
+// ── Sự kiện đếm ngược ────────────────────────────────────────────────────────
+const COUPLE_EVENT_FIELDS = `_id title kind date base_date days_left auto repeat_yearly remind_days_before`
+
+export async function fetchUpcomingEvents(limit = 6) {
+  const data = await graphqlRequest(
+    `query($limit: Int) { Couple_events_upcoming(limit: $limit) { ${COUPLE_EVENT_FIELDS} } }`,
+    { limit },
+  )
+  return data.Couple_events_upcoming || []
+}
+
+export async function createCoupleEvent({ title, date, kind, repeat_yearly, remind_days_before }) {
+  const data = await graphqlRequest(
+    `mutation($title: String!, $date: String!, $kind: String, $repeat_yearly: Boolean, $remind_days_before: Int) {
+      CoupleEvent_create(title: $title, date: $date, kind: $kind, repeat_yearly: $repeat_yearly, remind_days_before: $remind_days_before) { ${COUPLE_EVENT_FIELDS} }
+    }`,
+    { title, date, kind, repeat_yearly, remind_days_before },
+  )
+  return data.CoupleEvent_create
+}
+
+export async function updateCoupleEvent({ _id, title, date, kind, repeat_yearly, remind_days_before }) {
+  const data = await graphqlRequest(
+    `mutation($_id: ID!, $title: String, $date: String, $kind: String, $repeat_yearly: Boolean, $remind_days_before: Int) {
+      CoupleEvent_update(_id: $_id, title: $title, date: $date, kind: $kind, repeat_yearly: $repeat_yearly, remind_days_before: $remind_days_before) { ${COUPLE_EVENT_FIELDS} }
+    }`,
+    { _id, title, date, kind, repeat_yearly, remind_days_before },
+  )
+  return data.CoupleEvent_update
+}
+
+export async function deleteCoupleEvent(_id) {
+  await graphqlRequest(`mutation($_id: ID!) { CoupleEvent_delete(_id: $_id) }`, { _id })
+}
+
+// ── Ngày này tháng trước ─────────────────────────────────────────────────────
+export async function fetchOnThisDay() {
+  const data = await graphqlRequest(
+    `query { On_this_day { kind ref_id date months_ago title excerpt FILE_IMAGE { ${FILE_FRAGMENT} } } }`,
+  )
+  return (data.On_this_day || []).map((it) => ({ ...it, image: fileUrl(it.FILE_IMAGE) }))
+}
+
+// ── Những điều muốn làm cùng nhau ────────────────────────────────────────────
+const BUCKET_ITEM_FIELDS = `_id title category done done_at done_note chapter_id sort_order created_at FILE_PHOTO { ${FILE_FRAGMENT} }`
+const mapBucketItem = (it) => (it ? { ...it, photo: fileUrl(it.FILE_PHOTO) } : it)
+
+export async function fetchBucketItems() {
+  const data = await graphqlRequest(`query { Bucket_items { total done_count items { ${BUCKET_ITEM_FIELDS} } } }`)
+  const list = data.Bucket_items || { items: [], total: 0, done_count: 0 }
+  return { ...list, items: (list.items || []).map(mapBucketItem) }
+}
+
+export async function createBucketItem({ title, category }) {
+  const data = await graphqlRequest(
+    `mutation($title: String!, $category: String) { BucketItem_create(title: $title, category: $category) { ${BUCKET_ITEM_FIELDS} } }`,
+    { title, category },
+  )
+  return mapBucketItem(data.BucketItem_create)
+}
+
+export async function updateBucketItem({ _id, title, category }) {
+  const data = await graphqlRequest(
+    `mutation($_id: ID!, $title: String, $category: String) { BucketItem_update(_id: $_id, title: $title, category: $category) { ${BUCKET_ITEM_FIELDS} } }`,
+    { _id, title, category },
+  )
+  return mapBucketItem(data.BucketItem_update)
+}
+
+export async function deleteBucketItem(_id) {
+  await graphqlRequest(`mutation($_id: ID!) { BucketItem_delete(_id: $_id) }`, { _id })
+}
+
+// Trả { item, chapter } — chapter là document chương thô (cùng field với Story_chapters) hoặc null.
+export async function completeBucketItem({ _id, done_at, photo, note, make_chapter }) {
+  const data = await graphqlRequest(
+    `mutation($_id: ID!, $done_at: String, $photo: String, $note: String, $make_chapter: Boolean) {
+      BucketItem_complete(_id: $_id, done_at: $done_at, photo: $photo, note: $note, make_chapter: $make_chapter) {
+        item { ${BUCKET_ITEM_FIELDS} }
+        chapter { ${STORY_CHAPTER_FIELDS} }
+      }
+    }`,
+    { _id, done_at, photo, note, make_chapter },
+  )
+  const r = data.BucketItem_complete
+  return { item: mapBucketItem(r.item), chapter: r.chapter }
+}
+
+export async function uncompleteBucketItem(_id) {
+  const data = await graphqlRequest(
+    `mutation($_id: ID!) { BucketItem_uncomplete(_id: $_id) { ${BUCKET_ITEM_FIELDS} } }`,
+    { _id },
+  )
+  return mapBucketItem(data.BucketItem_uncomplete)
+}
+
+// ── Thông báo đẩy (Web Push) ─────────────────────────────────────────────────
+export async function fetchPushPublicKey() {
+  const data = await graphqlRequest(`query { Push_public_key }`)
+  return data.Push_public_key || null
+}
+
+export async function savePushSubscription({ endpoint, p256dh, auth }) {
+  await graphqlRequest(
+    `mutation($endpoint: String!, $p256dh: String!, $auth: String!) { PushSubscription_save(endpoint: $endpoint, p256dh: $p256dh, auth: $auth) }`,
+    { endpoint, p256dh, auth },
+  )
+}
+
+export async function removePushSubscription(endpoint) {
+  await graphqlRequest(`mutation($endpoint: String!) { PushSubscription_remove(endpoint: $endpoint) }`, { endpoint })
 }

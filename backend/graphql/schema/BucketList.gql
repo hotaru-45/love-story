@@ -1,0 +1,35 @@
+type BucketItem {
+    _id: ID
+    title: String
+    category: String
+    done: Boolean
+    done_at: String
+    done_note: String
+    chapter_id: String
+    sort_order: Int
+    FILE_PHOTO: File
+    created_at: String
+}
+
+type BucketList {
+    items: [BucketItem]
+    total: Int
+    done_count: Int
+}
+
+type BucketCompleteResult {
+    item: BucketItem
+    chapter: StoryChapter
+}
+
+type Query {
+    Bucket_items: BucketList
+}
+
+type Mutation {
+    BucketItem_create(title: String!, category: String): BucketItem
+    BucketItem_update(_id: ID!, title: String, category: String): BucketItem
+    BucketItem_delete(_id: ID!): Boolean
+    BucketItem_complete(_id: ID!, done_at: String, photo: String, note: String, make_chapter: Boolean): BucketCompleteResult
+    BucketItem_uncomplete(_id: ID!): BucketItem
+}

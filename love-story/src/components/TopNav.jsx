@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion'
-import { Heart, Lock, Menu, Settings, X } from 'lucide-react'
+import { Dropdown } from 'antd'
+import { ChevronDown, Heart, Lock, Menu, Settings, X } from 'lucide-react'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
 import { scrollToSection } from '../utils/scrollToSection'
 
@@ -9,10 +10,15 @@ const NAV_SECTIONS = [
   { id: 'story-engine', label: 'Chuyện kể' },
   { id: 'timeline-map', label: 'Hành trình' },
   { id: 'gallery', label: 'Album' },
+  { id: 'bucket', label: 'Ước mơ' },
   { id: 'chat-memory', label: 'Tin nhắn' },
   { id: 'notes', label: 'Note' },
+  { id: 'capsules', label: 'Thư hẹn giờ' },
   { id: 'final-letter', label: 'Lá thư' },
 ]
+
+// Desktop chỉ hiện ngần này mục, phần còn lại gom vào nút "Thêm" để nav không quá tải.
+const DESKTOP_VISIBLE = 6
 
 // Chỉ hiện link tới section thật sự có nội dung (vài section tự ẩn khi rỗng).
 function useAvailableSections() {
@@ -20,9 +26,11 @@ function useAvailableSections() {
   const has = {
     'check-in': true,
     notes: true,
+    capsules: true,
     'story-engine': true,
     'timeline-map': stories.length > 0,
     gallery: true,
+    bucket: true,
     'chat-memory': chatMessages.length > 0,
     'final-letter': Boolean(finalLetter.title || finalLetter.paragraphs.length),
   }
@@ -75,6 +83,9 @@ export default function TopNav({ onOpenSettings, onRelock }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const sections = useAvailableSections()
   const active = useActiveSection(sections)
+  const primary = sections.slice(0, DESKTOP_VISIBLE)
+  const overflow = sections.slice(DESKTOP_VISIBLE)
+  const overflowActive = overflow.some((s) => s.id === active)
 
   useEffect(() => scrollY.on('change', (y) => setScrolled(y > 24)), [scrollY])
 
@@ -111,7 +122,7 @@ export default function TopNav({ onOpenSettings, onRelock }) {
         </a>
 
         <ul className="hidden items-center gap-0.5 lg:flex">
-          {sections.map(({ id, label }) => (
+          {primary.map(({ id, label }) => (
             <li key={id}>
               <a
                 href={`#${id}`}
@@ -131,6 +142,30 @@ export default function TopNav({ onOpenSettings, onRelock }) {
               </a>
             </li>
           ))}
+          {overflow.length > 0 && (
+            <li>
+              <Dropdown
+                trigger={['click']}
+                placement="bottomRight"
+                menu={{
+                  selectedKeys: overflowActive ? [active] : [],
+                  items: overflow.map(({ id, label }) => ({ key: id, label })),
+                  onClick: ({ key, domEvent }) => scrollToSection(domEvent, key),
+                }}
+              >
+                <button
+                  type="button"
+                  aria-label="Thêm mục"
+                  className={`inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm transition-colors ${
+                    overflowActive ? 'text-blush' : 'text-mist hover:text-blush'
+                  }`}
+                >
+                  Thêm
+                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </Dropdown>
+            </li>
+          )}
         </ul>
 
         <div className="flex items-center gap-1">

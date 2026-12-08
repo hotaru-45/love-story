@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Feather, Gauge, Lock, Music, PenLine, X } from 'lucide-react'
 import { usePreferences } from '../hooks/preferencesContext'
 import ContentSettingsEditor from './ContentSettingsEditor'
+import NotificationToggle from './pwa/NotificationToggle'
 
 function Toggle({ icon: Icon, label, description, checked, onChange }) {
   return (
@@ -92,6 +93,7 @@ export default function SettingsPanel({ onClose, onRelock }) {
             checked={performanceMode}
             onChange={setPerformanceMode}
           />
+          <NotificationToggle />
         </div>
 
         <div className="mt-3 flex flex-col gap-2 border-t border-white/8 px-1 pt-4">

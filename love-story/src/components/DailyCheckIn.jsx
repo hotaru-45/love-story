@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { App as AntdApp } from 'antd'
 import { Check, ChevronDown, Flame, Gift, Heart, Hourglass, Sparkles, Trophy } from 'lucide-react'
@@ -7,7 +7,11 @@ import 'dayjs/locale/vi'
 import { useDaily } from '../hooks/dailyContext'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
 import SectionHeading from './ui/SectionHeading'
+import InlineError from './ui/InlineError'
 import YearCelebration from './YearCelebration'
+import MoodPicker from './daily/MoodPicker'
+import DailyQuestionCard from './daily/DailyQuestionCard'
+import { moodLabel, moodMeta } from '../data/dailyMoodMeta'
 
 dayjs.locale('vi')
 
@@ -22,7 +26,8 @@ function usePartnerNames() {
 
 /* ---------------- Thẻ "Hôm nay" ---------------- */
 
-function PartnerStatus({ name, done, isMe }) {
+function PartnerStatus({ name, done, isMe, mood }) {
+  const m = moodMeta(mood)
   return (
     <div
       className={`flex flex-1 items-center gap-3 rounded-2xl border px-4 py-3 transition-colors duration-300 ${
@@ -42,28 +47,66 @@ function PartnerStatus({ name, done, isMe }) {
           {name}
           {isMe && <span className="ml-1.5 text-xs text-gold">(bạn)</span>}
         </p>
-        <p className={`text-sm ${done ? 'text-rose-200' : 'text-dusk'}`}>{done ? 'Đã điểm danh' : 'Chưa điểm danh'}</p>
+        <p className={`flex flex-wrap items-center gap-x-1.5 text-sm ${done ? 'text-rose-200' : 'text-dusk'}`}>
+          {done ? 'Đã điểm danh' : 'Chưa điểm danh'}
+          {m && (
+            <span className="inline-flex items-center gap-1 text-mist">
+              <span aria-hidden="true">·</span>
+              <m.Icon className={`h-3.5 w-3.5 ${m.colorClass}`} aria-hidden="true" />
+              {m.label}
+            </span>
+          )}
+        </p>
       </div>
     </div>
   )
 }
 
 function TodayCard() {
-  const { status, checkIn } = useDaily()
+  const { status, checkIn, setMood } = useDaily()
   const { message } = AntdApp.useApp()
   const names = usePartnerNames()
   const [pending, setPending] = useState(false)
+  const [draftMood, setDraftMood] = useState('')
+  const sentDraftRef = useRef('')
+  const [moodError, setMoodError] = useState(null)
+  const [failedMood, setFailedMood] = useState('')
 
   const me = status.me?.partner || ''
   const other = me === 'male' ? 'female' : 'male'
   const meDone = me ? status[`today_${me}`] : false
   const otherDone = me ? status[`today_${other}`] : false
   const bothDone = status.today_male && status.today_female
+  // Đã điểm danh → cảm xúc lấy từ server và đổi ngay; chưa → giữ nháp, gửi kèm lúc điểm danh.
+  const moodValue = meDone ? status[`today_${me}_mood`] || '' : draftMood
+
+  // Chọn cảm xúc rồi điểm danh bằng cách trả lời câu hỏi → gửi nốt cảm xúc nháp.
+  const serverMood = meDone ? status[`today_${me}_mood`] || '' : ''
+  useEffect(() => {
+    if (!meDone || serverMood || !draftMood || sentDraftRef.current === draftMood) return
+    sentDraftRef.current = draftMood
+    setMood(draftMood).catch(() => {})
+  }, [meDone, serverMood, draftMood, setMood])
+
+  async function handleMood(next) {
+    if (!meDone) {
+      setDraftMood(next)
+      return
+    }
+    setMoodError(null)
+    try {
+      await setMood(next)
+    } catch (err) {
+      // Provider đã hoàn tác về cảm xúc cũ → nhớ lựa chọn vừa hỏng để "Thử lại" gửi đúng nó.
+      setFailedMood(next)
+      setMoodError(err.message || 'Chưa lưu được cảm xúc, thử lại nhé')
+    }
+  }
 
   async function handleCheckIn() {
     setPending(true)
     try {
-      await checkIn()
+      await checkIn(draftMood || undefined)
       navigator.vibrate?.(30)
     } catch (err) {
       message.error(err.message || 'Điểm danh thất bại, thử lại nhé')
@@ -100,9 +143,17 @@ function TodayCard() {
         </p>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <PartnerStatus name={names.male} done={status.today_male} isMe={me === 'male'} />
-          <PartnerStatus name={names.female} done={status.today_female} isMe={me === 'female'} />
+          <PartnerStatus name={names.male} done={status.today_male} isMe={me === 'male'} mood={status.today_male_mood} />
+          <PartnerStatus name={names.female} done={status.today_female} isMe={me === 'female'} mood={status.today_female_mood} />
         </div>
+
+        {me && (
+          <div className="mt-6">
+            <p className="mb-3 text-sm text-mist">Hôm nay bạn thấy thế nào?</p>
+            <MoodPicker value={moodValue} onChange={handleMood} />
+            <InlineError message={moodError} onRetry={() => handleMood(failedMood || moodValue)} className="mt-3" />
+          </div>
+        )}
 
         <p className="mt-5 min-h-[1.5rem] text-[15px] text-mist" role="status" aria-live="polite">
           {hint}
@@ -240,10 +291,16 @@ function YearProgress({ onCelebrate }) {
 
 // Không dùng màu làm tín hiệu duy nhất: tim đầy = cả hai, tim viền = một người,
 // chấm = chưa ai, vòng = hôm nay.
-function DayCell({ date, state, isToday }) {
+function DayCell({ date, state, isToday, moods }) {
+  const moodText = [
+    moods?.male && `${moods.maleName}: ${moodLabel(moods.male).toLowerCase()}`,
+    moods?.female && `${moods.femaleName}: ${moodLabel(moods.female).toLowerCase()}`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
   const label = `${dayjs(date).format('DD/MM/YYYY')}: ${
     state === 'full' ? 'cả hai đã điểm danh' : state === 'half' ? 'mới một người điểm danh' : state === 'future' ? 'chưa tới' : 'chưa điểm danh'
-  }`
+  }${moodText ? ` · ${moodText}` : ''}`
   return (
     <span
       title={label}
@@ -288,7 +345,7 @@ function buildMonths(status) {
       if (row?.male && row?.female) state = 'full'
       else if (row?.male || row?.female) state = 'half'
       else if (key > status.today) state = 'future'
-      cells.push({ key, state })
+      cells.push({ key, state, maleMood: row?.male_mood || '', femaleMood: row?.female_mood || '' })
     }
     const full = cells.filter((c) => c?.state === 'full').length
     months.push({
@@ -306,6 +363,7 @@ function buildMonths(status) {
 
 function HeartCalendar() {
   const { status } = useDaily()
+  const names = usePartnerNames()
   const [showAll, setShowAll] = useState(false)
   const months = useMemo(() => buildMonths(status), [status])
   const found = months.findIndex((m) => m.from <= status.today && status.today <= m.to)
@@ -353,7 +411,13 @@ function HeartCalendar() {
                 !c || c.state === 'out' ? (
                   <span key={c?.key || `blank-${i}`} aria-hidden="true" />
                 ) : (
-                  <DayCell key={c.key} date={c.key} state={c.state} isToday={c.key === status.today} />
+                  <DayCell
+                    key={c.key}
+                    date={c.key}
+                    state={c.state}
+                    isToday={c.key === status.today}
+                    moods={{ male: c.maleMood, female: c.femaleMood, maleName: names.male, femaleName: names.female }}
+                  />
                 ),
               )}
             </div>
@@ -425,10 +489,11 @@ export default function DailyCheckIn() {
             transition={{ duration: 0.7, ease: EASE }}
             className="mt-14 flex flex-col gap-5"
           >
-            <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
+            <div className="grid gap-5 lg:grid-cols-2">
               <TodayCard />
-              <YearProgress onCelebrate={() => setCelebrating(true)} />
+              <DailyQuestionCard />
             </div>
+            <YearProgress onCelebrate={() => setCelebrating(true)} />
             <HeartCalendar />
           </motion.div>
         )}

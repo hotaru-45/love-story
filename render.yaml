@@ -47,6 +47,13 @@ services:
         sync: false
       - key: NOTIFY_TO
         sync: false
+      # Web Push (sinh bằng: npx web-push generate-vapid-keys); SUBJECT dạng mailto:...
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
       - key: MAIL_FROM_NAME
         value: Khánh Duy
       - key: SITE_URL

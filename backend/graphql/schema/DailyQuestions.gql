@@ -1,0 +1,23 @@
+type DailyQuestion {
+    date: String
+    question: String
+    my_answer: String
+    partner_answered: Boolean
+    partner_answer: String
+}
+
+type DailyAnswerDay {
+    date: String
+    question: String
+    male_answer: String
+    female_answer: String
+}
+
+type Query {
+    Daily_question: DailyQuestion
+    Daily_answers_history(before: String, limit: Int): [DailyAnswerDay]
+}
+
+type Mutation {
+    DailyAnswer_submit(answer: String!): DailyQuestion
+}
