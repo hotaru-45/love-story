@@ -19,12 +19,4 @@ export function deckleClip(seed = 1, steps = 28, depth = 0.9) {
   return `polygon(${pts.join(',')})`
 }
 
-export const SIDE_LABEL = { male: 'Anh nợ em', female: 'Em nợ anh' }
-
-export function formatDay(iso) {
-  if (!iso) return ''
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return ''
-  const p = (n) => String(n).padStart(2, '0')
-  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`
-}
+export const DEBT_LABEL = 'Anh nợ em'

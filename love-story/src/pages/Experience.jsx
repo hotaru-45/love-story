@@ -6,6 +6,7 @@ import { useLoveStoryData } from '../hooks/loveStoryDataContext'
 import FloatingHearts from '../components/FloatingHearts'
 import TopNav from '../components/TopNav'
 import HomeIntro from '../components/HomeIntro'
+import DebtDayDoor from '../components/DebtDayDoor'
 import UnlockSystem from '../components/UnlockSystem'
 import ScrollDepthUnlocker from '../components/ScrollDepthUnlocker'
 import MusicToggle from '../components/MusicToggle'
@@ -80,6 +81,7 @@ export default function Experience({ onRelock }) {
 
       <main className="relative z-10">
         <HomeIntro />
+        <DebtDayDoor />
         <Suspense fallback={null}>
           <TodayStrip onOpenStory={openStoryById} />
         </Suspense>

@@ -4,7 +4,7 @@ const { DEBT_ICONS, TITLE_MAX, BODY_MAX } = require('../../graphql/utils/debtBoo
 var schema = new mongoose.Schema(
   {
     author_id: { type: String, default: '', description: 'id người viết (Users)' },
-    author_partner: { type: String, enum: ['male', 'female'], required: true, description: 'phía nợ: male = Anh nợ em, female = Em nợ anh' },
+    author_partner: { type: String, enum: ['male', 'female'], required: true, description: 'người viết; trang chỉ hiển thị và cho ghi phía male (Anh nợ em)' },
     author_name: { type: String, default: '', description: 'tên hiển thị người viết' },
     title: { type: String, default: '', maxlength: TITLE_MAX, description: 'món nợ, vd. "một đám cưới"' },
     body: { type: String, default: '', maxlength: BODY_MAX, description: 'vài dòng kể' },
@@ -18,6 +18,6 @@ var schema = new mongoose.Schema(
   }
 );
 schema.index({ is_delete: 1, author_partner: 1, sort_order: 1 });
-schema.set('description', 'Anh nợ em / Em nợ anh: những thứ không bao giờ trao được');
+schema.set('description', 'Anh nợ em: những thứ không bao giờ trao được');
 
 module.exports = schema;

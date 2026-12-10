@@ -1,12 +1,13 @@
 import { Popconfirm } from 'antd'
 import { PenLine, Trash2 } from 'lucide-react'
 import { debtIcon } from './debtIcons'
-import { SIDE_LABEL, formatDay } from './paper'
+import { DEBT_LABEL } from './paper'
+import { DEBT_DAY_TEXT } from '../../utils/debtDay'
 
 // Một tờ giấy nợ: số thứ tự, món nợ, đoạn kể, dấu CHƯA TRẢ, hạn trả kiếp sau (spec §6.4).
 export default function DebtReceipt({ item, number, canWrite, onEdit, onDelete }) {
   const { Icon, label } = debtIcon(item.icon)
-  const side = SIDE_LABEL.male
+  const side = DEBT_LABEL
   const no = String(number).padStart(2, '0')
 
   return (
@@ -43,7 +44,7 @@ export default function DebtReceipt({ item, number, canWrite, onEdit, onDelete }
           <dl className="space-y-1 text-[12px] text-umber/80">
             <div className="flex gap-1.5 whitespace-nowrap">
               <dt>Ngày lập:</dt>
-              <dd>{formatDay(item.created_at) || '—'}</dd>
+              <dd>{DEBT_DAY_TEXT}</dd>
             </div>
             <div className="flex gap-1.5 whitespace-nowrap">
               <dt>Hạn trả:</dt>

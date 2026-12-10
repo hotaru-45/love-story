@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Form, Input, Modal } from 'antd'
 import InlineError from '../../components/ui/InlineError'
 import { DEBT_ICON_LIST } from './debtIcons'
-import { SIDE_LABEL } from './paper'
+import { DEBT_LABEL } from './paper'
 
 // Viết / sửa một món nợ. Lỗi server hiện trong khung, giữ nguyên chữ đã nhập.
-export default function DebtEditor({ item, side, onSave, onClose }) {
+export default function DebtEditor({ item, onSave, onClose }) {
   const [form] = Form.useForm()
   const [icon, setIcon] = useState(item?.icon || 'other')
   const [busy, setBusy] = useState(false)
@@ -44,7 +44,7 @@ export default function DebtEditor({ item, side, onSave, onClose }) {
       <Form form={form} layout="vertical" initialValues={{ title: item?.title || '', body: item?.body || '' }} requiredMark={false}>
         <Form.Item
           name="title"
-          label={`${SIDE_LABEL[side] || 'Nợ'}…`}
+          label={`${DEBT_LABEL}…`}
           extra="Ví dụ: một đám cưới, một chiếc nhẫn"
           rules={[
             { required: true, whitespace: true, message: 'Viết món nợ là gì' },

@@ -187,7 +187,7 @@ export default function DebtBookPage() {
       )}
 
       {editing?.kind === 'item' && (
-        <DebtEditor item={editing.item} side="male" onSave={saveItem} onClose={() => setEditing(null)} />
+        <DebtEditor item={editing.item} onSave={saveItem} onClose={() => setEditing(null)} />
       )}
       {editing?.kind === 'invitation' && (
         <InvitationEditor invitation={page.invitation} onSave={saveInvitation} onClose={() => setEditing(null)} />

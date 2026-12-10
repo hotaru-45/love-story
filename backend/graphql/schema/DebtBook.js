@@ -1,5 +1,6 @@
 // Trang ẩn "Anh nợ em". Server quyết định ai đã mở trang: mọi API trừ
 // Debt_gate / Debt_unlock đều ném DEBT_LOCKED khi tài khoản chưa trả lời đúng.
+const mongoose = require('mongoose');
 const auth = require('../auth');
 const { composeResolvers } = require('@graphql-tools/resolvers-composition');
 const { DebtBook, DebtItems, Users } = require('../../models');
@@ -29,7 +30,7 @@ const LOCKED = 'DEBT_LOCKED';
 const limiter = createAttemptLimiter();
 
 // Tạo lười sổ "main" (upsert, an toàn khi 2 request cùng lúc) rồi nhận phần
-// tạo 10 món nợ mặc định đúng 1 lần nhờ cập nhật atomic `seeded: false → true`.
+// tạo các món nợ mặc định đúng 1 lần nhờ cập nhật atomic `seeded: false → true`.
 async function ensureBook(tenant) {
   const Model = DebtBook(tenant);
   let book = await Model.findOne({ key: 'main' }).lean();
@@ -63,17 +64,24 @@ async function ensureBook(tenant) {
 async function seedDefaults(tenant) {
   const claimed = await DebtBook(tenant).findOneAndUpdate({ key: 'main', seeded: false }, { $set: { seeded: true } }).lean();
   if (!claimed) return;
-  const male = await Users(tenant).findOne({ partner: 'male', is_delete: { $ne: true } }).select({ full_name: 1, username: 1 }).lean();
-  if (!male) return;
-  await DebtItems(tenant).insertMany(
-    DEFAULT_DEBTS.map((d, i) => ({
-      ...d,
-      author_id: String(male._id),
-      author_partner: 'male',
-      author_name: male.full_name || male.username,
-      sort_order: i + 1,
-    }))
-  );
+  // Thất bại (chưa có tài khoản nam, insert lỗi) thì trả cờ về false để lần sau thử lại.
+  const release = () => DebtBook(tenant).updateOne({ key: 'main' }, { $set: { seeded: false } });
+  try {
+    const male = await Users(tenant).findOne({ partner: 'male', is_delete: { $ne: true } }).select({ full_name: 1, username: 1 }).lean();
+    if (!male) return void (await release());
+    await DebtItems(tenant).insertMany(
+      DEFAULT_DEBTS.map((d, i) => ({
+        ...d,
+        author_id: String(male._id),
+        author_partner: 'male',
+        author_name: male.full_name || male.username,
+        sort_order: i + 1,
+      }))
+    );
+  } catch (err) {
+    await release();
+    throw err;
+  }
 }
 
 async function viewer(context) {
@@ -104,6 +112,7 @@ function shapeInvitation(inv) {
 }
 
 async function findOwnItem(context, me, id) {
+  if (!mongoose.isValidObjectId(id)) throw new Error('Không tìm thấy món nợ này');
   const doc = await DebtItems(context.tenant).findOne({ _id: id, is_delete: { $ne: true } }).lean();
   if (!doc) throw new Error('Không tìm thấy món nợ này');
   if (doc.author_id !== me._id) throw new Error('Chỉ người viết mới được sửa món nợ này');
@@ -138,9 +147,11 @@ const resolvers = {
     Debt_unlock: async (parent, args, context) => {
       const { me, book, unlocked } = await viewer(context);
       if (unlocked) return { question: book.question, unlocked: true };
+      // Mọi await phải xong TRƯỚC check: check → chấm → fail/reset chạy liền một mạch,
+      // nếu không, nhiều request song song cùng lọt qua check rồi mới fail (dò được đáp án).
+      const expected = effectiveAnswerHash(book, await getOrCreateSettings(context.tenant), context.tenant);
       const state = limiter.check(me._id);
       if (state.locked) throw new Error(`Sai nhiều lần quá rồi. Thử lại sau ${state.retryInMin} phút.`);
-      const expected = effectiveAnswerHash(book, await getOrCreateSettings(context.tenant), context.tenant);
       if (!expected) throw new Error('Chưa có câu hỏi bí mật: hãy đặt ngày bắt đầu yêu nhau trong Cài đặt trước.');
       if (!checkAnswer(args.answer, expected, context.tenant)) {
         limiter.fail(me._id);
