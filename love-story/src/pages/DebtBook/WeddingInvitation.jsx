@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { PenLine, Undo2 } from 'lucide-react'
 import { usePreferences } from '../../hooks/preferencesContext'
 import { deckleClip } from './paper'
-import HangingAttire from './WeddingAttire'
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -23,18 +22,15 @@ export default function WeddingInvitation({ invitation, canWrite, onEdit }) {
   }
 
   return (
-    <section aria-labelledby="invitation-title" className="relative z-10 px-5 py-24 sm:py-32">
+    <section id="thiep" aria-labelledby="invitation-title" className="relative z-10 px-5 py-24 sm:py-32">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-[11px] font-medium uppercase tracking-[0.4em] text-dust">Phần I</p>
-        <h2 id="invitation-title" className="mt-4 font-display text-3xl italic text-faded sm:text-4xl">
+        <h2 id="invitation-title" className="mt-4 text-balance font-display text-3xl italic text-faded sm:text-4xl">
           Tấm thiệp không bao giờ được gửi
         </h2>
       </div>
 
       <div className="relative mx-auto mt-14 w-full max-w-xl">
-        <div className="mb-10 lg:mb-0">
-          <HangingAttire still={still} />
-        </div>
         <AnimatePresence mode="wait">
           {phase === 'sealed' || phase === 'opening' ? (
             <motion.div key="envelope" exit={{ opacity: 0, y: 30, transition: { duration: 0.6, ease: EASE } }}>
@@ -209,11 +205,11 @@ function InvitationCard({ invitation: inv, veiled, onLift }) {
 
           <div className="mt-8 space-y-6 font-display text-umber letterpress">
             <Row label="Hôn lễ được cử hành vào" show={Boolean(inv.date_text || inv.lunar_text)}>
-              {inv.date_text && <p className="text-2xl leading-snug">{inv.date_text}</p>}
-              {inv.lunar_text && <p className="mt-1 text-base italic text-umber/75">{inv.lunar_text}</p>}
+              {inv.date_text && <p className="text-balance text-2xl leading-snug">{inv.date_text}</p>}
+              {inv.lunar_text && <p className="mt-1 text-balance text-base italic text-umber/75">{inv.lunar_text}</p>}
             </Row>
             <Row label="Tại" show={Boolean(inv.place_text)}>
-              <p className="text-xl leading-snug">{inv.place_text}</p>
+              <p className="text-balance text-xl leading-snug">{inv.place_text}</p>
             </Row>
           </div>
 

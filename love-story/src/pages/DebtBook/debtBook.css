@@ -1,8 +1,18 @@
-/* Trang ẩn "Anh nợ em" — design system "Giấy úa" (spec §6.1).
-   CSS thuần, nằm trong chunk riêng của trang; màu lấy từ token @theme trong styles/index.css. */
+/* Trang ẩn "Anh nợ em" — design system "Giấy úa", bản sáng (spec §1c).
+   CSS thuần, nằm trong chunk riêng của trang.
+
+   Trang dùng nền giấy sáng: gán lại token theo VAI TRÒ ngay trong phạm vi .debt-page,
+   để mọi class Tailwind của trang (bg-ash, text-faded, text-dust…) đổi theo một chỗ:
+     ash   = nền trang        soot  = nền phụ / khối
+     faded = chữ chính (11:1) dust  = chữ phụ (6:1)
+   Ngoài trang (vd. DebtDayDoor trên trang chính) các token vẫn là bản tối gốc. */
 
 .debt-page {
-  --ash: var(--color-ash, #100d0b);
+  --color-ash: #f5efe4;
+  --color-soot: #ece3d3;
+  --color-faded: #3e3025;
+  --color-dust: #6a5646;
+  --ash: var(--color-ash);
   --vellum: var(--color-vellum, #efe5d2);
   --umber: var(--color-umber, #3e3025);
   --seal: var(--color-seal, #7d2b22);
@@ -19,17 +29,20 @@
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.92 0 0 0 0 0.8 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0.7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .debt-vignette {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 1;
+  /* ánh nắng rò như phim cũ + viền giấy ngả màu, không tối */
   background:
-    radial-gradient(70% 55% at 50% 40%, rgba(168, 134, 79, 0.06), transparent 70%),
-    radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.7));
+    radial-gradient(55% 40% at 88% 6%, rgba(232, 180, 150, 0.22), transparent 70%),
+    radial-gradient(45% 35% at 6% 92%, rgba(214, 170, 110, 0.16), transparent 70%),
+    radial-gradient(130% 100% at 50% 50%, transparent 62%, rgba(120, 88, 50, 0.16));
 }
 .lite-mode .debt-grain {
   display: none;
@@ -43,7 +56,7 @@
     radial-gradient(90% 60% at 30% 10%, rgba(255, 255, 255, 0.35), transparent 60%),
     radial-gradient(60% 50% at 85% 90%, rgba(120, 86, 40, 0.12), transparent 70%),
     linear-gradient(180deg, #f1e8d6, #e6d8bd);
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 1px 2px rgba(62, 48, 37, 0.08), 0 24px 50px -28px rgba(62, 48, 37, 0.45);
 }
 /* vết ố giấy */
 .debt-paper::after {
@@ -90,7 +103,7 @@
 }
 .debt-envelope__back {
   background: linear-gradient(180deg, #d9c8a8, #cdb995);
-  box-shadow: 0 40px 70px -35px rgba(0, 0, 0, 0.95);
+  box-shadow: 0 30px 60px -32px rgba(62, 48, 37, 0.55);
 }
 .debt-envelope__front {
   z-index: 3;
@@ -204,37 +217,27 @@
   background: linear-gradient(90deg, transparent, rgba(168, 134, 79, 0.45), transparent);
 }
 
-/* Hai bộ đồ trên móc đung đưa rất chậm */
-@keyframes debt-sway {
-  0%, 100% { transform: rotate(-1.4deg); }
-  50% { transform: rotate(1.4deg); }
+/* Ảnh thật: ngả màu phim cũ cho cùng tông giấy, buồn mà không tối */
+.debt-photo {
+  filter: sepia(0.22) saturate(0.78) contrast(0.96) brightness(1.02);
 }
-.debt-sway {
-  transform-origin: 50% 3%;
-  animation: debt-sway 7s ease-in-out infinite;
-}
-.debt-sway--late {
-  animation-delay: -3.2s;
-}
-.lite-mode .debt-sway {
-  animation: none;
+.debt-photo--mono {
+  filter: grayscale(1) sepia(0.15) contrast(0.92);
 }
 
-/* Thanh cuộn toàn cục đang màu hồng: trang này dùng nhũ vàng úa */
+/* Thanh cuộn toàn cục đang màu hồng: trang này dùng nhũ vàng úa trên nền giấy */
+html:has(.debt-page) {
+  background: #f5efe4;
+  scrollbar-color: rgba(168, 134, 79, 0.55) #ece3d3;
+}
 html:has(.debt-page)::-webkit-scrollbar-track {
-  background: #100d0b;
+  background: #ece3d3;
 }
 html:has(.debt-page)::-webkit-scrollbar-thumb {
-  background: rgba(168, 134, 79, 0.35);
-}
-html:has(.debt-page) {
-  scrollbar-color: rgba(168, 134, 79, 0.35) #100d0b;
+  background: rgba(168, 134, 79, 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .debt-sway {
-    animation: none;
-  }
   .debt-page * {
     scroll-behavior: auto;
   }

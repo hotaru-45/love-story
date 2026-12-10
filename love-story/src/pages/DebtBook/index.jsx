@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import { ArrowLeft, KeyRound, Lock } from 'lucide-react'
 import { usePreferences } from '../../hooks/preferencesContext'
 import InlineError from '../../components/ui/InlineError'
@@ -15,16 +14,16 @@ import {
   updateDebtItem,
 } from '../../utils/loveStoryApi'
 import Gate from './Gate'
+import Hero from './Hero'
+import Wardrobe from './Wardrobe'
+import Rituals from './Rituals'
+import Afterword from './Afterword'
 import WeddingInvitation from './WeddingInvitation'
 import Ledger from './Ledger'
 import DebtEditor from './DebtEditor'
 import InvitationEditor from './InvitationEditor'
 import SecretSettings from './SecretSettings'
 import './debtBook.css'
-
-const EASE = [0.22, 1, 0.36, 1]
-
-const PROLOGUE = ['Có những thứ anh đã hứa trong lòng,', 'nhưng không bao giờ trao được cho em.']
 
 // Trang ẩn "Anh nợ em" (spec: docs/superpowers/specs/2026-12-10-anh-no-em-design.md).
 export default function DebtBookPage() {
@@ -139,13 +138,17 @@ export default function DebtBookPage() {
 
       {state.status === 'ready' && (
         <main className="relative z-10">
-          <Prologue />
+          <Hero total={total} />
 
           <WeddingInvitation
             invitation={page.invitation}
             canWrite={page.can_write}
             onEdit={() => setEditing({ kind: 'invitation' })}
           />
+
+          <Wardrobe />
+
+          <Rituals />
 
           <Ledger
             items={page.items}
@@ -161,14 +164,14 @@ export default function DebtBookPage() {
             </div>
           )}
 
-          <Epilogue total={total} />
+          <Afterword total={total} signature={page.invitation.groom} />
 
-          <footer className="relative z-10 flex flex-wrap items-center justify-center gap-2 px-6 pb-16 text-sm">
+          <footer className="relative z-10 flex flex-wrap items-center justify-center gap-2 bg-[#1e1610] px-6 pb-12 pt-2 text-sm text-vellum/80">
             {page.can_write && (
               <button
                 type="button"
                 onClick={() => setEditing({ kind: 'secret' })}
-                className="inline-flex min-h-11 items-center gap-2 px-3 text-dust transition-colors hover:text-faded"
+                className="inline-flex min-h-11 items-center gap-2 px-3 transition-colors hover:text-vellum"
               >
                 <KeyRound className="h-4 w-4" aria-hidden="true" />
                 Đổi câu hỏi bí mật
@@ -177,11 +180,12 @@ export default function DebtBookPage() {
             <button
               type="button"
               onClick={relock}
-              className="inline-flex min-h-11 items-center gap-2 px-3 text-dust transition-colors hover:text-faded"
+              className="inline-flex min-h-11 items-center gap-2 px-3 transition-colors hover:text-vellum"
             >
               <Lock className="h-4 w-4" aria-hidden="true" />
               Khoá trang này lại
             </button>
+            <p className="w-full pt-4 text-center text-[11px] text-vellum/60">Ảnh minh hoạ: Pexels</p>
           </footer>
         </main>
       )}
@@ -196,64 +200,5 @@ export default function DebtBookPage() {
         <SecretSettings question={page.question} onSave={saveSecret} onClose={() => setEditing(null)} />
       )}
     </div>
-  )
-}
-
-function Prologue() {
-  return (
-    <header className="relative z-10 flex min-h-[88svh] flex-col items-center justify-center px-6 text-center">
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.6 }}
-        className="text-[11px] font-medium uppercase tracking-[0.5em] text-dust"
-      >
-        Sổ nợ
-      </motion.p>
-      <h1 className="mt-6 font-display text-5xl italic text-faded sm:text-7xl">
-        <motion.span
-          className="block"
-          initial={{ opacity: 0, filter: 'blur(6px)' }}
-          animate={{ opacity: 1, filter: 'blur(0px)' }}
-          transition={{ duration: 2, ease: EASE, delay: 0.3 }}
-        >
-          Anh nợ em
-        </motion.span>
-      </h1>
-      <div className="mt-10 space-y-2 font-display text-xl leading-relaxed text-faded/90 sm:text-2xl">
-        {PROLOGUE.map((line, i) => (
-          <motion.p
-            key={line}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.6, ease: EASE, delay: 1.4 + i * 1.3 }}
-          >
-            {line}
-          </motion.p>
-        ))}
-      </div>
-    </header>
-  )
-}
-
-function Epilogue({ total }) {
-  return (
-    <section aria-label="Lời kết" className="relative z-10 px-6 py-28 text-center sm:py-36">
-      <motion.div
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 2 }}
-      >
-        <div className="debt-rule mx-auto max-w-xs" aria-hidden="true" />
-        <p className="mt-12 font-display text-3xl text-faded sm:text-4xl">
-          Tổng cộng <span className="italic">{total}</span> món nợ.
-        </p>
-        <p className="mt-3 font-display text-2xl italic text-dust sm:text-3xl">Không món nào trả được.</p>
-        <p className="mx-auto mt-14 max-w-md font-display text-lg leading-relaxed text-faded/85">
-          Nếu có kiếp sau, anh xin được trả em cả vốn lẫn lời.
-        </p>
-      </motion.div>
-    </section>
   )
 }

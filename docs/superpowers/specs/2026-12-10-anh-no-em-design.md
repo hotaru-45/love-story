@@ -221,3 +221,21 @@ Dưới lá thư đã mở có thêm một dòng chữ nghiêng màu `text-dusk/
   - đăng nhập tài khoản nữ để kiểm tra phía "Em nợ anh" và quyền sửa;
   - kiểm tra `Debt_page` bị từ chối khi chưa mở;
   - chụp màn hình ở 375px và 1280px.
+
+## 1c. Thay đổi sau phản hồi (10/12/2026, lần 2)
+
+- **Sáng hơn:** trang chuyển sang nền giấy kem (#f5efe4). Các token `ash/soot/faded/dust` được gán lại theo vai trò ngay trong `.debt-page`. Đo tương phản: chữ chính 11:1, chữ phụ 6:1, đỏ son 8:1. Chỉ phần V (Kiếp sau) tối lại, như đèn tắt sau buổi tiệc.
+- **Ảnh thật** (Pexels, giấy phép dùng miễn phí), WebP trong `public/debt/`, ngả màu phim cũ:
+  - váy bên cửa sổ (4374417);
+  - vest trắng (13077053);
+  - váy ren trên cửa gỗ chớp (26811968);
+  - váy trắng đen (23020969).
+  Các ảnh này thay hình vest và váy vẽ nét mảnh treo cạnh phong bì.
+- **Nhiều nội dung hơn,** theo cấu trúc web cưới quen thuộc (ảnh đầu trang, trang phục, lịch trình), với bố cục kiểu tạp chí:
+  - Hero: chữ bên trái, ảnh in viền trắng bên phải, kèm ba con số (món nợ / thiệp / lễ).
+  - Phần I: Thiệp.
+  - Phần II: Hai bộ đồ không ai mặc.
+  - Phần III: Những lễ mình sẽ không có (dạm ngõ → lại mặt).
+  - Phần IV: Sổ nợ.
+  - Phần V: Kiếp sau.
+- **Ngày lập** của mọi giấy nợ là 24/12/2026. Trang chính hiện nút vào `/no` chỉ đúng ngày 24/12/2026.

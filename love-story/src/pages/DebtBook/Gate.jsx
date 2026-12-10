@@ -74,10 +74,10 @@ export default function Gate({ onUnlocked }) {
           spellCheck={false}
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={error ? errorId : undefined}
-          className="mt-5 min-h-12 w-full rounded-none border-0 border-b border-foil/50 bg-transparent px-1 text-center font-display text-2xl text-faded placeholder:text-dust/60 focus:border-foil focus:outline-none"
+          className="mt-5 min-h-12 w-full rounded-none border-0 border-b border-dust/50 bg-transparent px-1 text-center font-display text-2xl text-faded placeholder:text-dust/60 focus:border-faded focus:outline-none"
           placeholder="Chỉ hai đứa mình biết"
         />
-        <p id={errorId} role="alert" className="mt-3 min-h-6 text-sm text-[#e0a08f]">
+        <p id={errorId} role="alert" className="mt-3 min-h-6 text-sm text-seal">
           {error}
         </p>
         <button

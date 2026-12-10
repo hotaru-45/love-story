@@ -12,8 +12,8 @@ export default function Ledger({ items, canWrite, onAdd, onEdit, onDelete }) {
   return (
     <section aria-labelledby={`${baseId}-title`} className="relative z-10 px-5 py-24 sm:py-32">
       <div className="mx-auto max-w-2xl text-center">
-        <p className="text-[11px] font-medium uppercase tracking-[0.4em] text-dust">Phần II</p>
-        <h2 id={`${baseId}-title`} className="mt-4 font-display text-3xl italic text-faded sm:text-4xl">
+        <p className="text-[11px] font-medium uppercase tracking-[0.4em] text-dust">Phần IV</p>
+        <h2 id={`${baseId}-title`} className="mt-4 text-balance font-display text-3xl italic text-faded sm:text-4xl">
           Những món nợ
         </h2>
         <p className="mt-3 text-sm text-dust">
