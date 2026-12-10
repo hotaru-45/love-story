@@ -235,7 +235,7 @@ Dưới lá thư đã mở có thêm một dòng chữ nghiêng màu `text-dusk/
   - Hero: chữ bên trái, ảnh in viền trắng bên phải, kèm ba con số (món nợ / thiệp / lễ).
   - Phần I: Thiệp.
   - Phần II: Hai bộ đồ không ai mặc.
-  - Phần III: Những lễ mình sẽ không có (dạm ngõ → lại mặt).
+  - Phần III: Những lễ mình sẽ không có (dạm ngõ → tiệc cưới).
   - Phần IV: Sổ nợ.
   - Phần V: Kiếp sau.
 - **Ngày lập** của mọi giấy nợ là 24/12/2026. Trang chính hiện nút vào `/no` chỉ đúng ngày 24/12/2026.

@@ -20,8 +20,4 @@ export const RITUALS = [
     name: 'Tiệc cưới',
     text: 'Một ngày đông người, nhạc lớn, ai cũng nâng ly. Nhưng anh biết mình sẽ chỉ nhìn thấy mỗi em.',
   },
-  {
-    name: 'Lại mặt',
-    text: 'Ba ngày sau anh đưa em về thăm nhà, lần đầu được gọi bố mẹ em một tiếng "bố mẹ".',
-  },
 ]
