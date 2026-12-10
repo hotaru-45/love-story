@@ -2,7 +2,7 @@
 // lúc khởi động. Lỗi (vd. dữ liệu trùng cũ) chỉ ghi log, không chặn server.
 const logger = require('../logger');
 
-const MODEL_NAMES = ['CheckIns', 'SharedNotes', 'TimeCapsules', 'DailyAnswers', 'CoupleEvents', 'BucketItems', 'PushSubscriptions'];
+const MODEL_NAMES = ['CheckIns', 'SharedNotes', 'TimeCapsules', 'DailyAnswers', 'CoupleEvents', 'BucketItems', 'PushSubscriptions', 'DebtItems', 'DebtBook'];
 
 async function ensureIndexes(tenant) {
   const models = require('../models');

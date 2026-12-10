@@ -62,6 +62,12 @@ module.exports = {
     PushSubscriptions: (idTenant) => {
         return getModelByTenant(idTenant, 'push-subscriptions', require('./schemas/T2011_PushSubscriptions'));
     },
+    DebtItems: (idTenant) => {
+        return getModelByTenant(idTenant, 'debt-items', require('./schemas/T2012_DebtItems'));
+    },
+    DebtBook: (idTenant) => {
+        return getModelByTenant(idTenant, 'debt-book', require('./schemas/T2013_DebtBook'));
+    },
     TimeCapsules: (idTenant) => {
         return getModelByTenant(idTenant, 'time-capsules', require('./schemas/T2009_TimeCapsules'));
     },

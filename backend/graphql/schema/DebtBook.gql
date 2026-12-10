@@ -1,0 +1,61 @@
+type DebtGate {
+    question: String
+    unlocked: Boolean
+}
+
+type DebtInvitation {
+    groom: String
+    bride: String
+    groom_family: String
+    bride_family: String
+    verse: String
+    date_text: String
+    lunar_text: String
+    place_text: String
+    closing: String
+}
+
+type DebtItem {
+    _id: ID
+    title: String
+    body: String
+    icon: String
+    author_partner: String
+    author_name: String
+    is_mine: Boolean
+    sort_order: Int
+    created_at: String
+}
+
+type DebtPage {
+    me_partner: String
+    can_write: Boolean
+    question: String
+    invitation: DebtInvitation
+    items: [DebtItem]
+}
+
+type Query {
+    Debt_gate: DebtGate
+    Debt_page: DebtPage
+}
+
+type Mutation {
+    Debt_unlock(answer: String!): DebtGate
+    Debt_lock: DebtGate
+    DebtGate_update(question: String!, answer: String!): DebtGate
+    DebtInvitation_update(
+        groom: String
+        bride: String
+        groom_family: String
+        bride_family: String
+        verse: String
+        date_text: String
+        lunar_text: String
+        place_text: String
+        closing: String
+    ): DebtInvitation
+    DebtItem_create(title: String!, body: String, icon: String): DebtItem
+    DebtItem_update(_id: ID!, title: String, body: String, icon: String): DebtItem
+    DebtItem_delete(_id: ID!): Boolean
+}
