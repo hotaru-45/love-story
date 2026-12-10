@@ -185,7 +185,6 @@ export default function DebtBookPage() {
               <Lock className="h-4 w-4" aria-hidden="true" />
               Khoá trang này lại
             </button>
-            <p className="w-full pt-4 text-center text-[11px] text-vellum/60">Ảnh minh hoạ: Pexels</p>
           </footer>
         </main>
       )}
