@@ -111,3 +111,12 @@ test('createAttemptLimiter: 5 lần sai khoá 10 phút', () => {
   lim.reset('u');
   assert.equal(lim.check('u').left, 5);
 });
+
+test('effectiveAnswerHash: sổ chưa có đáp án thì lấy start_date hiện tại của settings', () => {
+  const { effectiveAnswerHash } = require('../graphql/utils/debtBook');
+  const stored = hashAnswer('01/02/2026', 't');
+  assert.equal(effectiveAnswerHash({ answer_hash: stored }, { start_date: '2025-12-24' }, 't'), stored);
+  assert.equal(effectiveAnswerHash({ answer_hash: '' }, { start_date: '2025-12-24T00:00:00' }, 't'), hashAnswer('24/12/2025', 't'));
+  assert.equal(effectiveAnswerHash({ answer_hash: '' }, { start_date: '' }, 't'), '');
+  assert.equal(effectiveAnswerHash({}, null, 't'), '');
+});

@@ -97,6 +97,14 @@ function defaultAnswerFromStartDate(startDate) {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
 }
 
+// Đáp án đang có hiệu lực. Sổ chưa có đáp án riêng (tạo lúc settings chưa có
+// start_date) thì dùng start_date hiện tại — tránh khoá trang vĩnh viễn.
+function effectiveAnswerHash(book, settings, tenant) {
+  if (book?.answer_hash) return book.answer_hash;
+  const def = defaultAnswerFromStartDate(settings?.start_date);
+  return def ? hashAnswer(def, tenant) : '';
+}
+
 const DEFAULT_DEBTS = [
   {
     icon: 'church',
@@ -214,6 +222,7 @@ module.exports = {
   cleanInvitation,
   defaultInvitation,
   defaultAnswerFromStartDate,
+  effectiveAnswerHash,
   shapeDebtItem,
   createAttemptLimiter,
 };

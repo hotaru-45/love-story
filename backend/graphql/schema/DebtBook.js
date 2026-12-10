@@ -19,7 +19,7 @@ const {
   cleanQuestion,
   cleanInvitation,
   defaultInvitation,
-  defaultAnswerFromStartDate,
+  effectiveAnswerHash,
   shapeDebtItem,
   createAttemptLimiter,
 } = require('../utils/debtBook');
@@ -41,7 +41,8 @@ async function ensureBook(tenant) {
           $setOnInsert: {
             key: 'main',
             question: DEFAULT_QUESTION,
-            answer_hash: hashAnswer(defaultAnswerFromStartDate(settings.start_date), tenant),
+            // rỗng nếu settings chưa có start_date — xem effectiveAnswerHash
+            answer_hash: effectiveAnswerHash(null, settings, tenant),
             unlocked_ids: [],
             seeded: false,
             invitation: defaultInvitation(settings),
@@ -136,7 +137,9 @@ const resolvers = {
       if (unlocked) return { question: book.question, unlocked: true };
       const state = limiter.check(me._id);
       if (state.locked) throw new Error(`Sai nhiều lần quá rồi. Thử lại sau ${state.retryInMin} phút.`);
-      if (!checkAnswer(args.answer, book.answer_hash, context.tenant)) {
+      const expected = effectiveAnswerHash(book, await getOrCreateSettings(context.tenant), context.tenant);
+      if (!expected) throw new Error('Chưa có câu hỏi bí mật: hãy đặt ngày bắt đầu yêu nhau trong Cài đặt trước.');
+      if (!checkAnswer(args.answer, expected, context.tenant)) {
         limiter.fail(me._id);
         const after = limiter.check(me._id);
         if (after.locked) throw new Error(`Chưa đúng. Thử lại sau ${after.retryInMin} phút.`);
