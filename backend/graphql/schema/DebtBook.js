@@ -21,6 +21,7 @@ const {
   defaultInvitation,
   effectiveAnswerHash,
   shapeDebtItem,
+  canWriteDebt,
   createAttemptLimiter,
 } = require('../utils/debtBook');
 
@@ -88,9 +89,11 @@ async function requireUnlocked(context) {
   return v;
 }
 
+// Chỉ tài khoản nam được ghi (spec §2): tài khoản xem và tài khoản nữ chỉ đọc.
 async function requireWriter(context) {
   const v = await requireUnlocked(context);
   requirePartner(v.me);
+  if (!canWriteDebt(v.me)) throw new Error('Sổ này chỉ anh được viết. Em chỉ cần đọc thôi.');
   return v;
 }
 
@@ -117,13 +120,13 @@ const resolvers = {
     Debt_page: async (parent, args, context) => {
       const { me, book } = await requireUnlocked(context);
       const docs = await DebtItems(context.tenant)
-        .find({ is_delete: { $ne: true } })
+        .find({ is_delete: { $ne: true }, author_partner: 'male' })
         .sort({ sort_order: 1, created_at: 1 })
         .limit(300)
         .lean();
       return {
         me_partner: me.partner,
-        can_write: Boolean(me.partner),
+        can_write: canWriteDebt(me),
         question: book.question,
         invitation: shapeInvitation(book.invitation),
         items: docs.map((d) => shapeDebtItem(d, me)),

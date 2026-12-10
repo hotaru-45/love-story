@@ -204,7 +204,37 @@
   background: linear-gradient(90deg, transparent, rgba(168, 134, 79, 0.45), transparent);
 }
 
+/* Hai bộ đồ trên móc đung đưa rất chậm */
+@keyframes debt-sway {
+  0%, 100% { transform: rotate(-1.4deg); }
+  50% { transform: rotate(1.4deg); }
+}
+.debt-sway {
+  transform-origin: 50% 3%;
+  animation: debt-sway 7s ease-in-out infinite;
+}
+.debt-sway--late {
+  animation-delay: -3.2s;
+}
+.lite-mode .debt-sway {
+  animation: none;
+}
+
+/* Thanh cuộn toàn cục đang màu hồng: trang này dùng nhũ vàng úa */
+html:has(.debt-page)::-webkit-scrollbar-track {
+  background: #100d0b;
+}
+html:has(.debt-page)::-webkit-scrollbar-thumb {
+  background: rgba(168, 134, 79, 0.35);
+}
+html:has(.debt-page) {
+  scrollbar-color: rgba(168, 134, 79, 0.35) #100d0b;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .debt-sway {
+    animation: none;
+  }
   .debt-page * {
     scroll-behavior: auto;
   }

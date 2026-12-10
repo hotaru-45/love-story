@@ -1,7 +1,7 @@
 // Logic thuần cho trang ẩn "Anh nợ em" (spec: docs/superpowers/specs/2026-12-10-anh-no-em-design.md).
 const { hmacSHA512Hex, safeEqualHex } = require('./hmac');
 
-const DEBT_ICONS = ['church', 'ring', 'invitation', 'dress', 'photo', 'home', 'honeymoon', 'baby', 'aging', 'promise', 'other'];
+const DEBT_ICONS = ['church', 'ring', 'invitation', 'dress', 'suit', 'photo', 'home', 'honeymoon', 'baby', 'aging', 'promise', 'other'];
 const TITLE_MAX = 80;
 const BODY_MAX = 1200;
 const QUESTION_MAX = 160;
@@ -81,8 +81,8 @@ function defaultInvitation(settings) {
   return {
     groom: settings?.couple_person1 || 'Anh',
     bride: settings?.couple_person2 || 'Em',
-    groom_family: 'Bố mẹ anh, những người em chưa kịp gặp',
-    bride_family: 'Bố mẹ em, những người anh chưa kịp thưa chuyện',
+    groom_family: 'Bố mẹ anh, những người đã thương em như con',
+    bride_family: 'Bố mẹ em, những người anh chưa một lần được gặp',
     verse: 'Mình đã đi cùng nhau một đoạn rất đẹp, chỉ là không tới được cuối đường.',
     date_text: 'Một ngày không có trên lịch',
     lunar_text: 'Nhằm ngày … tháng … năm …, để trống mãi mãi',
@@ -127,6 +127,11 @@ const DEFAULT_DEBTS = [
     body: 'Anh sẽ không bao giờ biết em đẹp thế nào trong chiếc váy trắng. Người khác sẽ biết.',
   },
   {
+    icon: 'suit',
+    title: 'một lần thưa chuyện với bố mẹ em',
+    body: 'Em đã gặp bố mẹ anh, đã ngồi chung mâm cơm nhà anh. Còn anh chưa một lần mặc vest chỉnh tề đứng trước cửa nhà em, chưa một lần được thưa với bố mẹ em rằng anh thương con gái hai bác.',
+  },
+  {
     icon: 'photo',
     title: 'một bộ ảnh cưới',
     body: 'Mình có rất nhiều ảnh chung. Không có tấm nào mặc áo cưới.',
@@ -157,6 +162,9 @@ const DEFAULT_DEBTS = [
     body: 'Anh đã hứa với em rất nhiều thứ. Đây là món nợ lớn nhất, và anh biết mình không trả nổi.',
   },
 ];
+
+// Sổ này là lời của anh: chỉ tài khoản nam được viết, sửa, đổi thiệp và câu hỏi.
+const canWriteDebt = (me) => me?.partner === 'male';
 
 function shapeDebtItem(doc, me) {
   return {
@@ -224,5 +232,6 @@ module.exports = {
   defaultAnswerFromStartDate,
   effectiveAnswerHash,
   shapeDebtItem,
+  canWriteDebt,
   createAttemptLimiter,
 };

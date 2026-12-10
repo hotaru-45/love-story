@@ -4,9 +4,9 @@ import { debtIcon } from './debtIcons'
 import { SIDE_LABEL, formatDay } from './paper'
 
 // Một tờ giấy nợ: số thứ tự, món nợ, đoạn kể, dấu CHƯA TRẢ, hạn trả kiếp sau (spec §6.4).
-export default function DebtReceipt({ item, number, onEdit, onDelete }) {
+export default function DebtReceipt({ item, number, canWrite, onEdit, onDelete }) {
   const { Icon, label } = debtIcon(item.icon)
-  const side = SIDE_LABEL[item.author_partner] || 'Nợ'
+  const side = SIDE_LABEL.male
   const no = String(number).padStart(2, '0')
 
   return (
@@ -41,11 +41,11 @@ export default function DebtReceipt({ item, number, onEdit, onDelete }) {
       <div className="relative z-[1] mt-auto pt-6">
         <div className="flex items-end justify-between gap-3">
           <dl className="space-y-1 text-[12px] text-umber/80">
-            <div className="flex gap-1.5">
+            <div className="flex gap-1.5 whitespace-nowrap">
               <dt>Ngày lập:</dt>
               <dd>{formatDay(item.created_at) || '—'}</dd>
             </div>
-            <div className="flex gap-1.5">
+            <div className="flex gap-1.5 whitespace-nowrap">
               <dt>Hạn trả:</dt>
               <dd className="font-semibold">kiếp sau</dd>
             </div>
@@ -58,7 +58,7 @@ export default function DebtReceipt({ item, number, onEdit, onDelete }) {
         </div>
         <p className="mt-3 text-right font-script text-3xl leading-none text-umber/85">{item.author_name}</p>
 
-        {item.is_mine && (
+        {canWrite && item.is_mine && (
           <div className="mt-4 flex justify-end gap-1 border-t border-dashed border-umber/20 pt-3">
             <button
               type="button"

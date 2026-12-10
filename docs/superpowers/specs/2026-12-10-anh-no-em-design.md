@@ -8,6 +8,12 @@ Hai người đã cùng biết trước cái kết: sẽ chia tay. Trang "Anh n�
 
 Phần trọng tâm là **một tấm thiệp cưới thật đẹp nhưng không bao giờ được gửi đi**.
 
+## 1b. Thay đổi sau phản hồi (10/12/2026)
+
+- **Chỉ tài khoản nam được ghi**: món nợ, lời trên thiệp, câu hỏi bí mật. Tài khoản nữ và tài khoản xem chỉ đọc (vẫn tự mở/khoá trang cho mình được). Vì vậy bỏ phía "Em nợ anh" và tablist; sổ chỉ còn "Anh nợ em". Ghi chú ở §2 mục 4 và §6.4 về hai phía không còn hiệu lực.
+- **Bố mẹ**: em đã gặp bố mẹ anh, anh chưa gặp bố mẹ em. Mặc định Nhà trai: "Bố mẹ anh, những người đã thương em như con"; Nhà gái: "Bố mẹ em, những người anh chưa một lần được gặp". Thêm món nợ thứ 11 "một lần thưa chuyện với bố mẹ em" (icon vest).
+- **Vest chú rể và váy cưới**: hai bộ đồ vẽ nét mảnh (SVG, màu foil) treo trên móc hai bên phong bì, đung đưa chậm, chú thích "Bộ vest chưa từng mặc" / "Chiếc váy chưa từng thử". Dưới `lg` thì đứng cạnh nhau phía trên phong bì. Icon `dress` và `suit` của món nợ là SVG vẽ riêng cùng nét.
+
 ## 2. Mục tiêu, không làm, phản mục tiêu
 
 **Mục tiêu**

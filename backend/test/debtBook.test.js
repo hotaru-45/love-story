@@ -50,7 +50,7 @@ test('cleanIcon', () => {
   assert.equal(cleanIcon('ring'), 'ring');
   assert.equal(cleanIcon('xx'), 'other');
   assert.equal(cleanIcon(undefined), 'other');
-  assert.deepEqual(DEBT_ICONS, ['church', 'ring', 'invitation', 'dress', 'photo', 'home', 'honeymoon', 'baby', 'aging', 'promise', 'other']);
+  assert.deepEqual(DEBT_ICONS, ['church', 'ring', 'invitation', 'dress', 'suit', 'photo', 'home', 'honeymoon', 'baby', 'aging', 'promise', 'other']);
 });
 
 test('cleanInvitation chỉ giữ key hợp lệ, trim, chặn độ dài', () => {
@@ -66,6 +66,9 @@ test('defaultInvitation lấy tên cặp đôi', () => {
   assert.equal(inv.groom, 'Duy');
   assert.equal(inv.bride, 'Thảo');
   assert.equal(inv.date_text, 'Một ngày không có trên lịch');
+  // em đã gặp bố mẹ anh; anh chưa gặp bố mẹ em
+  assert.match(inv.groom_family, /thương em/);
+  assert.match(inv.bride_family, /chưa một lần được gặp/);
   assert.equal(defaultInvitation(null).groom, 'Anh');
 });
 
@@ -75,8 +78,9 @@ test('defaultAnswerFromStartDate', () => {
   assert.equal(defaultAnswerFromStartDate(''), '');
 });
 
-test('DEFAULT_DEBTS có 10 món hợp lệ', () => {
-  assert.equal(DEFAULT_DEBTS.length, 10);
+test('DEFAULT_DEBTS có 11 món hợp lệ, có món ra mắt bố mẹ em', () => {
+  assert.equal(DEFAULT_DEBTS.length, 11);
+  assert.ok(DEFAULT_DEBTS.some((d) => d.icon === 'suit' && /bố mẹ em/.test(d.title)));
   for (const d of DEFAULT_DEBTS) {
     assert.equal(cleanDebtTitle(d.title), d.title);
     assert.equal(cleanDebtBody(d.body), d.body);
@@ -119,4 +123,12 @@ test('effectiveAnswerHash: sổ chưa có đáp án thì lấy start_date hiện
   assert.equal(effectiveAnswerHash({ answer_hash: '' }, { start_date: '2025-12-24T00:00:00' }, 't'), hashAnswer('24/12/2025', 't'));
   assert.equal(effectiveAnswerHash({ answer_hash: '' }, { start_date: '' }, 't'), '');
   assert.equal(effectiveAnswerHash({}, null, 't'), '');
+});
+
+test('canWriteDebt: chỉ tài khoản nam được viết vào sổ', () => {
+  const { canWriteDebt } = require('../graphql/utils/debtBook');
+  assert.equal(canWriteDebt({ partner: 'male' }), true);
+  assert.equal(canWriteDebt({ partner: 'female' }), false);
+  assert.equal(canWriteDebt({ partner: '' }), false);
+  assert.equal(canWriteDebt(null), false);
 });

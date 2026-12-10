@@ -116,7 +116,7 @@ export default function DebtBookPage() {
       <nav className="fixed left-0 top-0 z-30 p-3 sm:p-5" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
         <Link
           to="/home"
-          className="inline-flex min-h-11 items-center gap-2 px-3 text-sm text-dust transition-colors hover:text-faded"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ash/85 px-4 text-sm text-dust backdrop-blur-sm transition-colors hover:text-faded"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Về lại
@@ -149,7 +149,6 @@ export default function DebtBookPage() {
 
           <Ledger
             items={page.items}
-            mePartner={page.me_partner}
             canWrite={page.can_write}
             onAdd={() => setEditing({ kind: 'item' })}
             onEdit={(item) => setEditing({ kind: 'item', item })}
@@ -188,7 +187,7 @@ export default function DebtBookPage() {
       )}
 
       {editing?.kind === 'item' && (
-        <DebtEditor item={editing.item} side={page?.me_partner} onSave={saveItem} onClose={() => setEditing(null)} />
+        <DebtEditor item={editing.item} side="male" onSave={saveItem} onClose={() => setEditing(null)} />
       )}
       {editing?.kind === 'invitation' && (
         <InvitationEditor invitation={page.invitation} onSave={saveInvitation} onClose={() => setEditing(null)} />

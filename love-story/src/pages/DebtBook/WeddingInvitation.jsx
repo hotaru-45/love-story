@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { PenLine, Undo2 } from 'lucide-react'
 import { usePreferences } from '../../hooks/preferencesContext'
 import { deckleClip } from './paper'
+import HangingAttire from './WeddingAttire'
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -27,7 +28,10 @@ export default function WeddingInvitation({ invitation, canWrite, onEdit }) {
         </h2>
       </div>
 
-      <div className="mx-auto mt-14 w-full max-w-xl">
+      <div className="relative mx-auto mt-14 w-full max-w-xl">
+        <div className="mb-10 lg:mb-0">
+          <HangingAttire still={still} />
+        </div>
         <AnimatePresence mode="wait">
           {phase === 'sealed' || phase === 'opening' ? (
             <motion.div key="envelope" exit={{ opacity: 0, y: 30, transition: { duration: 0.6, ease: EASE } }}>
@@ -128,7 +132,7 @@ function Row({ label, children, className = '' }) {
   if (!children) return null
   return (
     <div className={className}>
-      {label && <p className="text-[10px] font-semibold uppercase tracking-[0.35em] text-umber/75">{label}</p>}
+      {label && <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.35em] text-umber/75">{label}</p>}
       <div className="mt-1.5">{children}</div>
     </div>
   )
@@ -209,10 +213,12 @@ function InvitationCard({ invitation: inv, veiled, onLift }) {
             exit={{ y: '-14%', opacity: 0, rotate: -1.5, transition: { duration: 1, ease: EASE } }}
           >
             <p className="text-[11px] font-semibold uppercase tracking-[0.4em] text-umber/80">Lễ thành hôn</p>
-            <p className="mt-5 font-script text-5xl leading-tight text-umber sm:text-6xl">
-              {groom}
-              <span className="mx-3 font-display text-3xl italic text-foil">&amp;</span>
-              {bride}
+            <p className="mt-5 flex flex-col items-center font-script text-5xl leading-tight text-umber sm:text-6xl">
+              <span>{groom}</span>
+              <span className="font-display text-3xl italic text-foil" aria-hidden="true">
+                &amp;
+              </span>
+              <span>{bride}</span>
             </p>
             <div className="mx-auto mt-6 h-px w-20 bg-foil/70" aria-hidden="true" />
             <button
