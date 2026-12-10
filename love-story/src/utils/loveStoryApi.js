@@ -478,3 +478,69 @@ export async function savePushSubscription({ endpoint, p256dh, auth }) {
 export async function removePushSubscription(endpoint) {
   await graphqlRequest(`mutation($endpoint: String!) { PushSubscription_remove(endpoint: $endpoint) }`, { endpoint })
 }
+
+// ── Trang ẩn "Anh nợ em" ─────────────────────────────────────────────────────
+// Server trả lỗi DEBT_LOCKED khi tài khoản chưa trả lời đúng câu hỏi bí mật.
+export const DEBT_LOCKED = 'DEBT_LOCKED'
+const DEBT_ITEM_FIELDS = `_id title body icon author_partner author_name is_mine sort_order created_at`
+const DEBT_INVITATION_FIELDS = `groom bride groom_family bride_family verse date_text lunar_text place_text closing`
+
+export async function fetchDebtGate() {
+  const data = await graphqlRequest(`query { Debt_gate { question unlocked } }`)
+  return data.Debt_gate
+}
+
+export async function fetchDebtPage() {
+  const data = await graphqlRequest(
+    `query { Debt_page { me_partner can_write question invitation { ${DEBT_INVITATION_FIELDS} } items { ${DEBT_ITEM_FIELDS} } } }`,
+  )
+  return data.Debt_page
+}
+
+export async function unlockDebt(answer) {
+  const data = await graphqlRequest(`mutation($answer: String!) { Debt_unlock(answer: $answer) { question unlocked } }`, { answer })
+  return data.Debt_unlock
+}
+
+export async function lockDebt() {
+  const data = await graphqlRequest(`mutation { Debt_lock { question unlocked } }`)
+  return data.Debt_lock
+}
+
+export async function updateDebtGate({ question, answer }) {
+  const data = await graphqlRequest(
+    `mutation($question: String!, $answer: String!) { DebtGate_update(question: $question, answer: $answer) { question unlocked } }`,
+    { question, answer },
+  )
+  return data.DebtGate_update
+}
+
+export async function updateDebtInvitation(input) {
+  const data = await graphqlRequest(
+    `mutation($groom: String, $bride: String, $groom_family: String, $bride_family: String, $verse: String, $date_text: String, $lunar_text: String, $place_text: String, $closing: String) {
+      DebtInvitation_update(groom: $groom, bride: $bride, groom_family: $groom_family, bride_family: $bride_family, verse: $verse, date_text: $date_text, lunar_text: $lunar_text, place_text: $place_text, closing: $closing) { ${DEBT_INVITATION_FIELDS} }
+    }`,
+    input,
+  )
+  return data.DebtInvitation_update
+}
+
+export async function createDebtItem({ title, body, icon }) {
+  const data = await graphqlRequest(
+    `mutation($title: String!, $body: String, $icon: String) { DebtItem_create(title: $title, body: $body, icon: $icon) { ${DEBT_ITEM_FIELDS} } }`,
+    { title, body, icon },
+  )
+  return data.DebtItem_create
+}
+
+export async function updateDebtItem({ _id, title, body, icon }) {
+  const data = await graphqlRequest(
+    `mutation($_id: ID!, $title: String, $body: String, $icon: String) { DebtItem_update(_id: $_id, title: $title, body: $body, icon: $icon) { ${DEBT_ITEM_FIELDS} } }`,
+    { _id, title, body, icon },
+  )
+  return data.DebtItem_update
+}
+
+export async function deleteDebtItem(_id) {
+  await graphqlRequest(`mutation($_id: ID!) { DebtItem_delete(_id: $_id) }`, { _id })
+}

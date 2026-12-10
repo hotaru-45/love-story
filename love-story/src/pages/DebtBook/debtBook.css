@@ -1,0 +1,211 @@
+/* Trang ẩn "Anh nợ em" — design system "Giấy úa" (spec §6.1).
+   CSS thuần, nằm trong chunk riêng của trang; màu lấy từ token @theme trong styles/index.css. */
+
+.debt-page {
+  --ash: var(--color-ash, #100d0b);
+  --vellum: var(--color-vellum, #efe5d2);
+  --umber: var(--color-umber, #3e3025);
+  --seal: var(--color-seal, #7d2b22);
+  --foil: var(--color-foil, #a8864f);
+  position: relative;
+  min-height: 100svh;
+  background: var(--ash);
+  color: var(--color-faded, #cbb89a);
+}
+
+/* Hạt phim + viền tối: lớp phủ cố định, không bắt sự kiện */
+.debt-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.92 0 0 0 0 0.8 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.debt-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(70% 55% at 50% 40%, rgba(168, 134, 79, 0.06), transparent 70%),
+    radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.7));
+}
+.lite-mode .debt-grain {
+  display: none;
+}
+
+/* ---------- Giấy ---------- */
+.debt-paper {
+  position: relative;
+  color: var(--umber);
+  background:
+    radial-gradient(90% 60% at 30% 10%, rgba(255, 255, 255, 0.35), transparent 60%),
+    radial-gradient(60% 50% at 85% 90%, rgba(120, 86, 40, 0.12), transparent 70%),
+    linear-gradient(180deg, #f1e8d6, #e6d8bd);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+}
+/* vết ố giấy */
+.debt-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.62 0 0 0 0 0.5 0 0 0 0 0.33 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+
+/* Chữ in letterpress: lõm nhẹ vào giấy */
+.letterpress {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+
+/* Viền nhũ kép bên trong thiệp */
+.foil-frame {
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(168, 134, 79, 0.75);
+  pointer-events: none;
+}
+.foil-frame::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(168, 134, 79, 0.45);
+}
+
+/* ---------- Phong bì ---------- */
+.debt-envelope {
+  position: relative;
+  aspect-ratio: 7 / 5;
+  width: 100%;
+  perspective: 1400px;
+}
+.debt-envelope__back,
+.debt-envelope__front,
+.debt-envelope__flap {
+  position: absolute;
+  inset: 0;
+}
+.debt-envelope__back {
+  background: linear-gradient(180deg, #d9c8a8, #cdb995);
+  box-shadow: 0 40px 70px -35px rgba(0, 0, 0, 0.95);
+}
+.debt-envelope__front {
+  z-index: 3;
+  background: linear-gradient(180deg, #e8dbc1, #dccbaa);
+  clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+.debt-envelope__flap {
+  z-index: 4;
+  height: 58%;
+  transform-origin: top center;
+  background: linear-gradient(180deg, #e3d4b7, #d5c29e);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  backface-visibility: hidden;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.18));
+}
+.debt-envelope__card {
+  position: absolute;
+  z-index: 2;
+  left: 6%;
+  right: 6%;
+  top: 8%;
+  bottom: 6%;
+}
+
+/* Tem sáp: son đỏ úa, dập nổi chữ 囍 */
+.wax {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%;
+  color: rgba(255, 228, 214, 0.55);
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 190, 170, 0.35), transparent 45%),
+    radial-gradient(circle at 50% 50%, #8e3127 0%, #6d241c 62%, #571a14 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 200, 180, 0.25),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.45),
+    0 6px 14px -4px rgba(0, 0, 0, 0.6);
+}
+.wax__inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72%;
+  height: 72%;
+  border-radius: 999px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 200, 180, 0.2);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 200, 180, 0.25);
+}
+
+/* Lớp giấy can (vellum) trên thiệp */
+.vellum-sheet {
+  background: linear-gradient(180deg, rgba(250, 246, 238, 0.62), rgba(240, 232, 218, 0.55));
+  backdrop-filter: blur(5px) saturate(80%);
+  -webkit-backdrop-filter: blur(5px) saturate(80%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+.lite-mode .vellum-sheet {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(244, 238, 226, 0.94);
+}
+
+/* ---------- Giấy nợ ---------- */
+/* mép trên có hàng lỗ xé */
+.receipt-perf {
+  -webkit-mask:
+    radial-gradient(circle 5px at 9px 0, transparent 98%, #000) top left / 18px 100% repeat-x;
+  mask:
+    radial-gradient(circle 5px at 9px 0, transparent 98%, #000) top left / 18px 100% repeat-x;
+}
+
+/* Con dấu CHƯA TRẢ: viền kép, xoay, mực loang */
+.stamp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 12px 5px;
+  border: 3px double var(--seal);
+  border-radius: 6px;
+  color: var(--seal);
+  transform: rotate(-12deg);
+  mix-blend-mode: multiply;
+  opacity: 0.88;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+}
+
+/* Dấu chéo mờ trên thiệp */
+.never-sent {
+  border: 2px solid var(--seal);
+  color: var(--seal);
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  transform: rotate(-8deg);
+}
+
+/* Đường kẻ trang trí giữa các phần */
+.debt-rule {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.debt-rule::before,
+.debt-rule::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, rgba(168, 134, 79, 0.45), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .debt-page * {
+    scroll-behavior: auto;
+  }
+}

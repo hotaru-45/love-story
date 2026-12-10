@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MailOpen } from 'lucide-react'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
@@ -88,6 +89,23 @@ export default function FinalLetter() {
           </motion.article>
         )}
       </AnimatePresence>
+
+      {/* Lối vào trang ẩn "Anh nợ em": cố ý rất mờ, chỉ hiện khi lá thư đã mở */}
+      {opened && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2.5, duration: 2 }}
+          className="mt-16 text-center"
+        >
+          <Link
+            to="/no"
+            className="inline-flex min-h-11 items-center px-3 font-display text-lg italic text-dusk/70 transition-colors duration-500 hover:text-mist"
+          >
+            Còn một điều anh chưa nói…
+          </Link>
+        </motion.div>
+      )}
     </section>
   )
 }

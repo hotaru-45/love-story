@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { HashRouter, Navigate, Routes, Route, useNavigate } from 'react-router-dom'
 import { App as AntdApp, ConfigProvider } from 'antd'
@@ -12,6 +12,8 @@ import { usePreferences } from './hooks/preferencesContext'
 import viVN from 'antd/locale/vi_VN'
 import { clearAuthenticated, isAuthenticated, AUTH_EXPIRED_EVENT } from './utils/auth'
 import { unlinkPushOnLogout } from './hooks/usePushSubscription'
+
+const DebtBookPage = lazy(() => import('./pages/DebtBook'))
 
 // Token antd đồng bộ với design system trong styles/index.css (rose-600 đạt
 // tương phản 4.5:1 với chữ trắng; font Be Vietnam Pro).
@@ -79,6 +81,27 @@ function HomeRoute() {
   )
 }
 
+// Theme antd riêng cho trang ẩn "Anh nợ em": son đỏ cũ, không hồng.
+const DEBT_THEME = {
+  ...APP_THEME,
+  token: { ...APP_THEME.token, colorPrimary: '#7d2b22', colorLink: '#7d2b22', colorBgElevated: '#f7f0e3', borderRadius: 6 },
+}
+
+function DebtRoute() {
+  if (!isAuthenticated()) {
+    return <Navigate to="/" replace />
+  }
+  return (
+    <ConfigProvider theme={DEBT_THEME} locale={viVN}>
+      <AntdApp>
+        <Suspense fallback={<div className="min-h-svh bg-ash" />}>
+          <DebtBookPage />
+        </Suspense>
+      </AntdApp>
+    </ConfigProvider>
+  )
+}
+
 function App() {
   const { reducedMotion } = usePreferences()
 
@@ -89,6 +112,7 @@ function App() {
         <Routes>
           <Route path="/" element={<LoginRoute />} />
           <Route path="/home" element={<HomeRoute />} />
+          <Route path="/no" element={<DebtRoute />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </HashRouter>
