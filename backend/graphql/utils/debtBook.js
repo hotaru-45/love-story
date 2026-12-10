@@ -1,0 +1,219 @@
+// Logic thuần cho trang ẩn "Anh nợ em" (spec: docs/superpowers/specs/2026-12-10-anh-no-em-design.md).
+const { hmacSHA512Hex, safeEqualHex } = require('./hmac');
+
+const DEBT_ICONS = ['church', 'ring', 'invitation', 'dress', 'photo', 'home', 'honeymoon', 'baby', 'aging', 'promise', 'other'];
+const TITLE_MAX = 80;
+const BODY_MAX = 1200;
+const QUESTION_MAX = 160;
+
+// Trường của tấm thiệp → độ dài tối đa.
+const INVITATION_LIMITS = {
+  groom: 120,
+  bride: 120,
+  groom_family: 120,
+  bride_family: 120,
+  verse: 300,
+  date_text: 300,
+  lunar_text: 300,
+  place_text: 300,
+  closing: 300,
+};
+const INVITATION_KEYS = Object.keys(INVITATION_LIMITS);
+
+const DEFAULT_QUESTION = 'Ngày mình bắt đầu yêu nhau? (dd/mm/yyyy)';
+
+// "24/12/2025" ≡ "24 12 2025" ≡ "24122025"; "Đà Lạt" ≡ "da lat".
+function normalizeAnswer(s) {
+  return String(s ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
+function answerKey(tenant) {
+  const { SECRET } = require('../../constants');
+  return `${SECRET.SECRET_PASS}${tenant}:debt`;
+}
+
+function hashAnswer(answer, tenant) {
+  return hmacSHA512Hex(normalizeAnswer(answer), answerKey(tenant));
+}
+
+function checkAnswer(answer, hash, tenant) {
+  if (!normalizeAnswer(answer)) return false;
+  return safeEqualHex(hashAnswer(answer, tenant), hash);
+}
+
+function cleanRequired(value, max, label) {
+  const s = String(value ?? '').trim();
+  if (!s) throw new Error(`${label} không được để trống`);
+  if (s.length > max) throw new Error(`${label} tối đa ${max} ký tự`);
+  return s;
+}
+
+const cleanDebtTitle = (t) => cleanRequired(t, TITLE_MAX, 'Món nợ');
+const cleanQuestion = (q) => cleanRequired(q, QUESTION_MAX, 'Câu hỏi');
+
+function cleanDebtBody(b) {
+  const s = String(b ?? '').trim();
+  if (s.length > BODY_MAX) throw new Error(`Đoạn kể tối đa ${BODY_MAX} ký tự`);
+  return s;
+}
+
+const cleanIcon = (i) => (DEBT_ICONS.includes(i) ? i : 'other');
+
+// Chỉ giữ các trường được gửi lên (null/undefined = không đổi); chuỗi rỗng là hợp lệ.
+function cleanInvitation(input) {
+  const out = {};
+  for (const key of INVITATION_KEYS) {
+    const v = input?.[key];
+    if (v === undefined || v === null) continue;
+    const s = String(v).trim();
+    if (s.length > INVITATION_LIMITS[key]) throw new Error(`Mỗi dòng trên thiệp tối đa ${INVITATION_LIMITS[key]} ký tự`);
+    out[key] = s;
+  }
+  return out;
+}
+
+function defaultInvitation(settings) {
+  return {
+    groom: settings?.couple_person1 || 'Anh',
+    bride: settings?.couple_person2 || 'Em',
+    groom_family: 'Bố mẹ anh, những người em chưa kịp gặp',
+    bride_family: 'Bố mẹ em, những người anh chưa kịp thưa chuyện',
+    verse: 'Mình đã đi cùng nhau một đoạn rất đẹp, chỉ là không tới được cuối đường.',
+    date_text: 'Một ngày không có trên lịch',
+    lunar_text: 'Nhằm ngày … tháng … năm …, để trống mãi mãi',
+    place_text: 'Một nơi chỉ có trong những lần mình nói vu vơ',
+    closing: 'Sự hiện diện của em là niềm vinh hạnh mà anh không bao giờ có được.',
+  };
+}
+
+// '2025-12-24T00:00:00' → '24/12/2025'
+function defaultAnswerFromStartDate(startDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(startDate ?? ''));
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+}
+
+const DEFAULT_DEBTS = [
+  {
+    icon: 'church',
+    title: 'một đám cưới',
+    body: 'Anh đã nghĩ tới ngày đó nhiều lần hơn em tưởng: em bước vào, anh đứng chờ ở cuối lối đi, tay run hơn cả lần đầu nắm tay em. Ngày đó sẽ không đến nữa.',
+  },
+  {
+    icon: 'invitation',
+    title: 'một tấm thiệp cưới có tên hai đứa',
+    body: 'Tấm thiệp ở trên kia là tấm duy nhất anh làm được. Không ai nhận, không ai đến, không ai chúc mừng.',
+  },
+  {
+    icon: 'ring',
+    title: 'một chiếc nhẫn',
+    body: 'Anh chưa kịp hỏi số đo ngón tay em. Giờ thì không cần hỏi nữa.',
+  },
+  {
+    icon: 'dress',
+    title: 'một lần thấy em mặc váy cưới',
+    body: 'Anh sẽ không bao giờ biết em đẹp thế nào trong chiếc váy trắng. Người khác sẽ biết.',
+  },
+  {
+    icon: 'photo',
+    title: 'một bộ ảnh cưới',
+    body: 'Mình có rất nhiều ảnh chung. Không có tấm nào mặc áo cưới.',
+  },
+  {
+    icon: 'home',
+    title: 'một căn nhà có hai cái tên',
+    body: 'Một căn nhà nhỏ, có góc cho em trồng cây, có cái bếp cho anh nấu dở. Nó chỉ tồn tại trong mấy lần mình nói vu vơ trước khi ngủ.',
+  },
+  {
+    icon: 'honeymoon',
+    title: 'một chuyến trăng mật',
+    body: 'Mình đã kể cho nhau nghe những nơi muốn đến. Anh sẽ đến vài nơi trong số đó, nhưng không phải cùng em.',
+  },
+  {
+    icon: 'baby',
+    title: 'những đứa con mình từng đặt tên',
+    body: 'Mình từng đùa đặt tên cho tụi nhỏ. Những cái tên đó sẽ không có ai mang.',
+  },
+  {
+    icon: 'aging',
+    title: 'được già đi cùng em',
+    body: 'Anh nợ em những buổi sáng bình thường, những năm tháng dài, và những nếp nhăn mà lẽ ra mình phải được thấy trên mặt nhau.',
+  },
+  {
+    icon: 'promise',
+    title: 'một lời hứa giữ được',
+    body: 'Anh đã hứa với em rất nhiều thứ. Đây là món nợ lớn nhất, và anh biết mình không trả nổi.',
+  },
+];
+
+function shapeDebtItem(doc, me) {
+  return {
+    _id: String(doc._id),
+    title: doc.title || '',
+    body: doc.body || '',
+    icon: cleanIcon(doc.icon),
+    author_partner: doc.author_partner || '',
+    author_name: doc.author_name || '',
+    is_mine: Boolean(me && doc.author_id && doc.author_id === me._id),
+    sort_order: doc.sort_order || 0,
+    created_at: doc.created_at ? new Date(doc.created_at).toISOString() : '',
+  };
+}
+
+// Chống dò đáp án: sai `max` lần thì khoá `windowMs`. Lưu trong bộ nhớ tiến trình
+// (2 người dùng, 1 tiến trình), khởi động lại server thì đếm lại từ đầu.
+function createAttemptLimiter({ max = 5, windowMs = 10 * 60 * 1000, now = Date.now } = {}) {
+  const entries = new Map();
+
+  function current(id) {
+    const e = entries.get(id);
+    if (e && e.lockedUntil && now() >= e.lockedUntil) {
+      entries.delete(id);
+      return null;
+    }
+    return e || null;
+  }
+
+  return {
+    check(id) {
+      const e = current(id);
+      if (e?.lockedUntil) return { locked: true, retryInMin: Math.max(1, Math.ceil((e.lockedUntil - now()) / 60000)), left: 0 };
+      return { locked: false, retryInMin: 0, left: max - (e?.count || 0) };
+    },
+    fail(id) {
+      const e = current(id) || { count: 0, lockedUntil: 0 };
+      e.count += 1;
+      if (e.count >= max) e.lockedUntil = now() + windowMs;
+      entries.set(id, e);
+    },
+    reset(id) {
+      entries.delete(id);
+    },
+  };
+}
+
+module.exports = {
+  DEBT_ICONS,
+  INVITATION_KEYS,
+  DEFAULT_QUESTION,
+  DEFAULT_DEBTS,
+  TITLE_MAX,
+  BODY_MAX,
+  QUESTION_MAX,
+  normalizeAnswer,
+  hashAnswer,
+  checkAnswer,
+  cleanDebtTitle,
+  cleanDebtBody,
+  cleanIcon,
+  cleanQuestion,
+  cleanInvitation,
+  defaultInvitation,
+  defaultAnswerFromStartDate,
+  shapeDebtItem,
+  createAttemptLimiter,
+};
