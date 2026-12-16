@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { PenLine, Undo2 } from 'lucide-react'
+import { Download, PenLine, Printer, Undo2 } from 'lucide-react'
 import { usePreferences } from '../../hooks/preferencesContext'
 import { deckleClip } from './paper'
+import InvitationFace from './InvitationFace'
+import PrintableInvitation from './PrintableInvitation'
+import { cardToPngBlob, printCard, saveBlob } from './exportCard'
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -16,6 +19,38 @@ export default function WeddingInvitation({ invitation, canWrite, onEdit }) {
   const [phase, setPhase] = useState('sealed')
   // Cất thiệp vào lại thì đưa focus về phong bì (lần đầu vào trang thì không).
   const [resealed, setResealed] = useState(false)
+  // Bản thiệp 12×17 cm chỉ gắn vào trang khi đang tải ảnh / in.
+  const [exporting, setExporting] = useState(null) // null | 'png' | 'print'
+  const [exportError, setExportError] = useState('')
+  const printCardRef = useRef(null)
+  const groom = invitation.groom || 'Anh'
+  const bride = invitation.bride || 'Em'
+
+  useEffect(() => {
+    if (!exporting) return
+    let cancelled = false
+    // Đợi một khung hình để bản thiệp đã gắn và co chữ xong, rồi mới chụp / in.
+    const id = requestAnimationFrame(async () => {
+      try {
+        await document.fonts.ready
+        if (exporting === 'png') await saveBlob(await cardToPngBlob(printCardRef.current))
+        else await printCard()
+      } catch (err) {
+        if (!cancelled) setExportError(err?.message || 'Chưa xuất được thiệp, thử lại nhé')
+      } finally {
+        if (!cancelled) setExporting(null)
+      }
+    })
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(id)
+    }
+  }, [exporting])
+
+  function startExport(kind) {
+    setExportError('')
+    setExporting(kind)
+  }
 
   function open() {
     setPhase(still ? 'veiled' : 'opening')
@@ -66,6 +101,24 @@ export default function WeddingInvitation({ invitation, canWrite, onEdit }) {
                     <Undo2 className="h-4 w-4" aria-hidden="true" />
                     Cất thiệp vào phong bì
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => startExport('png')}
+                    disabled={Boolean(exporting)}
+                    className="inline-flex min-h-11 items-center gap-2 border border-foil/40 px-4 text-sm text-faded transition-colors hover:bg-foil/10 disabled:opacity-60"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    {exporting === 'png' ? 'Đang tạo ảnh…' : 'Tải ảnh thiệp'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => startExport('print')}
+                    disabled={Boolean(exporting)}
+                    className="inline-flex min-h-11 items-center gap-2 border border-foil/40 px-4 text-sm text-faded transition-colors hover:bg-foil/10 disabled:opacity-60"
+                  >
+                    <Printer className="h-4 w-4" aria-hidden="true" />
+                    In thiệp (12×17 cm)
+                  </button>
                   {canWrite && (
                     <button
                       type="button"
@@ -78,10 +131,23 @@ export default function WeddingInvitation({ invitation, canWrite, onEdit }) {
                   )}
                 </div>
               )}
+              {phase === 'open' && (
+                <p className="mt-3 text-center text-xs text-dust">
+                  Muốn in ra giấy: bấm In thiệp, chọn máy in, hoặc chọn “Lưu thành PDF” để mang ra tiệm in.
+                </p>
+              )}
+              {exportError && (
+                <p role="alert" className="mt-3 text-center text-sm text-seal">
+                  {exportError}
+                </p>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
       </div>
+      {exporting && (
+        <PrintableInvitation invitation={invitation} groom={groom} bride={bride} cardRef={printCardRef} />
+      )}
     </section>
   )
 }
@@ -141,17 +207,6 @@ function Envelope({ opening, focusOnMount, onOpen, onOpened }) {
   )
 }
 
-// show: children thường là phần tử JSX (luôn truthy), nên chỗ gọi phải tự nói có gì để hiện không.
-function Row({ label, show = true, children, className = '' }) {
-  if (!show || !children) return null
-  return (
-    <div className={className}>
-      {label && <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.35em] text-umber/75">{label}</p>}
-      <div className="mt-1.5">{children}</div>
-    </div>
-  )
-}
-
 function InvitationCard({ invitation: inv, veiled, onLift }) {
   const clip = useMemo(() => deckleClip(11, 36, 0.7), [])
   // Nhấc giấy can thì nút đang focus biến mất: chuyển focus sang tấm thiệp.
@@ -176,53 +231,7 @@ function InvitationCard({ invitation: inv, veiled, onLift }) {
         <span className="foil-frame" aria-hidden="true" />
 
         <div className="relative z-[1]">
-          <p className="font-display text-6xl leading-none text-seal letterpress sm:text-7xl" aria-hidden="true">
-            囍
-          </p>
-
-          {(inv.groom_family || inv.bride_family) && (
-            <div className="mt-8 grid grid-cols-2 gap-5 text-[13px] leading-relaxed text-umber/85 letterpress">
-              <Row label="Nhà trai">{inv.groom_family}</Row>
-              <Row label="Nhà gái">{inv.bride_family}</Row>
-            </div>
-          )}
-
-          <p className="mt-9 text-[11px] font-semibold uppercase tracking-[0.32em] text-umber/80">
-            Trân trọng báo tin lễ thành hôn của
-          </p>
-
-          <div className="mt-6 flex flex-col items-center gap-1">
-            <p className="text-[10px] uppercase tracking-[0.35em] text-umber/70">Chú rể</p>
-            <p className="font-script text-5xl leading-tight text-umber letterpress sm:text-6xl">{groom}</p>
-            <p className="my-1 font-display text-2xl italic text-foil" aria-hidden="true">
-              &amp;
-            </p>
-            <p className="font-script text-5xl leading-tight text-umber letterpress sm:text-6xl">{bride}</p>
-            <p className="text-[10px] uppercase tracking-[0.35em] text-umber/70">Cô dâu</p>
-          </div>
-
-          <div className="mx-auto mt-9 h-px w-24 bg-foil/60" aria-hidden="true" />
-
-          <div className="mt-8 space-y-6 font-display text-umber letterpress">
-            <Row label="Hôn lễ được cử hành vào" show={Boolean(inv.date_text || inv.lunar_text)}>
-              {inv.date_text && <p className="text-balance text-2xl leading-snug">{inv.date_text}</p>}
-              {inv.lunar_text && <p className="mt-1 text-balance text-base italic text-umber/75">{inv.lunar_text}</p>}
-            </Row>
-            <Row label="Tại" show={Boolean(inv.place_text)}>
-              <p className="text-balance text-xl leading-snug">{inv.place_text}</p>
-            </Row>
-          </div>
-
-          {inv.verse && (
-            <p className="mx-auto mt-10 max-w-sm font-display text-lg italic leading-relaxed text-umber/85">“{inv.verse}”</p>
-          )}
-          {inv.closing && <p className="mx-auto mt-8 max-w-sm text-[13px] leading-relaxed text-umber/80">{inv.closing}</p>}
-
-          <div className="mt-12 flex justify-center">
-            <p className="never-sent px-4 py-2 text-[11px] font-bold uppercase tracking-[0.28em]">
-              Thiệp này chưa từng được gửi đi
-            </p>
-          </div>
+          <InvitationFace invitation={inv} groom={groom} bride={bride} />
         </div>
       </article>
 

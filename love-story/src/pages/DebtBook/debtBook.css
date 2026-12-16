@@ -7,7 +7,9 @@
      faded = chữ chính (11:1) dust  = chữ phụ (6:1)
    Ngoài trang (vd. DebtDayDoor trên trang chính) các token vẫn là bản tối gốc. */
 
-.debt-page {
+/* .debt-print-root: bản thiệp in/tải ảnh gắn thẳng vào <body>, cần cùng bộ token. */
+.debt-page,
+.debt-print-root {
   --color-ash: #f5efe4;
   --color-soot: #ece3d3;
   --color-faded: #3e3025;
@@ -17,6 +19,8 @@
   --umber: var(--color-umber, #3e3025);
   --seal: var(--color-seal, #7d2b22);
   --foil: var(--color-foil, #a8864f);
+}
+.debt-page {
   position: relative;
   min-height: 100svh;
   background: var(--ash);
@@ -240,5 +244,79 @@ html:has(.debt-page)::-webkit-scrollbar-thumb {
 @media (prefers-reduced-motion: reduce) {
   .debt-page * {
     scroll-behavior: auto;
+  }
+}
+
+/* ---------- Thiệp 12×17 cm (tải ảnh / in) ---------- */
+/* Khung 600×850 = đúng tỉ lệ 12:17. Trên màn hình nằm ngoài khung nhìn. */
+.debt-print-root {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  pointer-events: none;
+}
+.debt-print-card {
+  width: 600px;
+  height: 850px;
+  overflow: hidden;
+  box-shadow: none;
+  text-align: center;
+  font-family: var(--font-sans);
+  page: thiep;
+}
+.debt-print-card .foil-frame {
+  inset: 18px;
+}
+.debt-print-card__body {
+  position: absolute;
+  inset: 54px 48px 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.debt-print-card__body > div {
+  width: 100%;
+  transform-origin: center;
+}
+.debt-print-card__foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 34px;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(62, 48, 37, 0.62);
+}
+
+/* Trang in tên "thiep": đúng khổ 12×17 cm, không lề. Trình duyệt chưa hỗ trợ trang
+   có tên thì in tấm thiệp đúng 12×17 cm trên khổ giấy mặc định. */
+@page thiep {
+  size: 120mm 170mm;
+  margin: 0;
+}
+@media print {
+  /* Chỉ khi đang in thiệp (bản in đang gắn trong body) mới ẩn phần còn lại. */
+  body:has(> .debt-print-root) > :not(.debt-print-root) {
+    display: none !important;
+  }
+  html:has(.debt-print-root),
+  body:has(> .debt-print-root) {
+    margin: 0;
+    background: #ece0c8 !important;
+  }
+  .debt-print-root {
+    position: static;
+    left: auto;
+  }
+  .debt-print-card {
+    /* 600px → 120mm (= 453.5px): in đúng kích thước thật */
+    zoom: 0.7559;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .debt-print-card * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
