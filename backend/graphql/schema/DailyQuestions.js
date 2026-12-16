@@ -1,13 +1,52 @@
 const auth = require('../auth');
 const { composeResolvers } = require('@graphql-tools/resolvers-composition');
 const { DailyAnswers, CheckIns } = require('../../models');
-const { todayKey } = require('../utils/coupleDate');
+const { todayKey, fromKey, toKey } = require('../utils/coupleDate');
 const { getCurrentMember } = require('../utils/coupleMember');
 const { getMemberOrThrow, otherPartner } = require('../utils/requirePartner');
-const { questionFor, shapeQuestionForViewer, cleanAnswer } = require('../utils/dailyQuestion');
+const {
+  questionFor,
+  shapeQuestionForViewer,
+  cleanAnswer,
+  summarizeAnswerDays,
+  canAnswerLate,
+  EPOCH,
+} = require('../utils/dailyQuestion');
+const { getOrCreateSettings } = require('../utils/loveStorySettings');
 const { notifyPartner, siteUrl } = require('../../services/notify');
 
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+// Số người đã trả lời trong ngày ứng với từng bộ lọc của sổ.
+const HISTORY_FILTERS = { all: null, both: 2, one: 1 };
+
+// Bản ghi cũ (trước khi lưu chữ câu hỏi) được điền bù khi sổ đọc tới, để sau này
+// có sửa danh sách câu hỏi thì những ngày đã qua vẫn giữ đúng câu của ngày đó.
+async function backfillQuestions(tenant, rows) {
+  const ops = rows
+    .filter((r) => r.answers.some((a) => !a.question))
+    .map((r) => ({ date: r._id, q: r.answers.find((a) => a.question)?.question || questionFor(r._id)?.q }))
+    .filter((x) => x.q)
+    .map((x) => ({
+      updateMany: { filter: { date: x.date, question: { $in: ['', null] } }, update: { $set: { question: x.q } } },
+    }));
+  if (ops.length) await DailyAnswers(tenant).bulkWrite(ops, { ordered: false });
+}
+
+// Một ngày trong sổ từ các bản ghi của ngày đó (0–2 bản ghi).
+function shapeDay(date, answers) {
+  const pick = (p) => answers.find((a) => a.partner === p);
+  const at = (p) => (pick(p)?.at ? new Date(pick(p).at).toISOString() : null);
+  return {
+    date,
+    question: answers.find((a) => a.question)?.question || questionFor(date)?.q || null,
+    male_answer: pick('male')?.answer || null,
+    female_answer: pick('female')?.answer || null,
+    male_at: at('male'),
+    female_at: at('female'),
+    male_late: Boolean(pick('male')?.late),
+    female_late: Boolean(pick('female')?.late),
+  };
+}
 
 async function todayView(context, me) {
   const date = todayKey();
@@ -24,27 +63,100 @@ const resolvers = {
     },
 
     // Các ngày ĐÃ QUA: xem được câu của cả hai (kể cả khi hôm đó mình không trả lời).
+    // filter=mine_missing: mọi ngày từ đầu sổ tới hôm qua mà người đang xem chưa trả
+    // lời, kể cả ngày không ai trả lời (để tài khoản nam trả lời bù).
     Daily_answers_history: async (parent, args, context) => {
       const today = todayKey();
       const before = args.before && KEY_RE.test(args.before) && args.before < today ? args.before : today;
       const limit = Math.min(50, Math.max(1, args.limit || 20));
-      const rows = await DailyAnswers(context.tenant)
-        .aggregate([
-          { $match: { date: { $lt: before } } },
-          { $group: { _id: '$date', answers: { $push: { partner: '$partner', answer: '$answer' } } } },
-          { $sort: { _id: -1 } },
-          { $limit: limit },
-        ]);
-      return rows.map((r) => ({
-        date: r._id,
-        question: questionFor(r._id)?.q ?? null,
-        male_answer: r.answers.find((a) => a.partner === 'male')?.answer || null,
-        female_answer: r.answers.find((a) => a.partner === 'female')?.answer || null,
-      }));
+      const Model = DailyAnswers(context.tenant);
+
+      if (args.filter === 'mine_missing') {
+        const me = await getCurrentMember(context);
+        if (!me?.partner) return [];
+        const answered = new Set(await Model.distinct('date', { partner: me.partner, date: { $lt: before } }));
+        const dates = [];
+        for (let d = fromKey(before).minus({ days: 1 }); dates.length < limit; d = d.minus({ days: 1 })) {
+          const key = toKey(d);
+          if (key < EPOCH) break;
+          if (!answered.has(key)) dates.push(key);
+        }
+        if (!dates.length) return [];
+        const rows = await Model.find({ date: { $in: dates } }).lean();
+        return dates.map((date) =>
+          shapeDay(date, rows.filter((r) => r.date === date).map((r) => ({ ...r, at: r.created_at })))
+        );
+      }
+
+      const wanted = HISTORY_FILTERS[args.filter] ?? null;
+      const rows = await Model.aggregate([
+        { $match: { date: { $lt: before } } },
+        {
+          $group: {
+            _id: '$date',
+            n: { $sum: 1 },
+            answers: {
+              $push: { partner: '$partner', answer: '$answer', question: '$question', at: '$created_at', late: '$late' },
+            },
+          },
+        },
+        ...(wanted ? [{ $match: { n: wanted } }] : []),
+        { $sort: { _id: -1 } },
+        { $limit: limit },
+      ]);
+      await backfillQuestions(context.tenant, rows);
+      return rows.map((r) => shapeDay(r._id, r.answers));
+    },
+
+    Daily_answers_summary: async (parent, args, context) => {
+      const me = await getCurrentMember(context);
+      if (!me) throw new Error('You are not authenticated!');
+      const today = todayKey();
+      const [days, settings] = await Promise.all([
+        DailyAnswers(context.tenant).aggregate([
+          { $match: { date: { $lte: today } } },
+          {
+            $group: {
+              _id: '$date',
+              partners: { $addToSet: '$partner' },
+              ontime: { $addToSet: { $cond: [{ $eq: ['$late', true] }, '$$REMOVE', '$partner'] } },
+            },
+          },
+        ]),
+        getOrCreateSettings(context.tenant),
+      ]);
+      return {
+        male_name: settings.couple_person1 || 'Anh',
+        female_name: settings.couple_person2 || 'Em',
+        me_partner: me.partner || '',
+        ...summarizeAnswerDays(days.map((d) => ({ date: d._id, partners: d.partners, ontime: d.ontime })), today),
+      };
     },
   },
 
   Mutation: {
+    // Trả lời bù một ngày đã qua (chỉ tài khoản nam, chỉ ngày mình chưa trả lời).
+    // Không tạo điểm danh cho ngày đó và không nối chuỗi: đánh dấu late.
+    DailyAnswer_submit_late: async (parent, args, context) => {
+      const me = await getMemberOrThrow(context);
+      const date = String(args.date ?? '');
+      const reason = canAnswerLate(me.partner, date, todayKey());
+      if (reason) throw new Error(reason);
+      const answer = cleanAnswer(args.answer);
+      const Model = DailyAnswers(context.tenant);
+      const sameDay = await Model.find({ date }).lean();
+      if (sameDay.some((r) => r.partner === me.partner)) throw new Error('Ngày này anh đã trả lời rồi');
+      const question = sameDay.find((r) => r.question)?.question || questionFor(date)?.q || '';
+      try {
+        await Model.create({ date, partner: me.partner, user_id: me._id, answer, question, late: true });
+      } catch (err) {
+        if (err?.code === 11000) throw new Error('Ngày này anh đã trả lời rồi');
+        throw err;
+      }
+      const rows = await Model.find({ date }).lean();
+      return shapeDay(date, rows.map((r) => ({ ...r, at: r.created_at })));
+    },
+
     // Trả lời (hoặc sửa) câu của HÔM NAY; trả lời xong tính luôn là đã điểm danh.
     DailyAnswer_submit: async (parent, args, context) => {
       const me = await getMemberOrThrow(context);
@@ -52,7 +164,7 @@ const resolvers = {
       const date = todayKey();
       const before = await DailyAnswers(context.tenant).findOneAndUpdate(
         { date, partner: me.partner },
-        { $set: { answer }, $setOnInsert: { user_id: me._id } },
+        { $set: { answer }, $setOnInsert: { user_id: me._id, question: questionFor(date)?.q || '' } },
         { upsert: true, returnDocument: 'before' }
       );
       await CheckIns(context.tenant).updateOne(
@@ -80,7 +192,9 @@ const guard = [auth.check_tenant(), auth.authentication()];
 const resolversComposition = {
   'Query.Daily_question': guard,
   'Query.Daily_answers_history': guard,
+  'Query.Daily_answers_summary': guard,
   'Mutation.DailyAnswer_submit': guard,
+  'Mutation.DailyAnswer_submit_late': guard,
 };
 
 module.exports = composeResolvers(resolvers, resolversComposition);

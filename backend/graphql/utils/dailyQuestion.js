@@ -35,4 +35,61 @@ function cleanAnswer(text) {
   return t;
 }
 
-module.exports = { questionFor, shapeQuestionForViewer, cleanAnswer, EPOCH, ANSWER_MAX };
+// Thống kê sổ câu trả lời. `days`: [{ date, partners: ['male'|'female'] }] (mỗi ngày một dòng).
+// "Chuỗi" = số ngày liên tiếp CẢ HAI cùng trả lời. Chuỗi hiện tại kết thúc hôm nay,
+// hoặc hôm qua nếu hôm nay cả hai chưa trả lời xong (chưa hết ngày thì chưa tính là đứt).
+function summarizeAnswerDays(days, today) {
+  const sorted = [...days].sort((a, b) => (a.date < b.date ? -1 : 1));
+  const has = (d, p) => d.partners.includes(p);
+  const isBoth = (d) => has(d, 'male') && has(d, 'female');
+  // Chuỗi chỉ tính những câu trả lời ĐÚNG NGÀY; câu trả lời bù không nối chuỗi.
+  const onTime = (d) => d.ontime ?? d.partners;
+  const isBothOnTime = (d) => onTime(d).includes('male') && onTime(d).includes('female');
+  const prevKey = (key) => fromKey(key).minus({ days: 1 }).toFormat('yyyy-MM-dd');
+
+  let longest = 0;
+  let run = 0;
+  let last = null;
+  for (const d of sorted) {
+    if (!isBothOnTime(d)) {
+      run = 0;
+      last = null;
+      continue;
+    }
+    run = last && prevKey(d.date) === last ? run + 1 : 1;
+    last = d.date;
+    longest = Math.max(longest, run);
+  }
+
+  const bothDates = new Set(sorted.filter(isBoth).map((d) => d.date));
+  const streakDates = new Set(sorted.filter(isBothOnTime).map((d) => d.date));
+  let cursor = streakDates.has(today) ? today : prevKey(today);
+  let current = 0;
+  while (streakDates.has(cursor)) {
+    current += 1;
+    cursor = prevKey(cursor);
+  }
+
+  return {
+    total_days: sorted.length,
+    both_days: bothDates.size,
+    male_days: sorted.filter((d) => has(d, 'male')).length,
+    female_days: sorted.filter((d) => has(d, 'female')).length,
+    current_streak: current,
+    longest_streak: longest,
+    first_date: sorted[0]?.date ?? null,
+  };
+}
+
+// Trả lời bù một ngày đã qua: chỉ tài khoản nam, từ ngày đầu tiên của sổ tới hôm qua.
+// Trả về lý do từ chối, hoặc null nếu được phép.
+function canAnswerLate(partner, dateKey, today) {
+  if (partner !== 'male') return 'Chỉ tài khoản nam được trả lời bù';
+  const key = String(dateKey ?? '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || !fromKey(key).isValid) return 'Ngày không hợp lệ';
+  if (key >= today) return 'Câu của hôm nay thì trả lời ngay ở trang chính';
+  if (key < EPOCH) return 'Ngày này còn trước ngày bắt đầu sổ';
+  return null;
+}
+
+module.exports = { questionFor, shapeQuestionForViewer, cleanAnswer, summarizeAnswerDays, canAnswerLate, EPOCH, ANSWER_MAX };

@@ -6,7 +6,9 @@ var schema = new mongoose.Schema(
     date: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/, description: 'ngày theo giờ VN' },
     partner: { type: String, enum: ['male', 'female'], required: true, description: 'người trả lời' },
     user_id: { type: String, default: '', description: 'id tài khoản (Users)' },
+    question: { type: String, default: '', description: 'chữ câu hỏi của ngày đó, lưu lúc trả lời lần đầu (danh sách câu hỏi có đổi thì sổ cũ vẫn đúng)' },
     answer: { type: String, default: '', maxlength: 500, description: 'câu trả lời' },
+    late: { type: Boolean, default: false, description: 'trả lời bù sau ngày đó (không tính điểm danh, không nối chuỗi)' },
   },
   {
     timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' },

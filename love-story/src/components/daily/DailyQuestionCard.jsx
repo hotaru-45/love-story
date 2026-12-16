@@ -1,11 +1,10 @@
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { BookOpen, Lock, MessageCircleQuestion, Pencil, Send } from 'lucide-react'
 import { useDaily } from '../../hooks/dailyContext'
 import { useLoveStoryData } from '../../hooks/loveStoryDataContext'
 import InlineError from '../ui/InlineError'
-
-const AnswerHistory = lazy(() => import('./AnswerHistory'))
 
 const MAX = 500
 const EASE = [0.22, 1, 0.36, 1]
@@ -53,7 +52,6 @@ export default function DailyQuestionCard() {
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
-  const [historyOpen, setHistoryOpen] = useState(false)
   const [flipOnReveal, setFlipOnReveal] = useState(false)
 
   if (!question) {
@@ -167,17 +165,11 @@ export default function DailyQuestionCard() {
       </div>
 
       <div className="flex justify-end">
-        <button type="button" onClick={() => setHistoryOpen(true)} className="btn-ghost">
+        <Link to="/hoi-dap" className="btn-ghost">
           <BookOpen className="h-4 w-4" aria-hidden="true" />
           Sổ câu trả lời
-        </button>
+        </Link>
       </div>
-
-      {historyOpen && (
-        <Suspense fallback={null}>
-          <AnswerHistory open={historyOpen} onClose={() => setHistoryOpen(false)} names={names} />
-        </Suspense>
-      )}
     </div>
   )
 }

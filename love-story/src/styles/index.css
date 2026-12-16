@@ -8,9 +8,12 @@
    Mọi màu dùng trong component đi qua token dưới đây (bg-night, text-mist...).
    ------------------------------------------------------------------ */
 @theme {
-  --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  /* Cormorant Garamond đặt sai/mất dấu tiếng Việt (ầ, ồ, ò, ờ) → dùng Playfair Display. */
+  --font-display: 'Playfair Display', 'Be Vietnam Pro', serif;
   --font-sans: 'Be Vietnam Pro', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --font-script: 'Great Vibes', 'Cormorant Garamond', cursive;
+  --font-script: 'Great Vibes', 'Playfair Display', cursive;
+  /* font-serif mặc định của Tailwind là Georgia/Times: thiếu chữ tiếng Việt dựng sẵn → dấu bị tách rời. */
+  --font-serif: 'Playfair Display', 'Be Vietnam Pro', serif;
 
   --color-night: #0d0a10;
   --color-plum-950: #120d16;
@@ -94,7 +97,7 @@ input:-webkit-autofill:focus {
 /* ---------- Bề mặt dùng chung ---------- */
 /* Trong @layer components để class Tailwind (md:hidden, !px-3…) ghi đè được. */
 @layer components {
-/* Cormorant mặc định dùng số kiểu cổ (old-style) — ép số thẳng hàng cho dễ đọc */
+/* Font tiêu đề có thể mặc định dùng số kiểu cổ (old-style) — ép số thẳng hàng cho dễ đọc */
 .font-display {
   font-variant-numeric: lining-nums;
 }

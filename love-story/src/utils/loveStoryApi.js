@@ -358,12 +358,29 @@ export async function submitDailyAnswer(answer) {
   return data.DailyAnswer_submit
 }
 
-export async function fetchAnswerHistory(before, limit = 20) {
+// filter: 'all' | 'both' (cả hai cùng trả lời) | 'one' (chỉ một người)
+export async function fetchAnswerHistory(before, limit = 20, filter = 'all') {
   const data = await graphqlRequest(
-    `query($before: String, $limit: Int) { Daily_answers_history(before: $before, limit: $limit) { date question male_answer female_answer } }`,
-    { before: before || null, limit },
+    `query($before: String, $limit: Int, $filter: String) { Daily_answers_history(before: $before, limit: $limit, filter: $filter) { date question male_answer female_answer male_at female_at male_late female_late } }`,
+    { before: before || null, limit, filter },
   )
   return data.Daily_answers_history || []
+}
+
+// Trả lời bù một ngày đã qua (chỉ tài khoản nam).
+export async function submitLateAnswer(date, answer) {
+  const data = await graphqlRequest(
+    `mutation($date: String!, $answer: String!) { DailyAnswer_submit_late(date: $date, answer: $answer) { date question male_answer female_answer male_at female_at male_late female_late } }`,
+    { date, answer },
+  )
+  return data.DailyAnswer_submit_late
+}
+
+export async function fetchAnswerSummary() {
+  const data = await graphqlRequest(
+    `query { Daily_answers_summary { male_name female_name me_partner total_days both_days male_days female_days current_streak longest_streak first_date } }`,
+  )
+  return data.Daily_answers_summary
 }
 
 // ── Sự kiện đếm ngược ────────────────────────────────────────────────────────

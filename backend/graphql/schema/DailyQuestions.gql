@@ -11,13 +11,35 @@ type DailyAnswerDay {
     question: String
     male_answer: String
     female_answer: String
+    male_at: String
+    female_at: String
+    male_late: Boolean
+    female_late: Boolean
+}
+
+type DailyAnswersSummary {
+    male_name: String
+    female_name: String
+    me_partner: String
+    total_days: Int
+    both_days: Int
+    male_days: Int
+    female_days: Int
+    current_streak: Int
+    longest_streak: Int
+    first_date: String
 }
 
 type Query {
     Daily_question: DailyQuestion
-    Daily_answers_history(before: String, limit: Int): [DailyAnswerDay]
+    # filter: all (mặc định) | both (cả hai cùng trả lời) | one (chỉ một người)
+    #         | mine_missing (những ngày người đang xem chưa trả lời, kể cả ngày không ai trả lời)
+    Daily_answers_history(before: String, limit: Int, filter: String): [DailyAnswerDay]
+    Daily_answers_summary: DailyAnswersSummary
 }
 
 type Mutation {
     DailyAnswer_submit(answer: String!): DailyQuestion
+    # Trả lời bù ngày đã qua: chỉ tài khoản nam, chỉ ngày chưa trả lời
+    DailyAnswer_submit_late(date: String!, answer: String!): DailyAnswerDay
 }

@@ -14,6 +14,7 @@ import { clearAuthenticated, isAuthenticated, AUTH_EXPIRED_EVENT } from './utils
 import { unlinkPushOnLogout } from './hooks/usePushSubscription'
 
 const DebtBookPage = lazy(() => import('./pages/DebtBook'))
+const AnswerBookPage = lazy(() => import('./pages/AnswerBook'))
 
 // Token antd đồng bộ với design system trong styles/index.css (rose-600 đạt
 // tương phản 4.5:1 với chữ trắng; font Be Vietnam Pro).
@@ -102,6 +103,17 @@ function DebtRoute() {
   )
 }
 
+function AnswerBookRoute() {
+  if (!isAuthenticated()) {
+    return <Navigate to="/" replace />
+  }
+  return (
+    <Suspense fallback={<div className="min-h-svh bg-night" />}>
+      <AnswerBookPage />
+    </Suspense>
+  )
+}
+
 function App() {
   const { reducedMotion } = usePreferences()
 
@@ -113,6 +125,7 @@ function App() {
           <Route path="/" element={<LoginRoute />} />
           <Route path="/home" element={<HomeRoute />} />
           <Route path="/no" element={<DebtRoute />} />
+          <Route path="/hoi-dap" element={<AnswerBookRoute />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </HashRouter>
