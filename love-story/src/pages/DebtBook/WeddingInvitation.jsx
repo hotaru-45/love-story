@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Download, PenLine, Printer, Undo2 } from 'lucide-react'
+import { Download, ImageDown, PenLine, Printer, Undo2 } from 'lucide-react'
 import { usePreferences } from '../../hooks/preferencesContext'
 import { deckleClip } from './paper'
 import InvitationFace from './InvitationFace'
 import PrintableInvitation from './PrintableInvitation'
-import { cardToPngBlob, printCard, saveBlob } from './exportCard'
+import { canShareFile, cardToPngFile, downloadFile, fitCard, shareFile } from './exportCard'
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -19,41 +19,40 @@ export default function WeddingInvitation({ invitation, canWrite, onEdit }) {
   const [phase, setPhase] = useState('sealed')
   // Cất thiệp vào lại thì đưa focus về phong bì (lần đầu vào trang thì không).
   const [resealed, setResealed] = useState(false)
-  // Bản thiệp 12×17 cm chỉ gắn vào trang khi đang tải ảnh / in.
-  const [exporting, setExporting] = useState(null) // null | 'png' | 'print'
+  const [makingPng, setMakingPng] = useState(false)
+  // Ảnh đã tạo, chờ bấm "Lưu ảnh vào máy" (điện thoại). Gắn với đúng bản thiệp đã
+  // chụp: sửa lời trên thiệp thì ảnh cũ tự không dùng nữa.
+  const [png, setPng] = useState(null) // { file, for: invitation }
   const [exportError, setExportError] = useState('')
   const printCardRef = useRef(null)
   const groom = invitation.groom || 'Anh'
   const bride = invitation.bride || 'Em'
+  const readyPng = png?.for === invitation ? png.file : null
 
-  useEffect(() => {
-    if (!exporting) return
-    let cancelled = false
-    // Đợi một khung hình để bản thiệp đã gắn và co chữ xong, rồi mới chụp / in.
-    const id = requestAnimationFrame(async () => {
-      try {
-        await document.fonts.ready
-        if (exporting === 'png') await saveBlob(await cardToPngBlob(printCardRef.current))
-        else await printCard()
-      } catch (err) {
-        if (!cancelled) setExportError(err?.message || 'Chưa xuất được thiệp, thử lại nhé')
-      } finally {
-        if (!cancelled) setExporting(null)
-      }
-    })
-    return () => {
-      cancelled = true
-      cancelAnimationFrame(id)
-    }
-  }, [exporting])
-
-  function startExport(kind) {
+  async function makePng() {
     setExportError('')
-    setExporting(kind)
+    setMakingPng(true)
+    try {
+      const file = await cardToPngFile(printCardRef.current)
+      // Máy tính: tải luôn. Điện thoại: cần một cú bấm mới để mở bảng chia sẻ.
+      if (canShareFile(file)) setPng({ file, for: invitation })
+      else downloadFile(file)
+    } catch (err) {
+      setExportError(err?.message || 'Chưa tạo được ảnh thiệp, thử lại nhé')
+    } finally {
+      setMakingPng(false)
+    }
   }
 
   function open() {
     setPhase(still ? 'veiled' : 'opening')
+  }
+
+  // Gọi print() ngay trong cú bấm: bản 12×17 đã nằm sẵn trong trang.
+  function printInvitation() {
+    setExportError('')
+    fitCard(printCardRef.current)
+    window.print()
   }
 
   return (
@@ -101,19 +100,30 @@ export default function WeddingInvitation({ invitation, canWrite, onEdit }) {
                     <Undo2 className="h-4 w-4" aria-hidden="true" />
                     Cất thiệp vào phong bì
                   </button>
+                  {readyPng ? (
+                    <button
+                      type="button"
+                      onClick={() => shareFile(readyPng)}
+                      className="inline-flex min-h-11 items-center gap-2 border border-seal/50 bg-seal/5 px-4 text-sm text-seal transition-colors hover:bg-seal/10"
+                    >
+                      <ImageDown className="h-4 w-4" aria-hidden="true" />
+                      Lưu ảnh vào máy
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={makePng}
+                      disabled={makingPng}
+                      aria-busy={makingPng}
+                      className="inline-flex min-h-11 items-center gap-2 border border-foil/40 px-4 text-sm text-faded transition-colors hover:bg-foil/10 disabled:opacity-60"
+                    >
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                      {makingPng ? 'Đang tạo ảnh…' : 'Tải ảnh thiệp'}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => startExport('png')}
-                    disabled={Boolean(exporting)}
-                    className="inline-flex min-h-11 items-center gap-2 border border-foil/40 px-4 text-sm text-faded transition-colors hover:bg-foil/10 disabled:opacity-60"
-                  >
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    {exporting === 'png' ? 'Đang tạo ảnh…' : 'Tải ảnh thiệp'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => startExport('print')}
-                    disabled={Boolean(exporting)}
+                    onClick={printInvitation}
                     className="inline-flex min-h-11 items-center gap-2 border border-foil/40 px-4 text-sm text-faded transition-colors hover:bg-foil/10 disabled:opacity-60"
                   >
                     <Printer className="h-4 w-4" aria-hidden="true" />
@@ -145,7 +155,7 @@ export default function WeddingInvitation({ invitation, canWrite, onEdit }) {
           )}
         </AnimatePresence>
       </div>
-      {exporting && (
+      {phase === 'open' && (
         <PrintableInvitation invitation={invitation} groom={groom} bride={bride} cardRef={printCardRef} />
       )}
     </section>

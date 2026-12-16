@@ -248,7 +248,8 @@ html:has(.debt-page)::-webkit-scrollbar-thumb {
 }
 
 /* ---------- Thiệp 12×17 cm (tải ảnh / in) ---------- */
-/* Khung 600×850 = đúng tỉ lệ 12:17. Trên màn hình nằm ngoài khung nhìn. */
+/* Khung 600×850 = đúng tỉ lệ 12:17. Gắn vào <body> khi thiệp đang mở, nằm ngoài
+   khung nhìn. Lúc đó Ctrl+P cũng in ra tấm thiệp (chủ ý: thứ đáng in nhất của trang). */
 .debt-print-root {
   position: fixed;
   left: -10000px;
@@ -269,6 +270,7 @@ html:has(.debt-page)::-webkit-scrollbar-thumb {
 }
 .debt-print-card__body {
   position: absolute;
+  z-index: 1; /* trên lớp vết ố .debt-paper::after */
   inset: 54px 48px 70px;
   display: flex;
   align-items: center;
@@ -280,6 +282,7 @@ html:has(.debt-page)::-webkit-scrollbar-thumb {
 }
 .debt-print-card__foot {
   position: absolute;
+  z-index: 1;
   left: 0;
   right: 0;
   bottom: 34px;

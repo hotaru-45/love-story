@@ -56,6 +56,8 @@ export default defineConfig({
         // trực tiếp (không lazy) ở App.jsx/Login.
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined
+          // Chỉ dùng khi bấm "Tải ảnh thiệp" (import động): để Vite tách chunk riêng, tải lúc cần.
+          if (id.includes('html-to-image')) return undefined
           if (id.includes('@ant-design') || id.includes('/antd/')) return 'antd'
           if (id.includes('framer-motion')) return 'framer-motion'
           if (id.includes('react-router') || id.includes('/react-dom/') || id.includes('/react/') || id.includes('/scheduler/')) {
