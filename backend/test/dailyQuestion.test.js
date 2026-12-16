@@ -116,3 +116,20 @@ test('canAnswerLate: chỉ nam, chỉ ngày đã qua, không trước mốc', ()
   assert.match(canAnswerLate('male', '2026-02-30', '2026-12-16'), /không hợp lệ/);
   assert.match(canAnswerLate('male', 'abc', '2026-12-16'), /không hợp lệ/);
 });
+
+test('summarizeAnswerDays: số ngày chỉ tính ngày đã qua, chuỗi vẫn tính hôm nay', () => {
+  const both = ['male', 'female'];
+  const s = summarizeAnswerDays(
+    [{ date: '2026-12-15', partners: both }, { date: '2026-12-16', partners: both }],
+    '2026-12-16'
+  );
+  assert.equal(s.total_days, 1);
+  assert.equal(s.both_days, 1);
+  assert.equal(s.male_days, 1);
+  assert.equal(s.current_streak, 2);
+  assert.equal(s.longest_streak, 2);
+  const first = summarizeAnswerDays([{ date: '2026-12-16', partners: both }], '2026-12-16');
+  assert.equal(first.total_days, 0);
+  assert.equal(first.first_date, null);
+  assert.equal(first.current_streak, 1);
+});

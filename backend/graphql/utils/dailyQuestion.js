@@ -61,7 +61,6 @@ function summarizeAnswerDays(days, today) {
     longest = Math.max(longest, run);
   }
 
-  const bothDates = new Set(sorted.filter(isBoth).map((d) => d.date));
   const streakDates = new Set(sorted.filter(isBothOnTime).map((d) => d.date));
   let cursor = streakDates.has(today) ? today : prevKey(today);
   let current = 0;
@@ -70,14 +69,17 @@ function summarizeAnswerDays(days, today) {
     cursor = prevKey(cursor);
   }
 
+  // Số ngày chỉ đếm những ngày ĐÃ QUA, khớp với những ngày sổ liệt kê
+  // (hôm nay chưa vào sổ); chuỗi thì tính cả hôm nay.
+  const past = sorted.filter((d) => d.date < today);
   return {
-    total_days: sorted.length,
-    both_days: bothDates.size,
-    male_days: sorted.filter((d) => has(d, 'male')).length,
-    female_days: sorted.filter((d) => has(d, 'female')).length,
+    total_days: past.length,
+    both_days: past.filter(isBoth).length,
+    male_days: past.filter((d) => has(d, 'male')).length,
+    female_days: past.filter((d) => has(d, 'female')).length,
     current_streak: current,
     longest_streak: longest,
-    first_date: sorted[0]?.date ?? null,
+    first_date: past[0]?.date ?? null,
   };
 }
 

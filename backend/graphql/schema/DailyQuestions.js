@@ -29,7 +29,13 @@ async function backfillQuestions(tenant, rows) {
     .map((x) => ({
       updateMany: { filter: { date: x.date, question: { $in: ['', null] } }, update: { $set: { question: x.q } } },
     }));
-  if (ops.length) await DailyAnswers(tenant).bulkWrite(ops, { ordered: false });
+  if (!ops.length) return;
+  // Điền bù chỉ là việc phụ: lỗi ghi không được làm hỏng việc đọc sổ.
+  try {
+    await DailyAnswers(tenant).bulkWrite(ops, { ordered: false });
+  } catch (err) {
+    console.error('backfill daily questions:', err.message);
+  }
 }
 
 // Một ngày trong sổ từ các bản ghi của ngày đó (0–2 bản ghi).
@@ -88,7 +94,7 @@ const resolvers = {
         );
       }
 
-      const wanted = HISTORY_FILTERS[args.filter] ?? null;
+      const wanted = Object.hasOwn(HISTORY_FILTERS, args.filter) ? HISTORY_FILTERS[args.filter] : null;
       const rows = await Model.aggregate([
         { $match: { date: { $lt: before } } },
         {

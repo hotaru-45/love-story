@@ -248,6 +248,13 @@ export default function AnswerBookPage() {
     const id = ++request.current
     setStatus(append ? 'more' : 'loading')
     setError('')
+    // Tải lại từ đầu (đổi bộ lọc / thử lại trang đầu): bỏ danh sách cũ ngay, để lỗi
+    // không để lại ngày của bộ lọc trước dưới nút của bộ lọc mới.
+    if (!append) {
+      count.current = 0
+      setItems([])
+      setDone(false)
+    }
     try {
       const page = await fetchAnswerHistory(before, PAGE, which)
       if (id !== request.current) return
