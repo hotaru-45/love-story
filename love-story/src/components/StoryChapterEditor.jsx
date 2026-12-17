@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { App as AntdApp, Modal, Form, Input, Switch, Button } from 'antd'
 import { BookOutlined, AudioOutlined, LockOutlined } from '@ant-design/icons'
 import { moodMeta } from '../data/moodMeta'
@@ -81,12 +81,18 @@ export default function StoryChapterEditor({ open, story, onClose }) {
 
   // Reset ảnh đã chọn mỗi lần mở lại — giá trị text thì Form tự nhận qua
   // `initialValues` + `key` bên dưới (remount Form mỗi khi đổi chương/mở
-  // form thêm mới), tránh phải set giá trị thủ công bằng effect.
-  useEffect(() => {
-    if (!open) return
-    setImageFile(null)
-    setPreviewUrl(story?.image || null)
-  }, [open, story])
+  // form thêm mới), tránh phải set giá trị thủ công bằng effect. Ảnh thì điều
+  // chỉnh state ngay trong lúc render khi prop đổi (thay cho effect).
+  const [prevOpen, setPrevOpen] = useState(false)
+  const [prevStory, setPrevStory] = useState(story)
+  if (open !== prevOpen || story !== prevStory) {
+    setPrevOpen(open)
+    setPrevStory(story)
+    if (open) {
+      setImageFile(null)
+      setPreviewUrl(story?.image || null)
+    }
+  }
 
   async function handleSubmit() {
     let values

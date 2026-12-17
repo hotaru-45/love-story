@@ -83,9 +83,24 @@ export default function LoveStoryDataProvider({ children }) {
     }
   }, [])
 
+  // Lần tải đầu: state khởi tạo đã là loading=true/error=null, nên chỉ set
+  // state trong callback của promise (không set đồng bộ trong effect).
   useEffect(() => {
-    load()
-  }, [load])
+    let cancelled = false
+    fetchLoveStoryPage()
+      .then((data) => {
+        if (!cancelled) setPage(data)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message || 'Không thể tải dữ liệu')
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   // Mutation trả sẵn document đầy đủ (xem STORY_CHAPTER_FIELDS/GALLERY_PHOTO_FIELDS/
   // CHAT_MESSAGE_FIELDS trong loveStoryApi.js) — patch thẳng vào state cục bộ thay vì

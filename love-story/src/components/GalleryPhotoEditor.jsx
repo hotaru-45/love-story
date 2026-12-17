@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { App as AntdApp, Modal, Form, Input } from 'antd'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
 import ImagePickerField from './ImagePickerField'
@@ -12,11 +12,18 @@ export default function GalleryPhotoEditor({ open, photo, onClose }) {
   const [imageFile, setImageFile] = useState(null)
   const [previewUrl, setPreviewUrl] = useState(null)
 
-  useEffect(() => {
-    if (!open) return
-    setImageFile(null)
-    setPreviewUrl(photo?.src || null)
-  }, [open, photo])
+  // Reset ảnh đã chọn mỗi lần mở lại / đổi ảnh: điều chỉnh state ngay trong
+  // lúc render khi prop đổi (thay cho effect, tránh render dây chuyền).
+  const [prevOpen, setPrevOpen] = useState(false)
+  const [prevPhoto, setPrevPhoto] = useState(photo)
+  if (open !== prevOpen || photo !== prevPhoto) {
+    setPrevOpen(open)
+    setPrevPhoto(photo)
+    if (open) {
+      setImageFile(null)
+      setPreviewUrl(photo?.src || null)
+    }
+  }
 
   async function handleSubmit() {
     let values
