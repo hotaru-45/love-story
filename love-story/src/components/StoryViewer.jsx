@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Mic, Pause, X } from 'lucide-react'
 import { getMood } from '../data/moodMeta'
 import MoodChip from './ui/MoodChip'
 import { useUnlockSystem } from '../hooks/unlockContext'
+import VoicePlayer from './voice/VoicePlayer'
 
 const VOICE_NOTE_DURATION = 4500
 const EASE = [0.22, 1, 0.36, 1]
@@ -184,7 +185,9 @@ export default function StoryViewer({ stories, index, onClose, onChangeIndex }) 
               </h2>
               <p className="whitespace-pre-line text-[15px] leading-relaxed text-mist sm:text-base">{story.content}</p>
 
-              {story.hasVoiceNote && (
+              {story.voiceUrl ? (
+                <VoicePlayer key={story.id} src={story.voiceUrl} label="Giọng nói" className="self-stretch sm:self-start sm:min-w-[22rem]" />
+              ) : story.hasVoiceNote && (
                 <VoiceNoteButton
                   active={voiceActive}
                   onToggle={() => setActiveVoiceId(voiceActive ? null : story.id)}

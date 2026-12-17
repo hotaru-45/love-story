@@ -1,0 +1,21 @@
+type PingCount {
+    kind: String
+    count: Int
+}
+
+type PingStatus {
+    sent_today: [PingCount]
+    received_today: [PingCount]
+    unseen: Int
+    last_received_at: String
+}
+
+type Query {
+    Ping_status: PingStatus
+}
+
+type Mutation {
+    # kind: hug | kiss | miss | goodnight. Giới hạn 30 giây/lượt, 20 lượt/ngày.
+    Ping_send(kind: String!): PingStatus
+    Ping_mark_seen: PingStatus
+}

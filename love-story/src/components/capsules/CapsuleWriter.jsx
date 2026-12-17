@@ -4,7 +4,8 @@ import dayjs from 'dayjs'
 import { CalendarHeart, Send } from 'lucide-react'
 import InlineError from '../ui/InlineError'
 import useResource from '../../hooks/useResource'
-import { fetchUpcomingEvents } from '../../utils/loveStoryApi'
+import { audioUrl, fetchUpcomingEvents, uploadImage } from '../../utils/loveStoryApi'
+import VoiceRecorder from '../voice/VoiceRecorder'
 import { formatKey, nextAnniversary } from './capsuleDates'
 
 const TITLE_MAX = 80
@@ -74,6 +75,19 @@ function QuickDatePicker({ value, onChange, options }) {
   )
 }
 
+// Ô giọng nói như một input của Form: value = { file: File|null, removed: boolean }.
+function VoiceField({ value, onChange, existingUrl }) {
+  const v = value || { file: null, removed: false }
+  return (
+    <VoiceRecorder
+      value={v.file}
+      existingUrl={v.removed ? null : existingUrl}
+      onChange={(file) => onChange({ ...v, file })}
+      onRemoveExisting={() => onChange({ file: null, removed: true })}
+    />
+  )
+}
+
 // Modal viết / sửa thư hẹn giờ. `capsule` có giá trị → đang sửa thư của mình.
 // Mốc 'Kỷ niệm N năm' lấy từ server (Couple_events_upcoming); chưa tải xong thì tự tính từ startDate.
 const fetchEvents = () => fetchUpcomingEvents(20)
@@ -91,8 +105,8 @@ export default function CapsuleWriter({ open, capsule, startDate, onClose, onSub
   const anniversary = useMemo(() => anniversaryFromEvents(events) || nextAnniversary(startDate), [events, startDate])
   const options = useMemo(() => buildQuickDates(anniversary), [anniversary])
   const initialValues = capsule
-    ? { title: capsule.title, content: capsule.content, open_at: capsule.open_at }
-    : { title: '', content: '', open_at: options[0].value }
+    ? { title: capsule.title, content: capsule.content, open_at: capsule.open_at, voice: { file: null, removed: false } }
+    : { title: '', content: '', open_at: options[0].value, voice: { file: null, removed: false } }
 
   async function handleOk() {
     let values
@@ -104,7 +118,11 @@ export default function CapsuleWriter({ open, capsule, startDate, onClose, onSub
     setSending(true)
     setError(null)
     try {
-      await onSubmit({ ...values, title: values.title.trim(), content: values.content.trim() })
+      const { voice: voiceField, ...rest } = values
+      const payload = { ...rest, title: values.title.trim(), content: values.content.trim() }
+      if (voiceField?.file) payload.voice = await uploadImage(voiceField.file, 'voice-notes')
+      else if (voiceField?.removed) payload.voice = ''
+      await onSubmit(payload)
       onClose()
     } catch (err) {
       setError(err.message || 'Không gửi được lá thư, thử lại nhé')
@@ -167,6 +185,9 @@ export default function CapsuleWriter({ open, capsule, startDate, onClose, onSub
           rules={[{ required: true, message: 'Chọn ngày mở thư' }]}
         >
           <QuickDatePicker options={options} />
+        </Form.Item>
+        <Form.Item name="voice" label="Giọng nói (không bắt buộc)">
+          <VoiceField existingUrl={audioUrl(capsule?.FILE_VOICE)} />
         </Form.Item>
       </Form>
       <InlineError message={error} tone="light" />

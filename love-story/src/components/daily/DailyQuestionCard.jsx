@@ -5,6 +5,7 @@ import { BookOpen, Lock, MessageCircleQuestion, Pencil, Send } from 'lucide-reac
 import { useDaily } from '../../hooks/dailyContext'
 import { useLoveStoryData } from '../../hooks/loveStoryDataContext'
 import InlineError from '../ui/InlineError'
+import GuessBlock from './GuessBlock'
 
 const MAX = 500
 const EASE = [0.22, 1, 0.36, 1]
@@ -163,6 +164,8 @@ export default function DailyQuestionCard() {
             <HiddenPaper who={names[other]} line={otherLine} />
           ))}
       </div>
+
+      {!editing && <GuessBlock question={question} names={names} me={me} other={other} />}
 
       <div className="flex justify-end">
         <Link to="/hoi-dap" className="btn-ghost">

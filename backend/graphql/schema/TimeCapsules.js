@@ -5,6 +5,7 @@ const { todayKey } = require('../utils/coupleDate');
 const { getMemberOrThrow } = require('../utils/requirePartner');
 const { getCurrentMember } = require('../utils/coupleMember');
 const { shapeCapsuleForViewer, validateOpenAt } = require('../utils/capsuleView');
+const { resolveUploadFile } = require('../utils/resolveUploadFile');
 
 const TITLE_MAX = 80;
 const CONTENT_MAX = 5000;
@@ -23,6 +24,11 @@ async function findCapsule(context, id) {
 }
 
 const resolvers = {
+  // `voice` đã được shapeCapsuleForViewer làm rỗng khi thư còn khoá với người xem.
+  TimeCapsule: {
+    FILE_VOICE: (parent, args, context) => (parent.voice ? resolveUploadFile(context.tenant, parent.voice) : null),
+  },
+
   Query: {
     Time_capsules: async (parent, args, context) => {
       const me = await getCurrentMember(context);
@@ -46,6 +52,7 @@ const resolvers = {
         title: cleanText(args.title, TITLE_MAX, 'Tiêu đề'),
         content: cleanText(args.content, CONTENT_MAX, 'Nội dung'),
         open_at: validateOpenAt(args.open_at, today),
+        voice: String(args.voice ?? '').trim(),
         author_id: me._id,
         author_partner: me.partner,
         author_name: me.full_name || me.username,
@@ -63,6 +70,7 @@ const resolvers = {
       if (args.title !== undefined && args.title !== null) update.title = cleanText(args.title, TITLE_MAX, 'Tiêu đề');
       if (args.content !== undefined && args.content !== null) update.content = cleanText(args.content, CONTENT_MAX, 'Nội dung');
       if (args.open_at !== undefined && args.open_at !== null) update.open_at = validateOpenAt(args.open_at, today);
+      if (args.voice !== undefined && args.voice !== null) update.voice = String(args.voice).trim();
       // Điều kiện open_at > today trong filter: không sửa được thư vừa mở giữa chừng.
       const saved = await TimeCapsules(context.tenant)
         .findOneAndUpdate({ _id: doc._id, open_at: { $gt: today } }, update, { returnDocument: 'after' })

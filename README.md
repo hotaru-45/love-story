@@ -21,7 +21,7 @@ cd love-story
 cd backend
 npm install
 cp ex.env .env              # sửa MONGODB_DATA_URL nếu cần
-npm run dev                  # http://localhost:3003, tự seed tài khoản love/123456
+npm run dev                  # http://localhost:3003, tự seed 2 tài khoản cặp đôi (+ tài khoản xem nếu có VIEWER_PASSWORD)
 cd ..
 
 # 2) Frontend — trang web chính (mở terminal khác)
@@ -30,8 +30,23 @@ npm install
 npm run dev                  # http://localhost:5173 (mặc định của Vite)
 ```
 
-Mở `http://localhost:5173`, đăng nhập `love` / `123456`, ngày `24/12/2025`
-(đổi được — xem `love-story/src/data/storyData.js`).
+Mở `http://localhost:5173`, đăng nhập `LHKD` hoặc `CNPT` với mật khẩu `COUPLE_PASSWORD`
+trong `backend/.env`. Tài khoản xem `love` (chỉ đọc) chỉ được tạo khi đặt `VIEWER_PASSWORD`
+— repo public nên không còn mật khẩu nào ghi cứng trong code.
+Tài khoản `love` đã có sẵn (mật khẩu cũ `123456` đã lộ trong lịch sử git): đặt `VIEWER_PASSWORD`
+thì lần khởi động sau server tự đổi sang mật khẩu mới; chưa đặt thì log báo lỗi nhắc đổi.
+
+## ✨ Tính năng
+
+Chương kỷ niệm, hành trình, album, tin nhắn, thư tháng, chương bí mật, điểm danh + chuỗi
+ngày, cảm xúc, câu hỏi mỗi ngày (kèm **đoán câu trả lời của nhau** và tỉ lệ hiểu nhau),
+đếm ngược, thư hẹn giờ (có thể **kèm giọng nói**), những điều muốn làm, ngày này năm xưa,
+**cái chạm** (ôm/hôn/nhớ/ngủ ngon gửi push cho người kia, giới hạn 30 giây/lượt và
+20 lượt/ngày), **bản đồ những nơi đã đi** (ghim trong form chương), **ghi âm giọng nói**
+cho chương, trang **Một năm của mình** (`/#/nam-cua-minh`), **tải bản lưu trữ** một file
+HTML tự chứa mở offline (Cài đặt → Tải bản lưu trữ), PWA + Web Push, trang ẩn `/#/no`.
+
+Thiết kế và plan: [`docs/superpowers/`](docs/superpowers).
 
 ## 📦 Build production
 

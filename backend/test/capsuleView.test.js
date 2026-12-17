@@ -51,3 +51,11 @@ test('validateOpenAt', () => {
   assert.throws(() => validateOpenAt('2026-02-30', '2026-01-08'), /không hợp lệ/);
   assert.equal(validateOpenAt('2026-12-09', '2026-12-08'), '2026-12-09');
 });
+
+test('file ghi âm của thư còn khoá không lộ cho người nhận', () => {
+  const withVoice = { ...doc, voice: 'voice-id' };
+  assert.equal(shapeCapsuleForViewer(withVoice, her, '2026-12-23').voice, null);
+  assert.equal(shapeCapsuleForViewer(withVoice, him, '2026-12-23').voice, 'voice-id');
+  assert.equal(shapeCapsuleForViewer(withVoice, her, '2026-12-24').voice, 'voice-id');
+  assert.equal(shapeCapsuleForViewer(doc, her, '2026-12-24').voice, null);
+});

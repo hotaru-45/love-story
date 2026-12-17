@@ -4,6 +4,12 @@ type DailyQuestion {
     my_answer: String
     partner_answered: Boolean
     partner_answer: String
+    # Đoán: my_guess = mình đoán người kia; partner_guess = người kia đoán mình (chỉ có khi mình đã trả lời).
+    my_guess: String
+    my_guess_score: String
+    partner_guess: String
+    partner_guess_score: String
+    can_guess: Boolean
 }
 
 type DailyAnswerDay {
@@ -28,6 +34,9 @@ type DailyAnswersSummary {
     current_streak: Int
     longest_streak: Int
     first_date: String
+    guess_total: Int
+    guess_right: Int
+    guess_close: Int
 }
 
 type Query {
@@ -42,4 +51,8 @@ type Mutation {
     DailyAnswer_submit(answer: String!): DailyQuestion
     # Trả lời bù ngày đã qua: chỉ tài khoản nam, chỉ ngày chưa trả lời
     DailyAnswer_submit_late(date: String!, answer: String!): DailyAnswerDay
+    # Đoán câu người kia sẽ trả lời hôm nay (khi mình đã trả lời, người kia chưa).
+    DailyGuess_submit(guess: String!): DailyQuestion
+    # Chấm lời người kia đoán về mình hôm nay: right | close | wrong.
+    DailyGuess_score(score: String!): DailyQuestion
 }

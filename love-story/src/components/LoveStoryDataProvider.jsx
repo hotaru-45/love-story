@@ -4,6 +4,7 @@ import { LoveStoryDataContext } from '../hooks/loveStoryDataContext'
 import {
   fetchLoveStoryPage,
   fileUrl,
+  audioUrl,
   uploadImage as uploadImageRequest,
   createStoryChapter,
   updateStoryChapter,
@@ -27,6 +28,10 @@ function mapStory(s) {
     mood: s.mood,
     image: fileUrl(s.FILE_IMAGE),
     hasVoiceNote: s.has_voice_note,
+    voiceUrl: audioUrl(s.FILE_VOICE),
+    placeName: s.place_name || '',
+    lat: s.lat ?? null,
+    lng: s.lng ?? null,
     locked: s.locked,
     sortOrder: s.sort_order,
   }

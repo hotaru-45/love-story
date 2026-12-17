@@ -17,6 +17,7 @@ import InstallPrompt from '../components/pwa/InstallPrompt'
 
 const StoryEngine = lazy(() => import('../components/StoryEngine'))
 const TimelineMap = lazy(() => import('../components/TimelineMap'))
+const PlacesMap = lazy(() => import('../components/places/PlacesMap'))
 const MemoryGallery = lazy(() => import('../components/MemoryGallery'))
 const ChatReplay = lazy(() => import('../components/ChatReplay'))
 const FinalLetter = lazy(() => import('../components/FinalLetter'))
@@ -93,6 +94,9 @@ export default function Experience({ onRelock }) {
         </Suspense>
         <Suspense fallback={<SectionSkeleton />}>
           <TimelineMap onOpen={setStoryIndex} />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
+          <PlacesMap onOpenStory={openStoryById} />
         </Suspense>
         <div className="px-6">
           <UnlockSystem />

@@ -27,7 +27,6 @@ type LoveStoryPublicSettings {
     couple_person2: String
     start_date: String
     tagline: [String]
-    anniversary_password: String
     FILE_HERO_BACKGROUND: File
 }
 

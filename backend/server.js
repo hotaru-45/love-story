@@ -12,6 +12,7 @@ const router = require('./router');
 const { UserMasters, Companies, Users, connectBase } = require('./models');
 const { SECRET, SECRET_MASTER } = require('./constants');
 const { hashPassword } = require('./graphql/utils/passwordHash');
+const { planViewerPassword } = require('./seed/viewerAccount');
 const { seedLoveStoryContent } = require('./seed/seedLoveStoryContent');
 const { seedCouple } = require('./seed/seedCouple');
 const { CronJob } = require('cron');
@@ -87,7 +88,7 @@ async function starting() {
 // Đăng nhập thật qua GraphQL `login(code_company, username, password)`.
 const COUPLE_COMPANY_CODE = 'LOVESTORY';
 const COUPLE_USERNAME = 'love';
-const COUPLE_PASSWORD = '123456';
+// Mật khẩu tài khoản xem lấy từ env VIEWER_PASSWORD (repo public: không ghi cứng).
 // Cố định (không dùng randomUUID) — id_tenant ghép với NAME_APP thành tên
 // database Mongo thật (`${NAME_APP}_${id_tenant}`), UUID đầy đủ (36 ký tự)
 // làm tên database vượt giới hạn 38 byte của MongoDB Atlas.
@@ -103,18 +104,31 @@ async function seedCoupleAccount() {
   }
 
   const existingUser = await Users(company.id_tenant).findOne({ username: COUPLE_USERNAME }).lean();
-  if (existingUser) return;
+  const plan = await planViewerPassword(
+    existingUser,
+    process.env.VIEWER_PASSWORD,
+    SECRET.SECRET_PASS + company.id_tenant
+  );
 
-  await Users(company.id_tenant).insertMany([
-    {
-      username: COUPLE_USERNAME,
-      password: await hashPassword(COUPLE_PASSWORD, SECRET.SECRET_PASS + company.id_tenant),
-      full_name: 'Love Story',
-      permission: 'ADMIN',
-      is_super_admin: true,
-    },
-  ]);
-  logger.info(`Seeded user "${COUPLE_USERNAME}" for tenant ${COUPLE_COMPANY_CODE}`);
+  if (plan.action === 'skip') {
+    logger.error(`Thiếu VIEWER_PASSWORD, bỏ qua tạo tài khoản xem "${COUPLE_USERNAME}"`);
+  } else if (plan.action === 'update') {
+    await Users(company.id_tenant).updateOne({ _id: existingUser._id }, { $set: { password: plan.hash } });
+    logger.info(`Đã đổi mật khẩu tài khoản xem "${COUPLE_USERNAME}" theo VIEWER_PASSWORD`);
+  } else if (plan.action === 'keep' && plan.weak) {
+    logger.error(`Tài khoản xem "${COUPLE_USERNAME}" vẫn dùng mật khẩu cũ đã lộ — đặt VIEWER_PASSWORD để đổi`);
+  } else if (plan.action === 'create') {
+    await Users(company.id_tenant).insertMany([
+      {
+        username: COUPLE_USERNAME,
+        password: plan.hash,
+        full_name: 'Love Story',
+        permission: 'ADMIN',
+        is_super_admin: true,
+      },
+    ]);
+    logger.info(`Seeded user "${COUPLE_USERNAME}" for tenant ${COUPLE_COMPANY_CODE}`);
+  }
 }
 
 async function seedCoupleContent() {

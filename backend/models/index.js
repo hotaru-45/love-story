@@ -71,6 +71,9 @@ module.exports = {
     TimeCapsules: (idTenant) => {
         return getModelByTenant(idTenant, 'time-capsules', require('./schemas/T2009_TimeCapsules'));
     },
+    Pings: (idTenant) => {
+        return getModelByTenant(idTenant, 'pings', require('./schemas/T2014_Pings'));
+    },
 };
 
 const mongoOption = {

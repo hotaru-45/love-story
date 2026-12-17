@@ -3,6 +3,7 @@ const { CLOUDINARY } = require('../constants');
 
 // Upload 1 file (Buffer) lên Cloudinary qua REST API có ký (signed upload) —
 // dùng fetch/FormData sẵn có của Node 18+, không cần thêm SDK `cloudinary`.
+// `auto/upload`: ảnh vẫn ra URL /image/upload/..., âm thanh ra /video/upload/...
 // Cần vì Render free tier xoá sạch đĩa local mỗi khi container khởi động lại
 // (deploy mới hoặc service tự "ngủ" rồi thức dậy) — ảnh lưu ở uploads/ sẽ mất.
 async function uploadToCloudinary(buffer, filename) {
@@ -20,7 +21,7 @@ async function uploadToCloudinary(buffer, filename) {
   form.append('timestamp', String(timestamp));
   form.append('signature', signature);
 
-  const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`, {
     method: 'POST',
     body: form,
   });

@@ -1,0 +1,4 @@
+type Query {
+    # Bản lưu trữ để xuất file HTML: JSON string (xem graphql/utils/archive.js).
+    Archive_data: String
+}

@@ -13,6 +13,7 @@ const {
   EPOCH,
 } = require('../utils/dailyQuestion');
 const { getOrCreateSettings } = require('../utils/loveStorySettings');
+const { shapeGuessForViewer, canGuess, canScore, GUESS_SCORES } = require('../utils/guess');
 const { notifyPartner, siteUrl } = require('../../services/notify');
 
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -56,8 +57,11 @@ function shapeDay(date, answers) {
 
 async function todayView(context, me) {
   const date = todayKey();
-  const rows = await DailyAnswers(context.tenant).find({ date }).select({ partner: 1, answer: 1, _id: 0 }).lean();
-  return shapeQuestionForViewer(date, rows, me);
+  const rows = await DailyAnswers(context.tenant)
+    .find({ date })
+    .select({ partner: 1, answer: 1, guess: 1, guess_score: 1, _id: 0 })
+    .lean();
+  return { ...shapeQuestionForViewer(date, rows, me), ...shapeGuessForViewer(rows, me) };
 }
 
 const resolvers = {
@@ -118,7 +122,7 @@ const resolvers = {
       const me = await getCurrentMember(context);
       if (!me) throw new Error('You are not authenticated!');
       const today = todayKey();
-      const [days, settings] = await Promise.all([
+      const [days, settings, guessCounts] = await Promise.all([
         DailyAnswers(context.tenant).aggregate([
           { $match: { date: { $lte: today } } },
           {
@@ -130,8 +134,16 @@ const resolvers = {
           },
         ]),
         getOrCreateSettings(context.tenant),
+        DailyAnswers(context.tenant).aggregate([
+          { $match: { guess: { $nin: ['', null] }, guess_score: { $in: GUESS_SCORES }, date: { $lte: today } } },
+          { $group: { _id: '$guess_score', n: { $sum: 1 } } },
+        ]),
       ]);
+      const countOf = (k) => guessCounts.find((g) => g._id === k)?.n || 0;
       return {
+        guess_total: guessCounts.reduce((sum, g) => sum + g.n, 0),
+        guess_right: countOf('right'),
+        guess_close: countOf('close'),
         male_name: settings.couple_person1 || 'Anh',
         female_name: settings.couple_person2 || 'Em',
         me_partner: me.partner || '',
@@ -141,6 +153,31 @@ const resolvers = {
   },
 
   Mutation: {
+    DailyGuess_submit: async (parent, args, context) => {
+      const me = await getMemberOrThrow(context);
+      const guess = cleanAnswer(args.guess);
+      const date = todayKey();
+      const Model = DailyAnswers(context.tenant);
+      const rows = await Model.find({ date }).lean();
+      const reason = canGuess(rows, me);
+      if (reason) throw new Error(reason);
+      // Điều kiện guess rỗng nằm ngay trong filter: hai request cùng lúc chỉ một cái ghi được.
+      await Model.updateOne({ date, partner: me.partner, guess: { $in: ['', null] } }, { $set: { guess } });
+      return todayView(context, me);
+    },
+
+    DailyGuess_score: async (parent, args, context) => {
+      const me = await getMemberOrThrow(context);
+      if (!GUESS_SCORES.includes(args.score)) throw new Error('Điểm không hợp lệ');
+      const date = todayKey();
+      const Model = DailyAnswers(context.tenant);
+      const rows = await Model.find({ date }).lean();
+      const reason = canScore(rows, me);
+      if (reason) throw new Error(reason);
+      await Model.updateOne({ date, partner: otherPartner(me.partner) }, { $set: { guess_score: args.score } });
+      return todayView(context, me);
+    },
+
     // Trả lời bù một ngày đã qua (chỉ tài khoản nam, chỉ ngày mình chưa trả lời).
     // Không tạo điểm danh cho ngày đó và không nối chuỗi: đánh dấu late.
     DailyAnswer_submit_late: async (parent, args, context) => {
@@ -201,6 +238,8 @@ const resolversComposition = {
   'Query.Daily_answers_summary': guard,
   'Mutation.DailyAnswer_submit': guard,
   'Mutation.DailyAnswer_submit_late': guard,
+  'Mutation.DailyGuess_submit': guard,
+  'Mutation.DailyGuess_score': guard,
 };
 
 module.exports = composeResolvers(resolvers, resolversComposition);

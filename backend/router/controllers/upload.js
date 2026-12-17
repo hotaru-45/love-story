@@ -7,6 +7,7 @@ const verifyToken = require('../utils/verifyToken');
 const setCors = require('../utils/cors');
 const { uploadToCloudinary } = require('../../utils/cloudinary');
 const { UploadFiles } = require('../../models');
+const { isAllowedUpload, MAX_UPLOAD_BYTES } = require('../utils/uploadPolicy');
 
 function uploadHandler(req, res, params) {
   const tenant = req?.headers?.tenant || parseCookies(req)?.tenant;
@@ -18,10 +19,13 @@ function uploadHandler(req, res, params) {
     return res.end(JSON.stringify({ error: 'Unauthorized' }));
   }
 
-  const form = new formidable.IncomingForm({ multiples: true, keepExtensions: false });
+  const form = new formidable.IncomingForm({ multiples: true, keepExtensions: false, maxFileSize: MAX_UPLOAD_BYTES });
 
   form.parse(req, async (err, fields, files) => {
-    if (err) return res.end(JSON.stringify({ error: 'Parse error' }));
+    if (err) {
+      const tooBig = err.code === 1009 || /maxFileSize/i.test(err.message || '');
+      return res.end(JSON.stringify({ error: tooBig ? 'File quá lớn (tối đa 15 MB)' : 'Parse error' }));
+    }
 
     // Sanitize document_code: chỉ cho phép ký tự an toàn, chặn path traversal
     const rawId = Array.isArray(fields.document_code) ? fields.document_code[0] : fields.document_code;
@@ -29,6 +33,11 @@ function uploadHandler(req, res, params) {
 
     if (!document_code || !tenant) return res.end(JSON.stringify({ error: 'Missing document_code or tenant' }));
     if (!files || Object.keys(files).length === 0) return res.end(JSON.stringify({ error: 'No files uploaded' }));
+    const all = Object.values(files).flat();
+    if (!all.every((f) => isAllowedUpload(f.mimetype))) {
+      all.forEach((f) => fs.promises.unlink(f.filepath).catch(() => {}));
+      return res.end(JSON.stringify({ error: 'Chỉ nhận ảnh hoặc âm thanh' }));
+    }
 
     try {
       const UploadFilesModel = UploadFiles(tenant);

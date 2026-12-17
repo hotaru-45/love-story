@@ -38,6 +38,27 @@ var schema = new mongoose.Schema(
       default: false,
       description: 'chương có ghi chú giọng nói không',
     },
+    place_name: {
+      type: String,
+      default: '',
+      maxlength: 80,
+      description: 'tên nơi diễn ra kỷ niệm',
+    },
+    lat: {
+      type: Number,
+      default: null,
+      description: 'vĩ độ ghim trên bản đồ',
+    },
+    lng: {
+      type: Number,
+      default: null,
+      description: 'kinh độ ghim trên bản đồ',
+    },
+    voice: {
+      type: String,
+      default: '',
+      description: 'UploadFiles _id file ghi âm giọng nói',
+    },
     locked: {
       type: Boolean,
       default: false,

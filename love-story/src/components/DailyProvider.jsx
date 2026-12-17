@@ -7,6 +7,8 @@ import {
   setCheckInMood,
   fetchDailyQuestion,
   submitDailyAnswer,
+  submitGuess,
+  scoreGuess,
   createSharedNote,
   updateSharedNote,
   pinSharedNote,
@@ -106,6 +108,16 @@ export default function DailyProvider({ children }) {
         })
         refresh()
       },
+
+      submitGuess: (text) =>
+        withBusy(async () => {
+          setQuestion(await submitGuess(text))
+        }),
+
+      scoreGuess: (score) =>
+        withBusy(async () => {
+          setQuestion(await scoreGuess(score))
+        }),
 
       // Đổi cảm xúc hôm nay (lạc quan, lỗi thì hoàn tác). Chưa điểm danh thì
       // server tính luôn là điểm danh.

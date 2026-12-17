@@ -8,6 +8,8 @@ var schema = new mongoose.Schema(
     user_id: { type: String, default: '', description: 'id tài khoản (Users)' },
     question: { type: String, default: '', description: 'chữ câu hỏi của ngày đó, lưu lúc trả lời lần đầu (danh sách câu hỏi có đổi thì sổ cũ vẫn đúng)' },
     answer: { type: String, default: '', maxlength: 500, description: 'câu trả lời' },
+    guess: { type: String, default: '', maxlength: 500, description: 'lời đoán câu trả lời của người kia (viết trước khi người kia trả lời)' },
+    guess_score: { type: String, enum: ['', 'right', 'close', 'wrong'], default: '', description: 'người bị đoán chấm: đúng / gần đúng / sai' },
     late: { type: Boolean, default: false, description: 'trả lời bù sau ngày đó (không tính điểm danh, không nối chuỗi)' },
   },
   {

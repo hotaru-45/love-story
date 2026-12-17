@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Feather, Gauge, Lock, Music, PenLine, X } from 'lucide-react'
+import { Archive, Feather, Gauge, Lock, Music, PenLine, X } from 'lucide-react'
 import { usePreferences } from '../hooks/preferencesContext'
 import ContentSettingsEditor from './ContentSettingsEditor'
 import NotificationToggle from './pwa/NotificationToggle'
+import ArchiveExport from './ArchiveExport'
 
 function Toggle({ icon: Icon, label, description, checked, onChange }) {
   return (
@@ -40,13 +41,14 @@ function Toggle({ icon: Icon, label, description, checked, onChange }) {
 export default function SettingsPanel({ onClose, onRelock }) {
   const { music, reducedMotion, performanceMode, setMusic, setReducedMotion, setPerformanceMode } = usePreferences()
   const [contentEditorOpen, setContentEditorOpen] = useState(false)
+  const [archiveOpen, setArchiveOpen] = useState(false)
 
   useEffect(() => {
-    if (contentEditorOpen) return
+    if (contentEditorOpen || archiveOpen) return
     const onKey = (e) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose, contentEditorOpen])
+  }, [onClose, contentEditorOpen, archiveOpen])
 
   return (
     <motion.div
@@ -101,6 +103,11 @@ export default function SettingsPanel({ onClose, onRelock }) {
             <PenLine className="h-4 w-4" aria-hidden="true" />
             Chỉnh sửa nội dung
           </button>
+          <button type="button" onClick={() => setArchiveOpen(true)} className="btn-ghost w-full">
+            <Archive className="h-4 w-4" aria-hidden="true" />
+            Tải bản lưu trữ
+          </button>
+          <ArchiveExport open={archiveOpen} onClose={() => setArchiveOpen(false)} />
           <button
             type="button"
             onClick={() => {

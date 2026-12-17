@@ -22,6 +22,8 @@ function shapeCapsuleForViewer(doc, me, today) {
     _id: String(doc._id),
     title: doc.title,
     content: locked && !isMine ? null : doc.content,
+    // id file ghi âm: cùng quy tắc với nội dung (thư khoá thì người nhận không có).
+    voice: locked && !isMine ? null : doc.voice || null,
     author_partner: doc.author_partner,
     author_name: doc.author_name,
     open_at: doc.open_at,

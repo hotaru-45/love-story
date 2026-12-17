@@ -339,6 +339,15 @@ export default function AnswerBookPage() {
               </dl>
               <p className="mt-3 text-sm text-dusk">
                 {names.male} trả lời {summary.male_days} ngày · {names.female} trả lời {summary.female_days} ngày
+                {summary.guess_total > 0 && (
+                  <>
+                    {' · '}Hiểu nhau{' '}
+                    <span className="font-semibold text-gold-soft">
+                      {Math.round(((summary.guess_right + 0.5 * summary.guess_close) / summary.guess_total) * 100)}%
+                    </span>{' '}
+                    qua {summary.guess_total} lần đoán
+                  </>
+                )}
               </p>
             </>
           ) : summaryError ? (

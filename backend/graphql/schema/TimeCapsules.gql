@@ -9,6 +9,8 @@ type TimeCapsule {
     locked: Boolean
     is_mine: Boolean
     unread: Boolean
+    voice: String
+    FILE_VOICE: File
     created_at: String
 }
 
@@ -17,8 +19,8 @@ type Query {
 }
 
 type Mutation {
-    TimeCapsule_create(title: String!, content: String!, open_at: String!): TimeCapsule
-    TimeCapsule_update(_id: ID!, title: String, content: String, open_at: String): TimeCapsule
+    TimeCapsule_create(title: String!, content: String!, open_at: String!, voice: String): TimeCapsule
+    TimeCapsule_update(_id: ID!, title: String, content: String, open_at: String, voice: String): TimeCapsule
     TimeCapsule_delete(_id: ID!): Boolean
     TimeCapsule_mark_read(_id: ID!): TimeCapsule
 }

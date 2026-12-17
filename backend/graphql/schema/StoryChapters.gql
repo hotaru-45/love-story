@@ -9,7 +9,12 @@ type StoryChapter {
     has_voice_note: Boolean
     locked: Boolean
     sort_order: Int
+    voice: String
+    place_name: String
+    lat: Float
+    lng: Float
     FILE_IMAGE: File
+    FILE_VOICE: File
     created_at: String
     updated_at: String
 }
@@ -27,6 +32,11 @@ type Mutation {
         mood: String
         image: String
         has_voice_note: Boolean
+        voice: String
+        place_name: String
+        lat: Float
+        lng: Float
+        clear_place: Boolean
         locked: Boolean
         sort_order: Int
     ): StoryChapter
@@ -39,6 +49,11 @@ type Mutation {
         mood: String
         image: String
         has_voice_note: Boolean
+        voice: String
+        place_name: String
+        lat: Float
+        lng: Float
+        clear_place: Boolean
         locked: Boolean
         sort_order: Int
     ): StoryChapter

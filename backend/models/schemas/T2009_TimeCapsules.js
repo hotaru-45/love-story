@@ -7,6 +7,7 @@ var schema = new mongoose.Schema(
     author_id: { type: String, default: '', description: 'id người viết (Users)' },
     author_partner: { type: String, enum: ['male', 'female'], description: 'người viết là nam / nữ' },
     author_name: { type: String, default: '', description: 'tên hiển thị người viết' },
+    voice: { type: String, default: '', description: 'file ghi âm kèm thư (UploadFiles id)' },
     open_at: { type: String, required: true, description: 'ngày được mở, yyyy-MM-dd giờ VN' },
     opened_notified: { type: Boolean, default: false, description: 'đã báo người nhận là thư đã mở' },
     read_by: { type: [String], default: [], description: 'partner đã đọc sau khi mở' },

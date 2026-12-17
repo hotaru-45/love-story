@@ -4,6 +4,8 @@ import { Popconfirm } from 'antd'
 import { Pencil, Trash2, X } from 'lucide-react'
 import Portal from '../ui/Portal'
 import { formatKey } from './capsuleDates'
+import VoicePlayer from '../voice/VoicePlayer'
+import { audioUrl } from '../../utils/loveStoryApi'
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -92,6 +94,7 @@ export default function CapsuleLetter({ capsule, onClose, onRead, onEdit, onDele
             {capsule.title}
           </h3>
           <div className="mt-6 whitespace-pre-wrap font-serif text-[18px] leading-[1.75] text-ink">{capsule.content}</div>
+          {capsule.FILE_VOICE && <VoicePlayer src={audioUrl(capsule.FILE_VOICE)} label="Giọng nói trong thư" tone="light" className="mt-6" />}
           <p className="mt-8 text-right font-display text-2xl italic text-rose-700">— {capsule.author_name || from}</p>
 
           {capsule.is_mine && (

@@ -49,10 +49,18 @@ const CLOUDINARY_TRANSFORM = 'f_auto,q_auto,w_1600,c_limit'
 export function fileUrl(file) {
   if (!file?.FILE) return null
   if (/^https?:\/\//.test(file.FILE)) {
-    return file.FILE.replace('/upload/', `/upload/${CLOUDINARY_TRANSFORM}/`)
+    // Chỉ ảnh mới chèn transform ảnh; âm thanh (/video/upload/) giữ nguyên.
+    if (!file.FILE.includes('/image/upload/')) return file.FILE
+    return file.FILE.replace('/image/upload/', `/image/upload/${CLOUDINARY_TRANSFORM}/`)
   }
   const params = new URLSearchParams({ token: getToken() || '', tenant: getTenant() || '' })
   return `${API_BASE_URL}/load-file/${file.FILE}?${params.toString()}`
+}
+
+// URL file âm thanh (ghi âm giọng nói): dùng nguyên, không chèn transform ảnh.
+export function audioUrl(file) {
+  if (!file?.FILE) return null
+  return fileUrl(file)
 }
 
 export async function uploadImage(file, documentCode) {
@@ -88,8 +96,9 @@ const LOVE_STORY_PAGE_QUERY = `
         FILE_FINAL_BACKGROUND { ${FILE_FRAGMENT} }
       }
       stories {
-        _id date title content hidden_thought mood has_voice_note locked sort_order
+        _id date title content hidden_thought mood has_voice_note voice place_name lat lng locked sort_order
         FILE_IMAGE { ${FILE_FRAGMENT} }
+        FILE_VOICE { ${FILE_FRAGMENT} }
       }
       gallery {
         _id caption sort_order
@@ -110,29 +119,29 @@ export async function fetchLoveStoryPage() {
 const PUBLIC_SETTINGS_QUERY = `
   query LoveStoryPublicSettings($code_company: String!) {
     LoveStory_public_settings(code_company: $code_company) {
-      couple_person1 couple_person2 start_date tagline anniversary_password
+      couple_person1 couple_person2 start_date tagline
       FILE_HERO_BACKGROUND { ${FILE_FRAGMENT} }
     }
   }
 `
 
-// Dùng cho trang Login (chưa đăng nhập, chưa có token) — trả anniversary_password
-// vì cổng vào vẫn check ngày kỷ niệm ở client (như bản tĩnh cũ), nhưng KHÔNG bao
-// giờ trả secret_code (mã mở chương khoá) vốn chỉ cần sau khi đã đăng nhập.
+// Dùng cho trang Login (chưa đăng nhập, chưa có token): chỉ tên, ngày, tagline,
+// ảnh nền. KHÔNG trả anniversary_password hay secret_code (chỉ có sau đăng nhập).
 export async function fetchPublicSettings() {
   const data = await graphqlRequest(PUBLIC_SETTINGS_QUERY, { code_company: COMPANY_CODE })
   return data.LoveStory_public_settings
 }
 
 const STORY_CHAPTER_FIELDS = `
-  _id date title content hidden_thought mood has_voice_note locked sort_order
+  _id date title content hidden_thought mood has_voice_note voice place_name lat lng locked sort_order
   FILE_IMAGE { ${FILE_FRAGMENT} }
+  FILE_VOICE { ${FILE_FRAGMENT} }
 `
 
 export async function createStoryChapter(input) {
   const data = await graphqlRequest(
-    `mutation Create($date: String, $title: String, $content: String, $hidden_thought: String, $mood: String, $image: String, $has_voice_note: Boolean, $locked: Boolean, $sort_order: Int) {
-      StoryChapter_create(date: $date, title: $title, content: $content, hidden_thought: $hidden_thought, mood: $mood, image: $image, has_voice_note: $has_voice_note, locked: $locked, sort_order: $sort_order) { ${STORY_CHAPTER_FIELDS} }
+    `mutation Create($date: String, $title: String, $content: String, $hidden_thought: String, $mood: String, $image: String, $has_voice_note: Boolean, $voice: String, $place_name: String, $lat: Float, $lng: Float, $clear_place: Boolean, $locked: Boolean, $sort_order: Int) {
+      StoryChapter_create(date: $date, title: $title, content: $content, hidden_thought: $hidden_thought, mood: $mood, image: $image, has_voice_note: $has_voice_note, voice: $voice, place_name: $place_name, lat: $lat, lng: $lng, clear_place: $clear_place, locked: $locked, sort_order: $sort_order) { ${STORY_CHAPTER_FIELDS} }
     }`,
     input,
   )
@@ -141,8 +150,8 @@ export async function createStoryChapter(input) {
 
 export async function updateStoryChapter(input) {
   const data = await graphqlRequest(
-    `mutation Update($_id: ID!, $date: String, $title: String, $content: String, $hidden_thought: String, $mood: String, $image: String, $has_voice_note: Boolean, $locked: Boolean, $sort_order: Int) {
-      StoryChapter_update(_id: $_id, date: $date, title: $title, content: $content, hidden_thought: $hidden_thought, mood: $mood, image: $image, has_voice_note: $has_voice_note, locked: $locked, sort_order: $sort_order) { ${STORY_CHAPTER_FIELDS} }
+    `mutation Update($_id: ID!, $date: String, $title: String, $content: String, $hidden_thought: String, $mood: String, $image: String, $has_voice_note: Boolean, $voice: String, $place_name: String, $lat: Float, $lng: Float, $clear_place: Boolean, $locked: Boolean, $sort_order: Int) {
+      StoryChapter_update(_id: $_id, date: $date, title: $title, content: $content, hidden_thought: $hidden_thought, mood: $mood, image: $image, has_voice_note: $has_voice_note, voice: $voice, place_name: $place_name, lat: $lat, lng: $lng, clear_place: $clear_place, locked: $locked, sort_order: $sort_order) { ${STORY_CHAPTER_FIELDS} }
     }`,
     input,
   )
@@ -306,25 +315,25 @@ export async function restoreSharedNote(_id) {
 
 // ── Thư hẹn giờ ──────────────────────────────────────────────────────────────
 // Server trả content = null cho thư còn khoá khi người xem không phải người viết.
-const TIME_CAPSULE_FIELDS = `_id title content author_partner author_name open_at days_left locked is_mine unread created_at`
+const TIME_CAPSULE_FIELDS = `_id title content author_partner author_name open_at days_left locked is_mine unread created_at FILE_VOICE { ${FILE_FRAGMENT} }`
 
 export async function fetchTimeCapsules() {
   const data = await graphqlRequest(`query { Time_capsules { ${TIME_CAPSULE_FIELDS} } }`)
   return data.Time_capsules || []
 }
 
-export async function createTimeCapsule({ title, content, open_at }) {
+export async function createTimeCapsule({ title, content, open_at, voice }) {
   const data = await graphqlRequest(
-    `mutation($title: String!, $content: String!, $open_at: String!) { TimeCapsule_create(title: $title, content: $content, open_at: $open_at) { ${TIME_CAPSULE_FIELDS} } }`,
-    { title, content, open_at },
+    `mutation($title: String!, $content: String!, $open_at: String!, $voice: String) { TimeCapsule_create(title: $title, content: $content, open_at: $open_at, voice: $voice) { ${TIME_CAPSULE_FIELDS} } }`,
+    { title, content, open_at, voice },
   )
   return data.TimeCapsule_create
 }
 
-export async function updateTimeCapsule({ _id, title, content, open_at }) {
+export async function updateTimeCapsule({ _id, title, content, open_at, voice }) {
   const data = await graphqlRequest(
-    `mutation($_id: ID!, $title: String, $content: String, $open_at: String) { TimeCapsule_update(_id: $_id, title: $title, content: $content, open_at: $open_at) { ${TIME_CAPSULE_FIELDS} } }`,
-    { _id, title, content, open_at },
+    `mutation($_id: ID!, $title: String, $content: String, $open_at: String, $voice: String) { TimeCapsule_update(_id: $_id, title: $title, content: $content, open_at: $open_at, voice: $voice) { ${TIME_CAPSULE_FIELDS} } }`,
+    { _id, title, content, open_at, voice },
   )
   return data.TimeCapsule_update
 }
@@ -343,7 +352,7 @@ export async function markCapsuleRead(_id) {
 
 // ── Câu hỏi mỗi ngày ─────────────────────────────────────────────────────────
 // partner_answer = null cho tới khi mình trả lời (server quyết định).
-const DAILY_QUESTION_FIELDS = `date question my_answer partner_answered partner_answer`
+const DAILY_QUESTION_FIELDS = `date question my_answer partner_answered partner_answer my_guess my_guess_score partner_guess partner_guess_score can_guess`
 
 export async function fetchDailyQuestion() {
   const data = await graphqlRequest(`query { Daily_question { ${DAILY_QUESTION_FIELDS} } }`)
@@ -356,6 +365,24 @@ export async function submitDailyAnswer(answer) {
     { answer },
   )
   return data.DailyAnswer_submit
+}
+
+// Đoán câu người kia sẽ trả lời hôm nay (khi mình đã trả lời, người kia chưa).
+export async function submitGuess(guess) {
+  const data = await graphqlRequest(
+    `mutation($guess: String!) { DailyGuess_submit(guess: $guess) { ${DAILY_QUESTION_FIELDS} } }`,
+    { guess },
+  )
+  return data.DailyGuess_submit
+}
+
+// Chấm lời người kia đoán về mình: 'right' | 'close' | 'wrong'.
+export async function scoreGuess(score) {
+  const data = await graphqlRequest(
+    `mutation($score: String!) { DailyGuess_score(score: $score) { ${DAILY_QUESTION_FIELDS} } }`,
+    { score },
+  )
+  return data.DailyGuess_score
 }
 
 // filter: 'all' | 'both' (cả hai cùng trả lời) | 'one' (chỉ một người)
@@ -378,7 +405,7 @@ export async function submitLateAnswer(date, answer) {
 
 export async function fetchAnswerSummary() {
   const data = await graphqlRequest(
-    `query { Daily_answers_summary { male_name female_name me_partner total_days both_days male_days female_days current_streak longest_streak first_date } }`,
+    `query { Daily_answers_summary { male_name female_name me_partner total_days both_days male_days female_days current_streak longest_streak first_date guess_total guess_right guess_close } }`,
   )
   return data.Daily_answers_summary
 }
@@ -477,6 +504,45 @@ export async function uncompleteBucketItem(_id) {
     { _id },
   )
   return mapBucketItem(data.BucketItem_uncomplete)
+}
+
+// ── Cái chạm (ping) ──────────────────────────────────────────────────────────
+const PING_STATUS_FIELDS = `sent_today { kind count } received_today { kind count } unseen last_received_at`
+
+export async function fetchPingStatus() {
+  const data = await graphqlRequest(`query { Ping_status { ${PING_STATUS_FIELDS} } }`)
+  return data.Ping_status
+}
+
+export async function sendPing(kind) {
+  const data = await graphqlRequest(`mutation($kind: String!) { Ping_send(kind: $kind) { ${PING_STATUS_FIELDS} } }`, { kind })
+  return data.Ping_send
+}
+
+export async function markPingsSeen() {
+  const data = await graphqlRequest(`mutation { Ping_mark_seen { ${PING_STATUS_FIELDS} } }`)
+  return data.Ping_mark_seen
+}
+
+// ── Một năm của mình ─────────────────────────────────────────────────────────
+export async function fetchWrapped() {
+  const data = await graphqlRequest(`query { Wrapped_summary {
+    male_name female_name start_date today days_together
+    checkin_full_days checkin_best_streak
+    moods_male { mood count } moods_female { mood count }
+    answers_both_days answers_total
+    favorite_answer { date question male_answer female_answer }
+    notes_count notes_by_male notes_by_female photos_count chapters_count chat_count
+    bucket_done bucket_total capsules_count pings_total guess_rate
+    top_month { month count } places_count
+  } }`)
+  return data.Wrapped_summary
+}
+
+// ── Bản lưu trữ ──────────────────────────────────────────────────────────────
+export async function fetchArchiveData() {
+  const data = await graphqlRequest(`query { Archive_data }`)
+  return JSON.parse(data.Archive_data)
 }
 
 // ── Thông báo đẩy (Web Push) ─────────────────────────────────────────────────

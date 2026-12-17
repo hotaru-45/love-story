@@ -1,0 +1,49 @@
+type MoodCount {
+    mood: String
+    count: Int
+}
+
+type WrappedAnswer {
+    date: String
+    question: String
+    male_answer: String
+    female_answer: String
+}
+
+type WrappedMonth {
+    month: String
+    count: Int
+}
+
+# "Một năm của mình": tổng kết từ ngày bắt đầu tới hôm nay (chỉ đọc).
+type WrappedSummary {
+    male_name: String
+    female_name: String
+    start_date: String
+    today: String
+    days_together: Int
+    checkin_full_days: Int
+    checkin_best_streak: Int
+    moods_male: [MoodCount]
+    moods_female: [MoodCount]
+    answers_both_days: Int
+    answers_total: Int
+    favorite_answer: WrappedAnswer
+    notes_count: Int
+    notes_by_male: Int
+    notes_by_female: Int
+    photos_count: Int
+    chapters_count: Int
+    chat_count: Int
+    bucket_done: Int
+    bucket_total: Int
+    capsules_count: Int
+    pings_total: Int
+    guess_rate: Float
+    top_month: WrappedMonth
+    places_count: Int
+}
+
+type Query {
+    Wrapped_summary: WrappedSummary
+}

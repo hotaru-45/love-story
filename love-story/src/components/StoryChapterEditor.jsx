@@ -1,9 +1,14 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { App as AntdApp, Modal, Form, Input, Switch, Button } from 'antd'
-import { BookOutlined, AudioOutlined, LockOutlined } from '@ant-design/icons'
+import { BookOutlined, AudioOutlined, EnvironmentOutlined, LockOutlined } from '@ant-design/icons'
 import { moodMeta } from '../data/moodMeta'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
 import ImagePickerField from './ImagePickerField'
+import VoiceRecorder from './voice/VoiceRecorder'
+
+const PlacePicker = lazy(() => import('./places/PlacePicker'))
+
+const placeOf = (story) => ({ placeName: story?.placeName || '', lat: story?.lat ?? null, lng: story?.lng ?? null })
 
 const { TextArea } = Input
 
@@ -15,7 +20,6 @@ function initialValuesFor(story) {
     hiddenThought: story?.hiddenThought || '',
     mood: story?.mood || 'happy',
     locked: story?.locked || false,
-    hasVoiceNote: story?.hasVoiceNote || false,
   }
 }
 
@@ -73,6 +77,9 @@ export default function StoryChapterEditor({ open, story, onClose }) {
   const [submitting, setSubmitting] = useState(false)
   const [imageFile, setImageFile] = useState(null)
   const [previewUrl, setPreviewUrl] = useState(null)
+  const [voiceFile, setVoiceFile] = useState(null)
+  const [removeVoice, setRemoveVoice] = useState(false)
+  const [place, setPlace] = useState(placeOf(story))
 
   // Hệ thống unlock (logo x5, heart ẩn, cuộn trang, mã bí mật) chỉ nhắm vào
   // đúng 1 chương khoá cho cả site — khoá thêm chương khác sẽ kẹt vĩnh viễn,
@@ -91,6 +98,9 @@ export default function StoryChapterEditor({ open, story, onClose }) {
     if (open) {
       setImageFile(null)
       setPreviewUrl(story?.image || null)
+      setVoiceFile(null)
+      setRemoveVoice(false)
+      setPlace(placeOf(story))
     }
   }
 
@@ -111,11 +121,17 @@ export default function StoryChapterEditor({ open, story, onClose }) {
         hidden_thought: values.hiddenThought,
         mood: values.mood,
         locked: values.locked,
-        has_voice_note: values.hasVoiceNote,
       }
       if (imageFile) {
         payload.image = await uploadImage(imageFile, 'story-chapters')
       }
+      // Server tự đặt has_voice_note theo voice (có file = có ghi âm).
+      if (voiceFile) payload.voice = await uploadImage(voiceFile, 'voice-notes')
+      else if (removeVoice) payload.voice = ''
+      const pinned = Number.isFinite(place.lat) && Number.isFinite(place.lng)
+      if (pinned) Object.assign(payload, { place_name: place.placeName.trim(), lat: place.lat, lng: place.lng })
+      else if (Number.isFinite(story?.lat)) payload.clear_place = true
+      else payload.place_name = place.placeName.trim()
 
       if (story) {
         await updateStory(story.id, payload)
@@ -223,13 +239,26 @@ export default function StoryChapterEditor({ open, story, onClose }) {
             </Form.Item>
 
             <div className="flex flex-col gap-3">
-              <Form.Item name="hasVoiceNote" valuePropName="checked" noStyle>
-                <SettingRow
-                  icon={<AudioOutlined />}
-                  title="Có ghi âm"
-                  description="Hiện nút nghe giọng nói khi mở rộng câu chuyện"
+              <div className="rounded-2xl border border-gray-100 bg-gray-50/70 px-4 py-3.5">
+                <p className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-800">
+                  <EnvironmentOutlined className="text-rose-400" /> Nơi chốn
+                </p>
+                <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-gray-100" />}>
+                  <PlacePicker value={place} onChange={setPlace} />
+                </Suspense>
+              </div>
+
+              <div className="rounded-2xl border border-gray-100 bg-gray-50/70 px-4 py-3.5">
+                <p className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-800">
+                  <AudioOutlined className="text-rose-400" /> Giọng nói
+                </p>
+                <VoiceRecorder
+                  value={voiceFile}
+                  existingUrl={removeVoice ? null : story?.voiceUrl || null}
+                  onChange={setVoiceFile}
+                  onRemoveExisting={() => setRemoveVoice(true)}
                 />
-              </Form.Item>
+              </div>
 
               <Form.Item name="locked" valuePropName="checked" noStyle>
                 <SettingRow

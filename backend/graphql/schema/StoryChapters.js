@@ -3,6 +3,17 @@ const { composeResolvers } = require('@graphql-tools/resolvers-composition');
 const { StoryChapters } = require('../../models');
 const { resolveUploadFile } = require('../utils/resolveUploadFile');
 const { nextSortOrder } = require('../utils/storyChapters');
+const { cleanPlace } = require('../utils/place');
+
+// Chuẩn hoá input chương: voice kéo theo cờ has_voice_note (có file = có ghi âm),
+// nơi chốn qua cleanPlace (clear_place không lưu vào DB).
+function withVoiceFlag(args) {
+    const { place_name, lat, lng, clear_place, ...rest } = args;
+    const out = { ...rest, ...cleanPlace({ place_name, lat, lng, clear_place }) };
+    if (args.voice === undefined || args.voice === null) return out;
+    const voice = String(args.voice).trim();
+    return { ...out, voice, has_voice_note: Boolean(voice) };
+}
 
 const resolvers = {
     Query: {
@@ -18,14 +29,14 @@ const resolvers = {
         StoryChapter_create: async (parent, args, context) => {
             const Model = StoryChapters(context.tenant);
             const sort_order = args.sort_order ?? (await nextSortOrder(context.tenant));
-            const data = new Model({ ...args, sort_order });
+            const data = new Model({ ...withVoiceFlag(args), sort_order });
             await data.save();
             return data.toObject();
         },
 
         StoryChapter_update: async (parent, args, context) => {
             const Model = StoryChapters(context.tenant);
-            const result = await Model.findByIdAndUpdate(args._id, args, { returnDocument: 'after' }).lean();
+            const result = await Model.findByIdAndUpdate(args._id, withVoiceFlag(args), { returnDocument: 'after' }).lean();
             if (!result) throw new Error('Update failed');
             return result;
         },
@@ -41,6 +52,7 @@ const resolvers = {
 
     StoryChapter: {
         FILE_IMAGE: (parent, args, context) => resolveUploadFile(context.tenant, parent.image),
+        FILE_VOICE: (parent, args, context) => resolveUploadFile(context.tenant, parent.voice),
     },
 };
 
