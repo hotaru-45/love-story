@@ -22,7 +22,7 @@ async function collect(tenant, today) {
       .find({ is_delete: { $ne: true } })
       .select({ content: 1, author_name: 1, created_at: 1 })
       .lean(),
-    DailyAnswers(tenant).find({}).select({ date: 1, partner: 1, answer: 1 }).lean(),
+    DailyAnswers(tenant).find({}).select({ date: 1, partner: 1, answer: 1, question: 1 }).lean(),
     Users(tenant)
       .find({ partner: { $in: ['male', 'female'] }, is_delete: { $ne: true } })
       .select({ partner: 1, full_name: 1 })
@@ -52,6 +52,7 @@ async function collect(tenant, today) {
     if (!a.answer) continue;
     const d = byDate.get(a.date) || {};
     d[a.partner] = a.answer;
+    if (a.question) d.question = a.question;
     byDate.set(a.date, d);
   }
   for (const [date, d] of byDate) {
@@ -63,7 +64,7 @@ async function collect(tenant, today) {
       ref_id: date,
       date,
       months_ago: m.months_ago,
-      title: questionFor(date)?.q || 'Câu hỏi hôm ấy',
+      title: d.question || questionFor(date)?.q || 'Câu hỏi hôm ấy',
       excerpt: `${names.male || 'Anh'}: ${excerpt(d.male, 70)} · ${names.female || 'Em'}: ${excerpt(d.female, 70)}`,
     });
   }

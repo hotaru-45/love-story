@@ -1,5 +1,7 @@
-// Ngân hàng câu hỏi mỗi ngày. Câu của một ngày = QUESTIONS[số ngày từ 24/12/2025 % N]
-// → chỉ THÊM câu mới vào CUỐI danh sách, đừng chèn giữa / xoá (sẽ đổi câu của các ngày đã qua).
+// Ngân hàng câu hỏi mỗi ngày. Câu của một ngày = QUESTIONS[số ngày từ 24/12/2025 % N],
+// được CHỐT vào bảng daily_question_days lần đầu có người mở → thêm/bớt câu bất cứ lúc nào
+// cũng không đổi câu của hôm nay hay những ngày đã qua; danh sách mới áp dụng từ ngày chưa chốt.
+// Nên thêm vào cuối. Test yêu cầu: ≥ 150 câu, không trùng, topic hợp lệ.
 // topic: memory (kỷ niệm) | dream (ước mơ) | know (hiểu nhau) | fun (vui vẻ) | deep (sâu lắng)
 module.exports = [
   { q: 'Lần đầu gặp nhau, điều gì ở người kia làm mình để ý nhất?', topic: 'memory' },

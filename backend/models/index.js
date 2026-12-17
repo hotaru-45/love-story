@@ -74,6 +74,9 @@ module.exports = {
     Pings: (idTenant) => {
         return getModelByTenant(idTenant, 'pings', require('./schemas/T2014_Pings'));
     },
+    DailyQuestionDays: (idTenant) => {
+        return getModelByTenant(idTenant, 'daily_question_days', require('./schemas/T2015_DailyQuestionDays'));
+    },
 };
 
 const mongoOption = {

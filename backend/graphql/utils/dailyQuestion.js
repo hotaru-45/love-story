@@ -6,22 +6,24 @@ const ANSWER_MAX = 500;
 
 // Câu hỏi của một ngày: tất định theo số ngày kể từ EPOCH → cả hai luôn thấy cùng một câu.
 // Ngày không hợp lệ → null.
-function questionFor(dateKey) {
-  const n = QUESTIONS.length;
+// list: mặc định là ngân hàng câu hỏi; truyền vào để test / chốt câu theo ngày.
+function questionFor(dateKey, list = QUESTIONS) {
+  const n = list.length;
   if (!fromKey(String(dateKey)).isValid) return null;
   const days = Math.round(fromKey(dateKey).diff(fromKey(EPOCH), 'days').days);
   const index = ((days % n) + n) % n;
-  return { index, q: QUESTIONS[index].q };
+  return { index, q: list[index].q };
 }
 
 // Server quyết định: chưa tự trả lời thì KHÔNG nhận câu trả lời của người kia.
-function shapeQuestionForViewer(date, rows, me) {
+// question: câu đã chốt của ngày (nếu có), thiếu thì tính theo danh sách hiện tại.
+function shapeQuestionForViewer(date, rows, me, question) {
   const mine = rows.find((r) => r.partner === me.partner);
   const theirs = rows.find((r) => r.partner && r.partner !== me.partner);
   const myAnswer = mine?.answer || null;
   return {
     date,
-    question: questionFor(date)?.q ?? null,
+    question: question ?? questionFor(date)?.q ?? null,
     my_answer: myAnswer,
     partner_answered: Boolean(theirs?.answer),
     partner_answer: myAnswer ? theirs?.answer || null : null,

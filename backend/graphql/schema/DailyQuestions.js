@@ -1,6 +1,6 @@
 const auth = require('../auth');
 const { composeResolvers } = require('@graphql-tools/resolvers-composition');
-const { DailyAnswers, CheckIns } = require('../../models');
+const { DailyAnswers, CheckIns, DailyQuestionDays } = require('../../models');
 const { todayKey, fromKey, toKey } = require('../utils/coupleDate');
 const { getCurrentMember } = require('../utils/coupleMember');
 const { getMemberOrThrow, otherPartner } = require('../utils/requirePartner');
@@ -13,6 +13,7 @@ const {
   EPOCH,
 } = require('../utils/dailyQuestion');
 const { getOrCreateSettings } = require('../utils/loveStorySettings');
+const { pinnedQuestion } = require('../utils/questionOfDay');
 const { shapeGuessForViewer, canGuess, canScore, GUESS_SCORES } = require('../utils/guess');
 const { notifyPartner, siteUrl } = require('../../services/notify');
 
@@ -55,13 +56,22 @@ function shapeDay(date, answers) {
   };
 }
 
+// Câu của một ngày: ưu tiên chữ câu hỏi đã lưu kèm câu trả lời, sau đó tới câu đã
+// chốt theo ngày (lần đầu thì chốt luôn) — thêm câu giữa ngày không đổi câu hôm nay.
+async function questionOfDay(tenant, date, rows, { create = true } = {}) {
+  const stored = rows.find((r) => r.question)?.question;
+  if (stored) return stored;
+  return (await pinnedQuestion(DailyQuestionDays(tenant), date, undefined, { create }))?.q || '';
+}
+
 async function todayView(context, me) {
   const date = todayKey();
   const rows = await DailyAnswers(context.tenant)
     .find({ date })
-    .select({ partner: 1, answer: 1, guess: 1, guess_score: 1, _id: 0 })
+    .select({ partner: 1, answer: 1, question: 1, guess: 1, guess_score: 1, _id: 0 })
     .lean();
-  return { ...shapeQuestionForViewer(date, rows, me), ...shapeGuessForViewer(rows, me) };
+  const question = await questionOfDay(context.tenant, date, rows);
+  return { ...shapeQuestionForViewer(date, rows, me, question || null), ...shapeGuessForViewer(rows, me) };
 }
 
 const resolvers = {
@@ -189,7 +199,7 @@ const resolvers = {
       const Model = DailyAnswers(context.tenant);
       const sameDay = await Model.find({ date }).lean();
       if (sameDay.some((r) => r.partner === me.partner)) throw new Error('Ngày này anh đã trả lời rồi');
-      const question = sameDay.find((r) => r.question)?.question || questionFor(date)?.q || '';
+      const question = await questionOfDay(context.tenant, date, sameDay, { create: false });
       try {
         await Model.create({ date, partner: me.partner, user_id: me._id, answer, question, late: true });
       } catch (err) {
@@ -205,9 +215,11 @@ const resolvers = {
       const me = await getMemberOrThrow(context);
       const answer = cleanAnswer(args.answer);
       const date = todayKey();
+      const sameDay = await DailyAnswers(context.tenant).find({ date }).select({ question: 1, _id: 0 }).lean();
+      const question = await questionOfDay(context.tenant, date, sameDay);
       const before = await DailyAnswers(context.tenant).findOneAndUpdate(
         { date, partner: me.partner },
-        { $set: { answer }, $setOnInsert: { user_id: me._id, question: questionFor(date)?.q || '' } },
+        { $set: { answer }, $setOnInsert: { user_id: me._id, question } },
         { upsert: true, returnDocument: 'before' }
       );
       await CheckIns(context.tenant).updateOne(
