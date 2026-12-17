@@ -43,27 +43,44 @@ export default function PingBar() {
   const [justSent, setJustSent] = useState(null)
   const [error, setError] = useState(null)
   const [rain, setRain] = useState(false)
-  const seenOnce = useRef(false)
+  const marking = useRef(false)
 
   const me = status?.me?.partner || ''
   const viewer = status && !me
   const otherName = me === 'female' ? coupleInfo.person1 || 'Anh' : coupleInfo.person2 || 'Em'
 
-  // Có cái chạm mới chưa xem: rơi tim một lần rồi đánh dấu đã xem.
+  // Bấm thông báo push khi tab đang mở sẵn chỉ focus cửa sổ (không đổi
+  // visibility) — hỏi lại server để thấy cái chạm vừa tới.
   useEffect(() => {
-    if (!data?.unseen || seenOnce.current || !me) return
-    seenOnce.current = true
-    let off
+    const onFocus = () => reload()
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [reload])
+
+  // Có cái chạm mới chưa xem (lần nào cũng vậy, không chỉ lần đầu): rơi tim
+  // rồi đánh dấu đã xem. unseen về 0 sau khi đánh dấu nên lần tới lại chạy.
+  useEffect(() => {
+    if (!data?.unseen || !me) return
     const start = setTimeout(() => {
       if (!reduceMotion) setRain(true)
-      off = setTimeout(() => setRain(false), 1600)
-      markPingsSeen().then(setData).catch(() => {})
     }, 0)
-    return () => {
-      clearTimeout(start)
-      clearTimeout(off)
+    if (!marking.current) {
+      marking.current = true
+      markPingsSeen()
+        .then(setData)
+        .catch(() => {})
+        .finally(() => {
+          marking.current = false
+        })
     }
+    return () => clearTimeout(start)
   }, [data?.unseen, me, reduceMotion, setData])
+
+  useEffect(() => {
+    if (!rain) return
+    const off = setTimeout(() => setRain(false), 1600)
+    return () => clearTimeout(off)
+  }, [rain])
 
   async function handleSend(kind) {
     if (sending) return

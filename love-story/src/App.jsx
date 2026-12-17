@@ -16,6 +16,7 @@ import { unlinkPushOnLogout } from './hooks/usePushSubscription'
 const DebtBookPage = lazy(() => import('./pages/DebtBook'))
 const AnswerBookPage = lazy(() => import('./pages/AnswerBook'))
 const WrappedPage = lazy(() => import('./pages/Wrapped'))
+const NotFoundPage = lazy(() => import('./pages/NotFound'))
 
 // Token antd đồng bộ với design system trong styles/index.css (rose-600 đạt
 // tương phản 4.5:1 với chữ trắng; font Be Vietnam Pro).
@@ -139,7 +140,14 @@ function App() {
           <Route path="/no" element={<DebtRoute />} />
           <Route path="/hoi-dap" element={<AnswerBookRoute />} />
           <Route path="/nam-cua-minh" element={<WrappedRoute />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route
+            path="*"
+            element={
+              <Suspense fallback={<div className="min-h-svh bg-night" />}>
+                <NotFoundPage />
+              </Suspense>
+            }
+          />
         </Routes>
       </HashRouter>
     </MotionConfig>
