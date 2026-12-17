@@ -18,6 +18,10 @@ const AnswerBookPage = lazy(() => import('./pages/AnswerBook'))
 const WrappedPage = lazy(() => import('./pages/Wrapped'))
 const NotFoundPage = lazy(() => import('./pages/NotFound'))
 
+// Build với VITE_ONLY_404=1 thì cả web chỉ hiện trang 404 (tạm ẩn web).
+// Build lại bình thường (npm run deploy) là web trở về như cũ.
+const ONLY_404 = import.meta.env.VITE_ONLY_404 === '1'
+
 // Token antd đồng bộ với design system trong styles/index.css (rose-600 đạt
 // tương phản 4.5:1 với chữ trắng; font Be Vietnam Pro).
 const APP_THEME = {
@@ -135,11 +139,11 @@ function App() {
       <HashRouter>
         <AuthExpiryWatcher />
         <Routes>
-          <Route path="/" element={<LoginRoute />} />
-          <Route path="/home" element={<HomeRoute />} />
-          <Route path="/no" element={<DebtRoute />} />
-          <Route path="/hoi-dap" element={<AnswerBookRoute />} />
-          <Route path="/nam-cua-minh" element={<WrappedRoute />} />
+          {!ONLY_404 && <Route path="/" element={<LoginRoute />} />}
+          {!ONLY_404 && <Route path="/home" element={<HomeRoute />} />}
+          {!ONLY_404 && <Route path="/no" element={<DebtRoute />} />}
+          {!ONLY_404 && <Route path="/hoi-dap" element={<AnswerBookRoute />} />}
+          {!ONLY_404 && <Route path="/nam-cua-minh" element={<WrappedRoute />} />}
           <Route
             path="*"
             element={
