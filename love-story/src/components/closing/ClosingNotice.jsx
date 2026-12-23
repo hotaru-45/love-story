@@ -2,11 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { HeartCrack } from 'lucide-react'
 import { timeLeft } from './countdown'
-import { usePreferences } from '../../hooks/preferencesContext'
-
-// Nhạc nền của trò đùa (file đặt ở public/music/). Thiếu file thì im lặng, không lỗi.
-const SONG_SRC = `${import.meta.env.BASE_URL}music/don-dau-vo-cung.mp3`
-const SONG_VOLUME = 0.85
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -181,44 +176,6 @@ export default function ClosingNotice() {
   const still = useReducedMotion()
   const left = timeLeft(now)
   const show = !dismissed && left.active
-  const { music } = usePreferences()
-  const audioRef = useRef(null)
-  const [withSong] = useState(() => timeLeft(Date.now()).active)
-
-  // Nhạc: thử phát ngay; trình duyệt chặn tự phát có tiếng thì phát ở cú chạm /
-  // phím đầu tiên. Nhạc lớn dần và chạy tiếp cả sau khi tắt thông báo.
-  useEffect(() => {
-    const audio = audioRef.current
-    if (!audio || !withSong || !music) return
-    let fade
-    const events = ['pointerdown', 'touchstart', 'keydown']
-    const stopListening = () => events.forEach((e) => window.removeEventListener(e, start, true))
-    function fadeIn() {
-      clearInterval(fade)
-      fade = setInterval(() => {
-        audio.volume = Math.min(SONG_VOLUME, audio.volume + 0.05)
-        if (audio.volume >= SONG_VOLUME) clearInterval(fade)
-      }, 120)
-    }
-    function start() {
-      if (!audio.paused) return
-      audio
-        .play()
-        .then(() => {
-          stopListening()
-          fadeIn()
-        })
-        .catch(() => {})
-    }
-    audio.volume = 0
-    events.forEach((e) => window.addEventListener(e, start, true))
-    start()
-    return () => {
-      stopListening()
-      clearInterval(fade)
-      audio.pause()
-    }
-  }, [withSong, music])
 
   // Đồng hồ chạy từng giây khi hộp đang mở.
   useEffect(() => {
@@ -256,143 +213,140 @@ export default function ClosingNotice() {
   const loop = (animate, transition) => (still ? {} : { animate, transition: { repeat: Infinity, ...transition } })
 
   return (
-    <>
-      {withSong && music && <audio ref={audioRef} src={SONG_SRC} preload="auto" playsInline />}
-      <AnimatePresence>
-        {show && (
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          className="fixed inset-0 z-[2000] flex flex-col items-center overflow-y-auto overflow-x-hidden bg-[#050304]/95 px-5 pb-10 pt-24"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.25 } }}
+        >
+          {/* Viền đỏ máu tối dần ra mép */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(69,10,10,0.55)_75%,rgba(0,0,0,0.95)_100%)]"
+          />
+          {/* Sương mù trôi chậm */}
           <motion.div
-            className="fixed inset-0 z-[2000] flex flex-col items-center overflow-y-auto overflow-x-hidden bg-[#050304]/95 px-5 pb-10 pt-24"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.25 } }}
-          >
-            {/* Viền đỏ máu tối dần ra mép */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(69,10,10,0.55)_75%,rgba(0,0,0,0.95)_100%)]"
-            />
-            {/* Sương mù trôi chậm */}
-            <motion.div
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-1/4 top-1/4 h-72 w-[150%] rounded-full bg-zinc-500/10 blur-3xl"
-              {...loop({ x: ['-8%', '8%', '-8%'] }, { duration: 18, ease: 'easeInOut' })}
-            />
-            <motion.div
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-1/4 bottom-[12%] h-60 w-[150%] rounded-full bg-red-950/30 blur-3xl"
-              {...loop({ x: ['6%', '-6%', '6%'] }, { duration: 22, ease: 'easeInOut' })}
-            />
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-1/4 top-1/4 h-72 w-[150%] rounded-full bg-zinc-500/10 blur-3xl"
+            {...loop({ x: ['-8%', '8%', '-8%'] }, { duration: 18, ease: 'easeInOut' })}
+          />
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-1/4 bottom-[12%] h-60 w-[150%] rounded-full bg-red-950/30 blur-3xl"
+            {...loop({ x: ['6%', '-6%', '6%'] }, { duration: 22, ease: 'easeInOut' })}
+          />
 
-            <DeadLights still={still} />
-            <FallingAsh still={still} />
+          <DeadLights still={still} />
+          <FallingAsh still={still} />
 
-            <div className="relative my-auto w-full max-w-sm">
-              {/* Hai sợi xích bắt chéo sau tấm thẻ */}
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <motion.div
-                  className="absolute"
-                  style={{ rotate: 32 }}
-                  {...loop({ rotate: [31.4, 32.6, 31.4] }, { duration: 5, ease: 'easeInOut' })}
-                >
-                  <Chain id="chain-a" />
-                </motion.div>
-                <motion.div
-                  className="absolute"
-                  style={{ rotate: -32 }}
-                  {...loop({ rotate: [-32.6, -31.4, -32.6] }, { duration: 6, ease: 'easeInOut' })}
-                >
-                  <Chain id="chain-b" />
-                </motion.div>
-              </div>
-
-              {/* Hai sợi xích từ ổ khoá kéo chéo lên hai góc màn hình: cả trang bị treo và khoá */}
-              <div aria-hidden="true" className="pointer-events-none absolute -top-10 left-1/2 z-[15]">
-                {[
-                  { id: 'chain-l', angle: -146, sway: [-146.8, -145.2, -146.8], d: 4.6 },
-                  { id: 'chain-r', angle: -34, sway: [-33.2, -34.8, -33.2], d: 5.2 },
-                ].map((c) => (
-                  <motion.div
-                    key={c.id}
-                    className="absolute left-0 top-0 -translate-y-1/2 scale-[0.72]"
-                    style={{ rotate: c.angle, transformOrigin: '0% 50%' }}
-                    {...loop({ rotate: c.sway }, { duration: c.d, ease: 'easeInOut' })}
-                  >
-                    <Chain id={c.id} length={720} />
-                  </motion.div>
-                ))}
-              </div>
-
-              {/* Ổ khoá treo trên mép thẻ */}
+          <div className="relative my-auto w-full max-w-sm">
+            {/* Hai sợi xích bắt chéo sau tấm thẻ */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <motion.div
-                aria-hidden="true"
-                className="absolute -top-12 left-1/2 z-20 -ml-8 origin-top"
-                initial={{ y: -40, opacity: 0 }}
-                animate={still ? { y: 0, opacity: 1 } : { y: 0, opacity: 1, rotate: [0, -7, 6, -4, 3, 0] }}
-                transition={{ y: { type: 'spring', stiffness: 260, damping: 14, delay: 0.35 }, opacity: { delay: 0.35 }, rotate: { delay: 0.6, duration: 2.6, ease: 'easeOut' } }}
+                className="absolute"
+                style={{ rotate: 32 }}
+                {...loop({ rotate: [31.4, 32.6, 31.4] }, { duration: 5, ease: 'easeInOut' })}
               >
-                <Padlock />
+                <Chain id="chain-a" />
               </motion.div>
-
               <motion.div
-                role="alertdialog"
-                aria-modal="true"
-                aria-labelledby="closing-title"
-                aria-describedby="closing-desc"
-                className="relative z-10 overflow-hidden rounded-[1.75rem] border border-red-950/80 bg-[#0b0709]/72 px-6 pb-6 pt-12 text-center shadow-[0_0_80px_-20px_rgba(127,29,29,0.8),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-md"
-                initial={{ opacity: 0, y: 24, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1, transition: { delay: 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-                exit={{ opacity: 0, y: 12, transition: { duration: 0.18 } }}
+                className="absolute"
+                style={{ rotate: -32 }}
+                {...loop({ rotate: [-32.6, -31.4, -32.6] }, { duration: 6, ease: 'easeInOut' })}
               >
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red-700 to-transparent" />
-
-                <BrokenHeart still={still} />
-                <p className="mt-3 text-[0.7rem] font-medium uppercase tracking-[0.32em] text-red-500/90">Đêm Giáng sinh cuối cùng</p>
-
-                <motion.h2
-                  id="closing-title"
-                  className="mt-3 font-display text-[1.65rem] leading-snug text-zinc-100 [text-shadow:2px_0_0_rgba(185,28,28,0.55),-1px_0_0_rgba(56,189,248,0.12)]"
-                  {...loop({ opacity: [1, 1, 1, 0.35, 1, 0.7, 1, 1] }, { duration: 4.2, times: [0, 0.6, 0.66, 0.68, 0.7, 0.72, 0.74, 1] })}
-                >
-                  Câu chuyện của chúng mình sẽ khép lại mãi mãi
-                </motion.h2>
-
-                <div className="mt-5 flex justify-center gap-2" aria-hidden="true">
-                  <Unit value={left.h} label="giờ" />
-                  <Unit value={left.m} label="phút" />
-                  <Unit value={left.s} label="giây" />
-                </div>
-                <p className="sr-only">
-                  Còn {left.h} giờ {left.m} phút.
-                </p>
-
-                <p id="closing-desc" className="mt-5 text-sm leading-relaxed text-zinc-400">
-                  Khi chuông nửa đêm Giáng sinh điểm, trang web này bị khoá vĩnh viễn. Mọi kỷ niệm, thư từ, hình ảnh… và cả tình
-                  yêu này sẽ bị niêm phong. Không ai mở lại được nữa.
-                </p>
-
-                <button
-                  ref={buttonRef}
-                  type="button"
-                  onClick={() => setDismissed(true)}
-                  className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-red-900/70 bg-red-950/40 px-5 text-sm font-medium text-zinc-200 transition-colors duration-200 hover:bg-red-900/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
-                >
-                  Mình đã hiểu
-                </button>
-
-                <motion.p
-                  className="mt-6 flex items-center justify-center gap-2 font-script text-[1.7rem] leading-tight text-red-300/90"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 2.6, duration: 1.4, ease: 'easeOut' }}
-                >
-                  Chúc em hạnh phúc. Anh đi nhé
-                  <HeartCrack className="h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
-                </motion.p>
+                <Chain id="chain-b" />
               </motion.div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+
+            {/* Hai sợi xích từ ổ khoá kéo chéo lên hai góc màn hình: cả trang bị treo và khoá */}
+            <div aria-hidden="true" className="pointer-events-none absolute -top-10 left-1/2 z-[15]">
+              {[
+                { id: 'chain-l', angle: -146, sway: [-146.8, -145.2, -146.8], d: 4.6 },
+                { id: 'chain-r', angle: -34, sway: [-33.2, -34.8, -33.2], d: 5.2 },
+              ].map((c) => (
+                <motion.div
+                  key={c.id}
+                  className="absolute left-0 top-0 -translate-y-1/2 scale-[0.72]"
+                  style={{ rotate: c.angle, transformOrigin: '0% 50%' }}
+                  {...loop({ rotate: c.sway }, { duration: c.d, ease: 'easeInOut' })}
+                >
+                  <Chain id={c.id} length={720} />
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Ổ khoá treo trên mép thẻ */}
+            <motion.div
+              aria-hidden="true"
+              className="absolute -top-12 left-1/2 z-20 -ml-8 origin-top"
+              initial={{ y: -40, opacity: 0 }}
+              animate={still ? { y: 0, opacity: 1 } : { y: 0, opacity: 1, rotate: [0, -7, 6, -4, 3, 0] }}
+              transition={{ y: { type: 'spring', stiffness: 260, damping: 14, delay: 0.35 }, opacity: { delay: 0.35 }, rotate: { delay: 0.6, duration: 2.6, ease: 'easeOut' } }}
+            >
+              <Padlock />
+            </motion.div>
+
+            <motion.div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="closing-title"
+              aria-describedby="closing-desc"
+              className="relative z-10 overflow-hidden rounded-[1.75rem] border border-red-950/80 bg-[#0b0709]/72 px-6 pb-6 pt-12 text-center shadow-[0_0_80px_-20px_rgba(127,29,29,0.8),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-md"
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1, transition: { delay: 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
+              exit={{ opacity: 0, y: 12, transition: { duration: 0.18 } }}
+            >
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red-700 to-transparent" />
+
+              <BrokenHeart still={still} />
+              <p className="mt-3 text-[0.7rem] font-medium uppercase tracking-[0.32em] text-red-500/90">Đêm Giáng sinh cuối cùng</p>
+
+              <motion.h2
+                id="closing-title"
+                className="mt-3 font-display text-[1.65rem] leading-snug text-zinc-100 [text-shadow:2px_0_0_rgba(185,28,28,0.55),-1px_0_0_rgba(56,189,248,0.12)]"
+                {...loop({ opacity: [1, 1, 1, 0.35, 1, 0.7, 1, 1] }, { duration: 4.2, times: [0, 0.6, 0.66, 0.68, 0.7, 0.72, 0.74, 1] })}
+              >
+                Câu chuyện của chúng mình sẽ khép lại mãi mãi
+              </motion.h2>
+
+              <div className="mt-5 flex justify-center gap-2" aria-hidden="true">
+                <Unit value={left.h} label="giờ" />
+                <Unit value={left.m} label="phút" />
+                <Unit value={left.s} label="giây" />
+              </div>
+              <p className="sr-only">
+                Còn {left.h} giờ {left.m} phút.
+              </p>
+
+              <p id="closing-desc" className="mt-5 text-sm leading-relaxed text-zinc-400">
+                Khi chuông nửa đêm Giáng sinh điểm, trang web này bị khoá vĩnh viễn. Mọi kỷ niệm, thư từ, hình ảnh… và cả tình
+                yêu này sẽ bị niêm phong. Không ai mở lại được nữa.
+              </p>
+
+              <button
+                ref={buttonRef}
+                type="button"
+                onClick={() => setDismissed(true)}
+                className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-red-900/70 bg-red-950/40 px-5 text-sm font-medium text-zinc-200 transition-colors duration-200 hover:bg-red-900/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+              >
+                Mình đã hiểu
+              </button>
+
+              <motion.p
+                className="mt-6 flex items-center justify-center gap-2 font-script text-[1.7rem] leading-tight text-red-300/90"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 2.6, duration: 1.4, ease: 'easeOut' }}
+              >
+                Chúc em hạnh phúc. Anh đi nhé
+                <HeartCrack className="h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
+              </motion.p>
+            </motion.div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }
