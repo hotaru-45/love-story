@@ -8,6 +8,7 @@ import LoveStoryDataProvider from './components/LoveStoryDataProvider'
 import DailyProvider from './components/DailyProvider'
 import Login from './pages/Login'
 import Experience from './pages/Experience'
+import ClosingNotice from './components/closing/ClosingNotice'
 import { usePreferences } from './hooks/preferencesContext'
 import viVN from 'antd/locale/vi_VN'
 import { clearAuthenticated, isAuthenticated, AUTH_EXPIRED_EVENT } from './utils/auth'
@@ -138,6 +139,7 @@ function App() {
     <MotionConfig reducedMotion={reducedMotion ? 'always' : 'never'}>
       <HashRouter>
         <AuthExpiryWatcher />
+        <ClosingNotice />
         <Routes>
           {!ONLY_404 && <Route path="/" element={<LoginRoute />} />}
           {!ONLY_404 && <Route path="/home" element={<HomeRoute />} />}
