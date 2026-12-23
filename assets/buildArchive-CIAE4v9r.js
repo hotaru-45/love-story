@@ -1,4 +1,4 @@
-import{G as e,H as t,U as n,y as r}from"./index-CV5XOF_H.js";var i={"&":`&amp;`,"<":`&lt;`,">":`&gt;`,'"':`&quot;`,"'":`&#39;`};function a(e){return String(e??``).replace(/[&<>"']/g,e=>i[e])}var o=e=>e?String(e).slice(0,10).split(`-`).reverse().join(`/`):``,s=e=>`<p class="pre">${a(e)}</p>`,c=`
+import{G as e,H as t,U as n,y as r}from"./index-b7FVJZmK.js";var i={"&":`&amp;`,"<":`&lt;`,">":`&gt;`,'"':`&quot;`,"'":`&#39;`};function a(e){return String(e??``).replace(/[&<>"']/g,e=>i[e])}var o=e=>e?String(e).slice(0,10).split(`-`).reverse().join(`/`):``,s=e=>`<p class="pre">${a(e)}</p>`,c=`
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#0d0a10;color:#f6e9ee;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:760px;margin:0 auto;padding:48px 20px 96px}
