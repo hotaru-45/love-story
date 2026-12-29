@@ -1,25 +1,12 @@
 import { useState } from 'react'
-import { Button, Form, Input, Modal, Popconfirm } from 'antd'
+import { Form, Input, Modal } from 'antd'
 import InlineError from '../../components/ui/InlineError'
 
-// Em viết lại dưới một món nợ. Lời của anh chỉ hiện để đọc, không sửa được ở đây.
+// Viết hoặc sửa lời đáp dưới một món nợ. Lời của anh chỉ hiện để đọc, không sửa được ở đây.
 export default function ReplyEditor({ item, onSave, onClose }) {
   const [form] = Form.useForm()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-
-  async function save(reply) {
-    setBusy(true)
-    setError('')
-    try {
-      await onSave(item, reply)
-      onClose()
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
 
   async function submit() {
     let values
@@ -28,37 +15,28 @@ export default function ReplyEditor({ item, onSave, onClose }) {
     } catch {
       return
     }
-    await save(values.reply)
+    setBusy(true)
+    setError('')
+    try {
+      await onSave(item, values.reply)
+      onClose()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
     <Modal
       open
-      title={item.reply ? 'Sửa lời em' : 'Viết lại cho anh'}
+      title={item.reply ? 'Sửa lời viết lại' : 'Viết lại cho anh'}
+      okText="Lưu"
+      cancelText="Thôi"
+      confirmLoading={busy}
+      onOk={submit}
       onCancel={onClose}
       destroyOnHidden
-      footer={
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {item.reply && (
-            <Popconfirm
-              title="Gỡ lời này khỏi tờ giấy nợ?"
-              description="Chữ em đã viết sẽ bị xoá, không lấy lại được."
-              okText="Gỡ"
-              cancelText="Giữ lại"
-              okButtonProps={{ danger: true }}
-              onConfirm={() => save('')}
-            >
-              <Button danger type="text" disabled={busy} className="mr-auto">
-                Gỡ lời này
-              </Button>
-            </Popconfirm>
-          )}
-          <Button onClick={onClose}>Thôi</Button>
-          <Button type="primary" loading={busy} onClick={submit}>
-            Lưu
-          </Button>
-        </div>
-      }
     >
       <div className="mb-4 bg-[#f1e8d6] px-4 py-3 text-[#3e3025]">
         <p className="text-xs font-semibold">Anh nợ em: {item.title}</p>

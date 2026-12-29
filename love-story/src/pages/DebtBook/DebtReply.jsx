@@ -1,10 +1,11 @@
-import { PenLine } from 'lucide-react'
+import { Popconfirm } from 'antd'
+import { PenLine, Trash2 } from 'lucide-react'
 
 const dateText = (iso) => (iso ? new Date(iso).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }) : '')
 
 // Lời em viết lại: một mảnh giấy khác dán dưới tờ giấy nợ, mực khác, chữ ký khác,
 // để không lẫn với lời của anh.
-export default function DebtReply({ item, canReply, onReply }) {
+export default function DebtReply({ item, canReply, canEdit, onReply, onDeleteReply }) {
   if (!item.reply) {
     if (!canReply) return null
     return (
@@ -31,17 +32,34 @@ export default function DebtReply({ item, canReply, onReply }) {
         <p className="text-[12px]">{dateText(item.reply_at)}</p>
         <p className="text-right font-script text-3xl leading-none">{item.reply_name}</p>
       </div>
-      {canReply && (
-        <div className="mt-3 flex justify-end border-t border-dashed border-[#2c3e57]/25 pt-2">
+      {canEdit && (
+        <div className="mt-3 flex justify-end gap-1 border-t border-dashed border-[#2c3e57]/25 pt-2">
           <button
             type="button"
             onClick={() => onReply(item)}
-            aria-label={`Sửa lời em: ${item.title}`}
+            aria-label={`Sửa lời viết lại: ${item.title}`}
             className="inline-flex min-h-11 items-center gap-1.5 px-3 text-sm underline-offset-4 hover:underline"
           >
             <PenLine className="h-4 w-4" aria-hidden="true" />
-            Sửa lời em
+            Sửa
           </button>
+          <Popconfirm
+            title="Xoá lời viết lại này?"
+            description="Lời này sẽ không còn hiện trên tờ giấy nợ nữa."
+            okText="Xoá"
+            cancelText="Giữ lại"
+            okButtonProps={{ danger: true }}
+            onConfirm={() => onDeleteReply(item)}
+          >
+            <button
+              type="button"
+              aria-label={`Xoá lời viết lại: ${item.title}`}
+              className="inline-flex min-h-11 items-center gap-1.5 px-3 text-sm transition-colors hover:text-seal"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              Xoá
+            </button>
+          </Popconfirm>
         </div>
       )}
     </section>

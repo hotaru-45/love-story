@@ -11,6 +11,7 @@ var schema = new mongoose.Schema(
     reply: { type: String, default: '', maxlength: REPLY_MAX, description: 'lời em viết lại dưới món nợ; chỉ tài khoản nữ ghi' },
     reply_name: { type: String, default: '', description: 'tên hiển thị người viết lời đáp' },
     reply_at: { type: Date, default: null, description: 'lần cuối viết lời đáp' },
+    reply_history: { type: [{ _id: false, reply: String, by: String, at: Date }], default: undefined, description: 'các bản lời đáp trước khi bị sửa/xoá, để không mất chữ' },
     body_before_split: { type: String, description: 'body nguyên văn trước khi tách lời đáp (seed/splitDebtReplies.js)' },
     icon: { type: String, enum: DEBT_ICONS, default: 'other', description: 'biểu tượng' },
     sort_order: { type: Number, default: 0, description: 'thứ tự' },

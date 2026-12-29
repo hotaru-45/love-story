@@ -81,6 +81,15 @@ export default function DebtBookPage() {
     patchPage((p) => ({ ...p, items: p.items.map((i) => (i._id === saved._id ? saved : i)) }))
   }
 
+  async function removeReply(item) {
+    setActionError('')
+    try {
+      await saveReply(item, '')
+    } catch (err) {
+      setActionError(err.message)
+    }
+  }
+
   async function removeItem(item) {
     setActionError('')
     try {
@@ -165,6 +174,7 @@ export default function DebtBookPage() {
             onDelete={removeItem}
             canReply={page.can_reply}
             onReply={(item) => setEditing({ kind: 'reply', item })}
+            onDeleteReply={removeReply}
           />
 
           {actionError && (

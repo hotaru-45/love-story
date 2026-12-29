@@ -7,7 +7,7 @@ import DebtReply from './DebtReply'
 const EASE = [0.22, 1, 0.36, 1]
 
 // Sổ nợ một phía: chỉ "Anh nợ em", chỉ tài khoản nam được viết (spec §2, §6.4).
-export default function Ledger({ items, canWrite, canReply, onAdd, onEdit, onDelete, onReply }) {
+export default function Ledger({ items, canWrite, canReply, onAdd, onEdit, onDelete, onReply, onDeleteReply }) {
   const baseId = useId()
   const replies = items.filter((i) => i.reply).length
 
@@ -47,7 +47,13 @@ export default function Ledger({ items, canWrite, canReply, onAdd, onEdit, onDel
                   transition={{ duration: 0.7, ease: EASE }}
                 >
                   <DebtReceipt item={item} number={i + 1} canWrite={canWrite} onEdit={onEdit} onDelete={onDelete} />
-                  <DebtReply item={item} canReply={canReply} onReply={onReply} />
+                  <DebtReply
+                    item={item}
+                    canReply={canReply}
+                    canEdit={canReply || canWrite}
+                    onReply={onReply}
+                    onDeleteReply={onDeleteReply}
+                  />
                 </motion.li>
               ))}
             </AnimatePresence>

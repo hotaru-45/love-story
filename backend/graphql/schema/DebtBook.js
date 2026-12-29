@@ -25,6 +25,8 @@ const {
   shapeDebtItem,
   canWriteDebt,
   canReplyDebt,
+  canEditReply,
+  replyUpdate,
   createAttemptLimiter,
 } = require('../utils/debtBook');
 
@@ -233,16 +235,17 @@ const resolvers = {
     DebtReply_save: async (parent, args, context) => {
       const { me } = await requireUnlocked(context);
       requirePartner(me);
-      if (!canReplyDebt(me)) throw new Error('Lời đáp chỉ em được viết.');
       if (!mongoose.isValidObjectId(args._id)) throw new Error('Không tìm thấy món nợ này');
-      const reply = cleanReply(args.reply);
-      const $set = reply
-        ? { reply, reply_name: me.full_name || me.username, reply_at: new Date() }
-        : { reply: '', reply_name: '', reply_at: null };
+      const doc = await DebtItems(context.tenant).findOne({ _id: args._id, is_delete: { $ne: true } }).lean();
+      if (!doc) throw new Error('Không tìm thấy món nợ này');
+      if (!canEditReply(me, doc)) throw new Error('Lời đáp mới chỉ em được viết.');
+      const update = replyUpdate(doc, cleanReply(args.reply), me);
+      if (!update) return shapeDebtItem(doc, me);
+      // Lọc theo lời đáp vừa đọc: người kia vừa sửa thì báo, không ghi đè.
       const saved = await DebtItems(context.tenant)
-        .findOneAndUpdate({ _id: args._id, is_delete: { $ne: true } }, { $set }, { returnDocument: 'after' })
+        .findOneAndUpdate({ _id: doc._id, is_delete: { $ne: true }, reply: doc.reply || { $in: [null, ''] } }, update, { returnDocument: 'after' })
         .lean();
-      if (!saved) throw new Error('Không tìm thấy món nợ này');
+      if (!saved) throw new Error('Lời này vừa được sửa ở nơi khác, hãy tải lại trang.');
       return shapeDebtItem(saved, me);
     },
   },

@@ -162,3 +162,18 @@ test('splitLegacyBody: tách lời đáp viết nối sau lời gốc, không đ
   assert.equal(splitLegacyBody('Lời khác\nEm nợ anh'), null);
   assert.equal(splitLegacyBody(''), null);
 });
+
+test('canEditReply + replyUpdate: cả hai sửa, xoá được; giữ chữ ký của em và bản cũ', () => {
+  const { canEditReply, replyUpdate } = require('../graphql/utils/debtBook');
+  const him = { _id: 'm', partner: 'male', full_name: 'Duy' };
+  const her = { _id: 'f', partner: 'female', full_name: 'Thảo' };
+  const now = new Date('2026-12-29T00:00:00Z');
+  assert.equal(canEditReply(him, { reply: 'a' }), true);
+  assert.equal(canEditReply(him, { reply: '' }), false);
+  assert.equal(canEditReply(her, {}), true);
+  assert.equal(canEditReply({ partner: '' }, { reply: 'a' }), false);
+  assert.deepEqual(replyUpdate({ reply: 'a' }, 'b', him, now), { $set: { reply: 'b' }, $push: { reply_history: { reply: 'a', by: 'm', at: now } } });
+  assert.deepEqual(replyUpdate({}, 'b', her, now), { $set: { reply: 'b', reply_name: 'Thảo', reply_at: now } });
+  assert.deepEqual(replyUpdate({ reply: 'a' }, '', her, now), { $set: { reply: '', reply_name: '', reply_at: null }, $push: { reply_history: { reply: 'a', by: 'f', at: now } } });
+  assert.equal(replyUpdate({ reply: 'a' }, 'a', him, now), null);
+});

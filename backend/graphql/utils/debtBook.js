@@ -183,8 +183,20 @@ function splitLegacyBody(body) {
 
 // Sổ này là lời của anh: chỉ tài khoản nam được viết, sửa, đổi thiệp và câu hỏi.
 const canWriteDebt = (me) => me?.partner === 'male';
-// Lời đáp là lời của em: anh không sửa được.
+// Chỉ em viết lời đáp mới; đã có lời đáp thì cả hai đều sửa, xoá được.
 const canReplyDebt = (me) => me?.partner === 'female';
+const canEditReply = (me, doc) => canReplyDebt(me) || (canWriteDebt(me) && Boolean(doc?.reply));
+
+// Lệnh cập nhật khi lưu lời đáp. Anh sửa thì vẫn giữ chữ ký và ngày viết của em;
+// bản cũ luôn được cất vào reply_history. Không có gì đổi thì trả null.
+function replyUpdate(doc, reply, me, now = new Date()) {
+  const old = doc.reply || '';
+  if (reply === old) return null;
+  const $set = { reply };
+  if (!reply) Object.assign($set, { reply_name: '', reply_at: null });
+  else if (canReplyDebt(me)) Object.assign($set, { reply_name: me.full_name || me.username, reply_at: now });
+  return old ? { $set, $push: { reply_history: { reply: old, by: me._id, at: now } } } : { $set };
+}
 
 function shapeDebtItem(doc, me) {
   return {
@@ -260,5 +272,7 @@ module.exports = {
   shapeDebtItem,
   canWriteDebt,
   canReplyDebt,
+  canEditReply,
+  replyUpdate,
   createAttemptLimiter,
 };
