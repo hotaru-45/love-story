@@ -7,7 +7,7 @@ export const DAY_SCENES = [
   },
   {
     time: 'Trưa',
-    text: 'Anh sẽ nấu một bữa hơi mặn. Em sẽ chê, rồi vẫn ăn hết.',
+    text: 'Anh sẽ nấu một bữa thịnh soạn cho hai đứa, có cả món trứng thịt băm, rồi hai đứa cùng ăn với nhau.',
   },
   {
     time: 'Chiều',
