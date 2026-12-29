@@ -1,0 +1,1 @@
+var e=[{key:`happy`,label:`Vui`,art:`happy`},{key:`loving`,label:`Yêu`,art:`love`},{key:`calm`,label:`Bình yên`,art:`calm`},{key:`tired`,label:`Mệt`,art:`tired`},{key:`sad`,label:`Buồn`,art:`sad`},{key:`missing`,label:`Nhớ nhau`,art:`miss`}],t=t=>e.find(e=>e.key===t)||null,n=e=>t(e)?.label||``;export{n,t as r,e as t};

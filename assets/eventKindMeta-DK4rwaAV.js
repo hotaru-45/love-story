@@ -1,0 +1,1 @@
+import{Ct as e,D as t,Z as n,dt as r,wt as i}from"./icons-DEu2n2jr.js";var a=[{key:`date`,label:`Hẹn hò`,Icon:r},{key:`trip`,label:`Chuyến đi`,Icon:t},{key:`birthday`,label:`Sinh nhật`,Icon:i},{key:`anniversary`,label:`Kỷ niệm`,Icon:n},{key:`other`,label:`Khác`,Icon:e}],o=e=>a.find(t=>t.key===e)||a[a.length-1];export{o as n,a as t};

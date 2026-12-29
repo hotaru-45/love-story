@@ -1,1 +1,0 @@
-import{D as e,Et as t,Q as n,Tt as r,pt as i}from"./icons-DL_GJg58.js";var a=[{key:`date`,label:`Hẹn hò`,Icon:i},{key:`trip`,label:`Chuyến đi`,Icon:e},{key:`birthday`,label:`Sinh nhật`,Icon:t},{key:`anniversary`,label:`Kỷ niệm`,Icon:n},{key:`other`,label:`Khác`,Icon:r}],o=e=>a.find(t=>t.key===e)||a[a.length-1];export{o as n,a as t};
