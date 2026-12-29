@@ -1,11 +1,9 @@
-import { HandHeart, Heart, Moon, Sparkles } from 'lucide-react'
-
-// 4 loại "cái chạm". `noun` dùng trong câu đếm: "2 cái ôm", "1 nụ hôn".
+// 4 loại "cái chạm". `art`: hình ở components/ui/Art.jsx. `noun` dùng trong câu đếm: "2 cái ôm", "1 nụ hôn".
 export const PING_META = [
-  { key: 'hug', label: 'Ôm', noun: 'cái ôm', Icon: HandHeart },
-  { key: 'kiss', label: 'Hôn', noun: 'nụ hôn', Icon: Heart },
-  { key: 'miss', label: 'Nhớ', noun: 'lần nhớ', Icon: Sparkles },
-  { key: 'goodnight', label: 'Ngủ ngon', noun: 'lời chúc ngủ ngon', Icon: Moon },
+  { key: 'hug', label: 'Ôm', noun: 'cái ôm', art: 'hug' },
+  { key: 'kiss', label: 'Hôn', noun: 'nụ hôn', art: 'kiss' },
+  { key: 'miss', label: 'Nhớ', noun: 'lần nhớ', art: 'miss' },
+  { key: 'goodnight', label: 'Ngủ ngon', noun: 'lời chúc ngủ ngon', art: 'sleep' },
 ]
 
 const NOUN = Object.fromEntries(PING_META.map((m) => [m.key, m.noun]))

@@ -8,6 +8,7 @@ import { useUnlockSystem } from '../hooks/unlockContext'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
 import { responsiveImage } from '../utils/image'
 import LazyMount from './ui/LazyMount'
+import Art from './ui/Art'
 import SectionHeading from './ui/SectionHeading'
 import MoodChip from './ui/MoodChip'
 
@@ -242,6 +243,7 @@ export default function StoryEngine({ onOpen }) {
     <section id="story-engine" className="relative px-6 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
+          art="book"
           eyebrow="Phần I · Chuyện kể"
           title="Từng chương của hai đứa"
           description="Mỗi chương là một mảnh ký ức. Giữ ảnh để tua lại khoảnh khắc, mở suy nghĩ ẩn để đọc điều chưa nói."
@@ -254,6 +256,7 @@ export default function StoryEngine({ onOpen }) {
 
         {stories.length === 0 ? (
           <div className="surface mx-auto mt-16 max-w-md rounded-[2rem] px-8 py-12 text-center">
+            <Art name="bear" className="mx-auto mb-4 h-24 w-24" />
             <p className="font-display text-2xl text-blush">Chưa có chương nào</p>
             <p className="mt-2 text-sm text-mist">Viết chương đầu tiên cho câu chuyện của hai người.</p>
             <button type="button" onClick={() => setAdding(true)} className="btn-primary mt-6">

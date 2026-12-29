@@ -5,6 +5,7 @@ import useResource from '../../hooks/useResource'
 import { useDaily } from '../../hooks/dailyContext'
 import { useLoveStoryData } from '../../hooks/loveStoryDataContext'
 import { fetchPingStatus, markPingsSeen, sendPing } from '../../utils/loveStoryApi'
+import Art from '../ui/Art'
 import { PING_META, describePings } from '../../data/pingMeta'
 import InlineError from '../ui/InlineError'
 
@@ -122,7 +123,7 @@ export default function PingBar() {
         </div>
 
         <ul className="grid grid-cols-4 gap-3 sm:flex sm:gap-4" aria-label="Các cái chạm">
-          {PING_META.map(({ key, label, Icon }) => {
+          {PING_META.map(({ key, label, art }) => {
             const active = justSent === key
             return (
               <li key={key} className="flex flex-col items-center gap-1.5">
@@ -134,11 +135,11 @@ export default function PingBar() {
                   aria-label={`Gửi ${label.toLowerCase()} cho ${otherName}`}
                   className={`flex h-14 w-14 touch-manipulation items-center justify-center rounded-full border transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
                     active
-                      ? 'border-rose-300/60 bg-rose-600 text-white'
-                      : 'border-white/10 bg-white/[0.05] text-rose-200 hover:bg-white/10'
+                      ? 'border-rose-300/60 bg-rose-600'
+                      : 'border-white/10 bg-white/[0.05] hover:bg-white/10'
                   }`}
                 >
-                  <Icon className={`h-6 w-6 ${active ? 'fill-current' : ''}`} aria-hidden="true" />
+                  <Art name={art} still className={`h-9 w-9 transition-transform duration-200 ${active ? 'scale-115' : ''}`} />
                 </motion.button>
                 <span className="text-xs text-mist">{active ? 'Đã gửi' : label}</span>
               </li>

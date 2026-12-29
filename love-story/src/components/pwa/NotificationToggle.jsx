@@ -48,7 +48,7 @@ export default function NotificationToggle() {
         </span>
       </button>
       {error && (
-        <p role="alert" className="mx-4 mb-2 rounded-xl bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+        <p role="alert" className="mx-4 mb-2 rounded-xl bg-alert/10 px-3 py-2 text-xs text-alert">
           {error}
         </p>
       )}

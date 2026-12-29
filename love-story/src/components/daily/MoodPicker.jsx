@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import Art from '../ui/Art'
 import { DAILY_MOODS } from '../../data/dailyMoodMeta'
 
 // Nhóm radio 6 cảm xúc: Tab vào nhóm (chỉ nút đang chọn nhận focus), mũi tên
@@ -28,7 +29,7 @@ export default function MoodPicker({ value, onChange, disabled = false, label = 
 
   return (
     <div role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} className="flex flex-wrap gap-2">
-      {DAILY_MOODS.map(({ key, label: text, Icon, colorClass }, i) => {
+      {DAILY_MOODS.map(({ key, label: text, art }, i) => {
         const checked = value === key
         return (
           <button
@@ -45,7 +46,7 @@ export default function MoodPicker({ value, onChange, disabled = false, label = 
               checked ? 'border-gold/60 bg-white/10 ring-2 ring-gold' : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.07]'
             }`}
           >
-            <Icon className={`h-5 w-5 ${colorClass}`} aria-hidden="true" />
+            <Art name={art} still className={`h-7 w-7 transition-transform duration-200 ${checked ? 'scale-115' : ''}`} />
             <span className={`text-[11px] leading-none ${checked ? 'font-semibold text-blush' : 'text-mist'}`}>{text}</span>
           </button>
         )

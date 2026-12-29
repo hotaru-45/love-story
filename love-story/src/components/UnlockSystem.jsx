@@ -64,7 +64,7 @@ export default function UnlockSystem() {
               </button>
             </div>
             {wrong && (
-              <p id="secret-code-error" role="alert" className="mt-2 pl-4 text-sm text-rose-300">
+              <p id="secret-code-error" role="alert" className="mt-2 pl-4 text-sm text-alert">
                 Chưa đúng rồi, thử lại nha.
               </p>
             )}

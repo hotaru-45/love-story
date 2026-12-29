@@ -1,13 +1,11 @@
-import { BatteryLow, CloudRain, Heart, Leaf, MessageCircleHeart, Smile } from 'lucide-react'
-
-// Bảng 6.1 của spec: màu chữ trên nền tối đều ≥ 4.5:1, luôn đi kèm icon + nhãn.
+// `art`: mặt biểu cảm ở components/ui/Art.jsx, luôn đi kèm nhãn chữ.
 export const DAILY_MOODS = [
-  { key: 'happy', label: 'Vui', Icon: Smile, colorClass: 'text-amber-300' },
-  { key: 'loving', label: 'Yêu', Icon: Heart, colorClass: 'text-rose-400' },
-  { key: 'calm', label: 'Bình yên', Icon: Leaf, colorClass: 'text-emerald-300' },
-  { key: 'tired', label: 'Mệt', Icon: BatteryLow, colorClass: 'text-mist' },
-  { key: 'sad', label: 'Buồn', Icon: CloudRain, colorClass: 'text-sky-300' },
-  { key: 'missing', label: 'Nhớ nhau', Icon: MessageCircleHeart, colorClass: 'text-violet-300' },
+  { key: 'happy', label: 'Vui', art: 'happy' },
+  { key: 'loving', label: 'Yêu', art: 'love' },
+  { key: 'calm', label: 'Bình yên', art: 'calm' },
+  { key: 'tired', label: 'Mệt', art: 'tired' },
+  { key: 'sad', label: 'Buồn', art: 'sad' },
+  { key: 'missing', label: 'Nhớ nhau', art: 'miss' },
 ]
 
 export const moodMeta = (key) => DAILY_MOODS.find((m) => m.key === key) || null

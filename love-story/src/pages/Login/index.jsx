@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, Heart, KeyRound, LoaderCircle, RotateCcw, User } from "lucide-react";
 import dayjs from "dayjs";
 import "dayjs/locale/vi";
+import Art from "../../components/ui/Art";
 import { setAuthenticated } from "../../utils/auth";
 import { loginRequest } from "../../utils/api";
 import { fetchPublicSettings, fileUrl } from "../../utils/loveStoryApi";
@@ -63,7 +64,7 @@ function Showcase({ coupleInfo, heroBackground }) {
           className="animate-ken-burns h-full w-full object-cover"
         />
       ) : (
-        <div className="h-full w-full bg-[radial-gradient(80%_60%_at_30%_30%,rgba(225,29,72,0.35),transparent),radial-gradient(60%_60%_at_80%_80%,rgba(230,196,138,0.2),transparent)]" />
+        <div className="h-full w-full bg-[radial-gradient(80%_60%_at_30%_30%,color-mix(in_srgb,var(--color-rose-600)_35%,transparent),transparent),radial-gradient(60%_60%_at_80%_80%,color-mix(in_srgb,var(--color-gold)_20%,transparent),transparent)]" />
       )}
       <div className="absolute inset-0 bg-gradient-to-b from-night/40 via-night/20 to-night/90" />
       <div className="absolute inset-0 bg-gradient-to-r from-transparent to-night/60 max-md:hidden" />
@@ -124,7 +125,7 @@ function LoginField({ id, label, icon: Icon, error, inputRef, children, ...input
         {children}
       </div>
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-sm text-rose-300">
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-alert">
           {error}
         </p>
       )}
@@ -184,6 +185,7 @@ function LoginCard({ settingsReady, settingsError, onRetry }) {
   return (
     <div className={`w-full max-w-[420px] transition-[opacity,transform] duration-500 ${leaving ? "translate-y-2 opacity-0" : "opacity-100"}`}>
       <div className="animate-fade-in-up">
+        <Art name="home" className="mb-4 h-20 w-20 max-md:hidden" />
         <p className="text-xs font-medium uppercase tracking-[0.32em] text-gold">Không gian riêng</p>
         <h1 className="mt-3 font-display text-5xl font-medium leading-none text-blush">Chào mừng về nhà</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-mist">
@@ -223,7 +225,7 @@ function LoginCard({ settingsReady, settingsError, onRetry }) {
           </LoginField>
 
           {errors.form && (
-            <p role="alert" className="mb-4 rounded-2xl border border-rose-300/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+            <p role="alert" className="mb-4 rounded-2xl border border-alert/30 bg-alert/10 px-4 py-3 text-sm text-alert">
               {errors.form}
             </p>
           )}
@@ -247,8 +249,8 @@ function LoginCard({ settingsReady, settingsError, onRetry }) {
             </p>
           )}
           {settingsError && (
-            <div role="alert" className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-rose-300/20 bg-rose-500/10 px-4 py-3">
-              <p className="text-sm text-rose-100">Chưa kết nối được máy chủ.</p>
+            <div role="alert" className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-alert/30 bg-alert/10 px-4 py-3">
+              <p className="text-sm text-alert">Chưa kết nối được máy chủ.</p>
               <button type="button" onClick={onRetry} className="btn-ghost shrink-0 !min-h-10 !px-3.5 !text-xs">
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 Thử lại
@@ -309,7 +311,7 @@ export default function Login() {
       <main className="relative flex w-full flex-1 items-center justify-center px-6 py-12 sm:px-10 md:w-[44%] md:overflow-y-auto lg:w-[40%]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_50%_at_80%_10%,rgba(190,18,60,0.18),transparent)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_50%_at_80%_10%,color-mix(in_srgb,var(--color-rose-700)_24%,transparent),transparent)]"
         />
         <LoginCard
           settingsReady={ready}

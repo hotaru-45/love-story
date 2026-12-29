@@ -1,4 +1,4 @@
-import { Heart } from 'lucide-react'
+import Art from '../../components/ui/Art'
 import { moodMeta } from '../../data/dailyMoodMeta'
 import CountUp from './CountUp'
 
@@ -23,10 +23,9 @@ export function MoodColumn({ name, moods }) {
         <ul className="flex flex-col gap-2">
           {top.map(({ mood, count }, i) => {
             const meta = moodMeta(mood)
-            const Icon = meta?.Icon || Heart
             return (
               <li key={mood} className={`flex items-center gap-2 ${i === 0 ? 'text-lg' : 'text-sm'}`}>
-                <Icon className={`h-5 w-5 ${meta?.colorClass || 'text-rose-300'}`} aria-hidden="true" />
+                <Art name={meta?.art || 'hearts'} still className={i === 0 ? 'h-8 w-8' : 'h-6 w-6'} />
                 <span className="text-blush">{meta?.label || mood}</span>
                 <span className="text-dusk tabular-nums">{count} ngày</span>
               </li>

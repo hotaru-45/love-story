@@ -1,6 +1,7 @@
-import { useMemo } from 'react'
+import { useLayoutEffect, useMemo } from 'react'
 import { PreferencesContext } from '../hooks/preferencesContext'
 import { useLocalStorage } from '../hooks/useLocalStorage'
+import { applyAppearance, cleanAppearance } from '../utils/theme'
 
 function detectReducedMotion() {
   if (typeof window === 'undefined') return false
@@ -22,8 +23,13 @@ const DEFAULT_PREFERENCES = {
 export default function PreferencesProvider({ children }) {
   const [prefs, setPrefs] = useLocalStorage('love-story-preferences', DEFAULT_PREFERENCES)
 
+  const appearance = useMemo(() => cleanAppearance(prefs), [prefs])
+  useLayoutEffect(() => applyAppearance(appearance), [appearance])
+
   const value = useMemo(
     () => ({
+      ...appearance,
+      setAppearance: (change) => setPrefs((prev) => ({ ...prev, ...change })),
       music: prefs.music,
       reducedMotion: prefs.reducedMotion,
       performanceMode: prefs.performanceMode,
@@ -32,7 +38,7 @@ export default function PreferencesProvider({ children }) {
       setReducedMotion: (reducedMotion) => setPrefs((prev) => ({ ...prev, reducedMotion })),
       setPerformanceMode: (performanceMode) => setPrefs((prev) => ({ ...prev, performanceMode })),
     }),
-    [prefs, setPrefs],
+    [prefs, appearance, setPrefs],
   )
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>

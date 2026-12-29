@@ -26,8 +26,20 @@
   --color-mist: #cdbcc7;
   --color-dusk: #a08d99;
 
+  /* Hồng nhấn: ghi rõ mã để dịu hơn hồng mặc định của Tailwind 4 */
+  --color-rose-200: #fecdd3;
+  --color-rose-300: #fda4af;
+  --color-rose-400: #fb7185;
+  --color-rose-500: #f43f5e;
+  --color-rose-600: #e11d48;
+  --color-rose-700: #be123c;
+
   --color-gold: #e6c48a;
   --color-gold-soft: #f3dfb8;
+  --color-aura: #8b5cf6; /* quầng sáng thứ hai của nền "Cực quang" */
+
+  /* Báo lỗi: luôn đỏ hồng, không đổi theo bộ màu người dùng chọn (utils/theme.js) */
+  --color-alert: #fda4af;
 
   /* Giấy thư */
   --color-paper: #fbf6ee;
@@ -63,14 +75,17 @@ body {
 }
 
 ::selection {
-  background: rgba(251, 113, 133, 0.35);
+  background: color-mix(in srgb, var(--color-rose-400) 35%, transparent);
   color: #fff;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-gold);
-  outline-offset: 3px;
-  border-radius: 6px;
+/* Phải nằm trong @layer: để ngoài thì nó thắng mọi `outline: none` bên dưới, ô nhập
+   nào cũng bị thêm một khung vàng vuông chồng lên viền bo tròn của mình. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
 }
 
 /* Trình duyệt tự điền (autofill) tô nền xanh nhạt — giữ đúng màu nền tối */
@@ -79,8 +94,17 @@ input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--color-blush);
   caret-color: var(--color-blush);
-  -webkit-box-shadow: 0 0 0 1000px #1c1520 inset;
+  -webkit-box-shadow: 0 0 0 1000px var(--color-plum-900) inset;
   transition: background-color 9999s ease-out 0s;
+}
+/* Ô đăng nhập: input chỉ là phần giữa khung, tô nền sẽ lộ một mảng vuông → cắt
+   nền tự điền theo nét chữ để khung bo tròn liền mạch. */
+.login-field input:-webkit-autofill,
+.login-field input:-webkit-autofill:hover,
+.login-field input:-webkit-autofill:focus {
+  -webkit-box-shadow: none;
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 
 ::-webkit-scrollbar {
@@ -90,7 +114,7 @@ input:-webkit-autofill:focus {
   background: var(--color-night);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(251, 113, 133, 0.35);
+  background: color-mix(in srgb, var(--color-rose-400) 35%, transparent);
   border-radius: 999px;
 }
 
@@ -110,7 +134,7 @@ input:-webkit-autofill:focus {
 }
 
 .glass {
-  background: rgba(24, 17, 29, 0.72);
+  background: color-mix(in srgb, var(--color-plum-900) 72%, transparent);
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
@@ -118,7 +142,7 @@ input:-webkit-autofill:focus {
 
 /* Giữ tên cũ cho các component chỉnh sửa còn dùng */
 .glass-card {
-  background: rgba(24, 17, 29, 0.78);
+  background: color-mix(in srgb, var(--color-plum-900) 78%, transparent);
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -163,7 +187,7 @@ input:-webkit-autofill:focus {
 }
 
 .text-gradient-rose {
-  background: linear-gradient(100deg, #fecdd3 0%, #fb7185 45%, #e6c48a 100%);
+  background: linear-gradient(100deg, var(--color-rose-200) 0%, var(--color-rose-400) 45%, var(--color-gold) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -199,15 +223,15 @@ input:-webkit-autofill:focus {
   font-size: 0.9375rem;
   font-weight: 500;
   color: #fff;
-  background: linear-gradient(135deg, #f43f5e, #e11d48 55%, #be123c);
-  box-shadow: 0 10px 30px -10px rgba(225, 29, 72, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  background: linear-gradient(135deg, var(--color-rose-500), var(--color-rose-600) 55%, var(--color-rose-700));
+  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--color-rose-600) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: transform 200ms var(--ease-out-soft), box-shadow 200ms var(--ease-out-soft), filter 200ms;
   cursor: pointer;
 }
 .btn-primary:hover {
   transform: translateY(-1px);
   filter: brightness(1.06);
-  box-shadow: 0 16px 36px -12px rgba(225, 29, 72, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 16px 36px -12px color-mix(in srgb, var(--color-rose-600) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .btn-primary:active {
   transform: translateY(0) scale(0.98);
@@ -281,9 +305,9 @@ input:-webkit-autofill:focus {
 }
 .field:focus {
   outline: none;
-  border-color: rgba(251, 113, 133, 0.6);
+  border-color: color-mix(in srgb, var(--color-rose-400) 60%, transparent);
   background: rgba(255, 255, 255, 0.09);
-  box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.15);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-rose-400) 15%, transparent);
 }
 
 /* Ô nhập ở trang đăng nhập: icon + input nằm chung một khung */
@@ -294,19 +318,23 @@ input:-webkit-autofill:focus {
   height: 52px;
   padding: 0 0.9rem;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  transition: border-color 200ms, box-shadow 200ms;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  transition: border-color 200ms, background-color 200ms, box-shadow 200ms;
 }
 .login-field:hover {
-  border-color: rgba(251, 113, 133, 0.5);
+  border-color: color-mix(in srgb, var(--color-rose-400) 50%, transparent);
 }
 .login-field:focus-within {
-  border-color: #fb7185;
-  box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.15);
+  border-color: var(--color-rose-400);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-rose-400) 22%, transparent);
 }
 .login-field[data-invalid='true'] {
-  border-color: #fda4af;
+  border-color: var(--color-alert);
+}
+.login-field[data-invalid='true']:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-alert) 22%, transparent);
 }
 .login-field input {
   min-width: 0;
@@ -336,9 +364,35 @@ input:-webkit-autofill:focus {
 
 @keyframes float-up {
   0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
-  10% { opacity: var(--heart-opacity, 0.4); }
-  90% { opacity: var(--heart-opacity, 0.4); }
+  10%, 90% { opacity: var(--item-opacity, 0.4); }
   100% { transform: translate3d(-12px, -105vh, 0) rotate(-12deg); opacity: 0; }
+}
+
+@keyframes float-down {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  10%, 85% { opacity: var(--item-opacity, 0.4); }
+  100% { transform: translate3d(var(--drift, 40px), 108vh, 0) rotate(300deg); opacity: 0; }
+}
+
+@keyframes firefly {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0; }
+  25%, 70% { opacity: var(--item-opacity, 0.5); }
+  50% { transform: translate3d(var(--drift, 40px), -60px, 0); opacity: 0.1; }
+}
+
+@keyframes aurora {
+  0% { transform: translate3d(-4%, -2%, 0) rotate(-3deg); }
+  100% { transform: translate3d(5%, 3%, 0) rotate(4deg); }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-7px) rotate(3deg); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.35; }
 }
 
 @keyframes waveform {
@@ -369,8 +423,8 @@ input:-webkit-autofill:focus {
 }
 
 @keyframes soft-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.45); }
-  50% { box-shadow: 0 0 0 10px rgba(251, 113, 133, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-rose-400) 45%, transparent); }
+  50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--color-rose-400) 0%, transparent); }
 }
 
 @keyframes scroll-cue {
@@ -380,6 +434,9 @@ input:-webkit-autofill:focus {
 }
 
 .animate-float-up { animation: float-up linear infinite; }
+.animate-float-down { animation: float-down linear infinite; }
+.animate-bob { animation: bob 5s ease-in-out infinite; }
+.animate-firefly { animation: firefly ease-in-out infinite; }
 .animate-ken-burns { animation: ken-burns 22s ease-in-out infinite alternate; }
 .animate-shake { animation: shake 0.5s; }
 .animate-fade-in-up { animation: fade-in-up 0.7s var(--ease-out-soft) both; }
@@ -390,12 +447,103 @@ input:-webkit-autofill:focus {
   animation: waveform 0.7s ease-in-out infinite;
 }
 
+.firefly {
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 10px 3px color-mix(in srgb, currentColor 55%, transparent);
+}
+
+/* ---------- Nền trang (bảng "Trang trí") ---------- */
+.backdrop {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 40% at 15% 10%, color-mix(in srgb, var(--color-rose-700) 14%, transparent), transparent),
+    radial-gradient(50% 40% at 90% 70%, color-mix(in srgb, var(--color-gold) 7%, transparent), transparent);
+}
+.backdrop::before {
+  position: absolute;
+}
+.backdrop[data-kind='aurora'] {
+  background: none;
+}
+.backdrop[data-kind='aurora']::before {
+  content: '';
+  inset: -20%;
+  background:
+    radial-gradient(38% 26% at 28% 26%, color-mix(in srgb, var(--color-rose-600) 38%, transparent), transparent),
+    radial-gradient(34% 30% at 74% 36%, color-mix(in srgb, var(--color-aura) 34%, transparent), transparent),
+    radial-gradient(44% 24% at 52% 80%, color-mix(in srgb, var(--color-gold) 16%, transparent), transparent);
+  animation: aurora 26s ease-in-out infinite alternate;
+}
+.backdrop[data-kind='stars']::before {
+  content: '';
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 24px 36px, #fff, transparent),
+    radial-gradient(1px 1px at 92px 118px, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(2px 2px at 168px 64px, var(--color-gold-soft), transparent),
+    radial-gradient(1px 1px at 210px 190px, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 60px 214px, var(--color-rose-200), transparent),
+    radial-gradient(1px 1px at 136px 168px, rgba(255, 255, 255, 0.6), transparent);
+  background-size: 240px 240px;
+  animation: twinkle 6s ease-in-out infinite;
+}
+.backdrop[data-kind='hearts']::before {
+  content: '';
+  inset: 0;
+  opacity: 0.08;
+  background: var(--color-rose-300);
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M24 33s-9-5.5-9-11.5a5 5 0 0 1 9-3 5 5 0 0 1 9 3C33 27.5 24 33 24 33z'/%3E%3Cpath d='M72 81s-9-5.5-9-11.5a5 5 0 0 1 9-3 5 5 0 0 1 9 3C81 75.5 72 81 72 81z'/%3E%3C/g%3E%3Ccircle cx='72' cy='24' r='1.5'/%3E%3Ccircle cx='24' cy='72' r='1.5'/%3E%3C/svg%3E");
+  -webkit-mask: var(--tile);
+  mask: var(--tile);
+}
+
+/* Đổi bộ màu: màu mới loang ra bằng clip-path (ThemeStudio.jsx) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Thanh kéo chọn màu; vùng chạm cao 44px, vệt màu mảnh ở giữa */
+.hue-slider {
+  display: block;
+  width: 100%;
+  height: 44px;
+  cursor: pointer;
+  appearance: none;
+  background: linear-gradient(90deg in oklch longer hue, oklch(0.7 0.15 0), oklch(0.7 0.15 360)) center / 100% 14px no-repeat;
+  border-radius: 999px;
+}
+.hue-slider::-webkit-slider-thumb {
+  appearance: none;
+  height: 28px;
+  width: 28px;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: var(--color-rose-500);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+.hue-slider::-moz-range-thumb {
+  height: 22px;
+  width: 22px;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: var(--color-rose-500);
+}
+
 .rewind-filter {
   filter: grayscale(0.6) sepia(0.4) contrast(1.1);
 }
 
 /* Chế độ nhẹ (máy yếu / giảm hiệu ứng) — tắt hiệu ứng liên tục tốn GPU */
 .lite-mode .animate-soft-glow,
+.lite-mode .animate-bob,
+.lite-mode .backdrop::before,
 .lite-mode .animate-ken-burns {
   animation: none;
 }
@@ -403,7 +551,7 @@ input:-webkit-autofill:focus {
 .lite-mode .glass-card {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  background: rgba(24, 17, 29, 0.94);
+  background: color-mix(in srgb, var(--color-plum-900) 94%, transparent);
 }
 .lite-mode .grain::after {
   display: none;
@@ -418,8 +566,8 @@ input:-webkit-autofill:focus {
   width: 100%;
   height: 14rem;
   border-radius: 1.25rem;
-  border: 1.5px dashed rgba(225, 29, 72, 0.4);
-  background: rgba(225, 29, 72, 0.04);
+  border: 1.5px dashed color-mix(in srgb, var(--color-rose-600) 40%, transparent);
+  background: color-mix(in srgb, var(--color-rose-600) 4%, transparent);
   margin: 0;
 }
 
@@ -480,9 +628,9 @@ input:-webkit-autofill:focus {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: #e11d48;
+  background: var(--color-rose-600);
   color: #fff;
-  box-shadow: 0 0 0 3px rgba(13, 10, 16, 0.9), 0 0 0 5px rgba(253, 164, 175, 0.45), 0 8px 20px -6px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent), 0 0 0 5px color-mix(in srgb, var(--color-rose-300) 45%, transparent), 0 8px 20px -6px rgba(0, 0, 0, 0.8);
 }
 .places-map .leaflet-container {
   background: var(--color-plum-950);
@@ -502,7 +650,7 @@ input:-webkit-autofill:focus {
   margin: 12px 16px;
 }
 .places-map .leaflet-control-attribution {
-  background: rgba(13, 10, 16, 0.7);
+  background: color-mix(in srgb, var(--color-night) 70%, transparent);
   color: var(--color-dusk);
 }
 .places-map .leaflet-control-attribution a {

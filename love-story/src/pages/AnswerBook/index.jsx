@@ -306,10 +306,7 @@ export default function AnswerBookPage() {
 
   return (
     <div className="relative min-h-svh overflow-x-clip bg-night text-blush">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(60%_40%_at_15%_10%,rgba(190,18,60,0.14),transparent),radial-gradient(50%_40%_at_90%_70%,rgba(230,196,138,0.07),transparent)]"
-      />
+      <div aria-hidden="true" className="backdrop" />
       <main className="relative z-10 mx-auto max-w-4xl px-5 pb-24 pt-6 sm:px-8">
         <Link to="/home" className="btn-ghost -ml-2 !px-3">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />

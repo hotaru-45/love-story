@@ -97,7 +97,7 @@ export default function VoiceRecorder({ value, existingUrl, onChange, onRemoveEx
         </div>
       )}
       {rec.error && (
-        <p role="alert" className="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+        <p role="alert" className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
           {rec.error}
         </p>
       )}

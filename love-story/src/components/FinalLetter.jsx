@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MailOpen } from 'lucide-react'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
+import Art from './ui/Art'
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -29,7 +30,8 @@ export default function FinalLetter() {
         )}
       </AnimatePresence>
 
-      <div className="mx-auto max-w-2xl text-center">
+      <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 text-center">
+        <Art name="letter" halo className="h-20 w-20 sm:h-24 sm:w-24" />
         <p className="text-xs font-medium uppercase tracking-[0.32em] text-gold">Phần V · Lá thư</p>
       </div>
 

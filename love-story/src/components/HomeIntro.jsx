@@ -75,7 +75,7 @@ export default function HomeIntro() {
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-night/70 via-night/40 to-night" />
-        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_45%,transparent,rgba(13,10,16,0.75))]" />
+        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_45%,transparent,color-mix(in_srgb,var(--color-night)_75%,transparent))]" />
       </motion.div>
 
       <motion.div

@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { usePreferences } from '../hooks/preferencesContext'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
-import FloatingHearts from '../components/FloatingHearts'
+import Ambience from '../components/Ambience'
 import TopNav from '../components/TopNav'
 import HomeIntro from '../components/HomeIntro'
 import DebtDayDoor from '../components/DebtDayDoor'
@@ -27,6 +27,7 @@ const StoryViewer = lazy(() => import('../components/StoryViewer'))
 const MemoryAssistant = lazy(() => import('../components/MemoryAssistant'))
 const TodayStrip = lazy(() => import('../components/today/TodayStrip'))
 const TimeCapsules = lazy(() => import('../components/capsules/TimeCapsules'))
+const ThemeStudio = lazy(() => import('../components/ThemeStudio'))
 const BucketList = lazy(() => import('../components/bucket/BucketList'))
 
 // Giữ chỗ đúng chiều cao gần đúng để tránh layout shift khi chunk tải xong.
@@ -64,7 +65,13 @@ export default function Experience({ onRelock }) {
   const { stories } = useLoveStoryData()
   const [storyIndex, setStoryIndex] = useState(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const { lite } = usePreferences()
+  const [studioOpen, setStudioOpen] = useState(false)
+  const closeStudio = useCallback(() => setStudioOpen(false), [])
+  const openStudio = () => {
+    setSettingsOpen(false)
+    setStudioOpen(true)
+  }
+  const { lite, backdrop } = usePreferences()
   const openStoryById = (id) => {
     const i = stories.findIndex((s) => s.id === id)
     if (i !== -1) setStoryIndex(i)
@@ -72,13 +79,9 @@ export default function Experience({ onRelock }) {
 
   return (
     <div className={`relative min-h-svh overflow-x-clip bg-night text-blush ${lite ? 'lite-mode' : ''}`}>
-      {/* Ánh sáng nền tĩnh — rẻ hơn nhiều so với blob động */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(60%_40%_at_15%_10%,rgba(190,18,60,0.14),transparent),radial-gradient(50%_40%_at_90%_70%,rgba(230,196,138,0.07),transparent)]"
-      />
-      <FloatingHearts />
-      <TopNav onOpenSettings={() => setSettingsOpen(true)} onRelock={onRelock} />
+      <div aria-hidden="true" className="backdrop" data-kind={backdrop} />
+      <Ambience />
+      <TopNav onOpenSettings={() => setSettingsOpen(true)} onOpenStudio={openStudio} onRelock={onRelock} />
 
       <main className="relative z-10">
         <HomeIntro />
@@ -138,7 +141,15 @@ export default function Experience({ onRelock }) {
 
       <AnimatePresence>
         {settingsOpen && (
-          <SettingsPanel onClose={() => setSettingsOpen(false)} onRelock={onRelock} />
+          <SettingsPanel onClose={() => setSettingsOpen(false)} onOpenStudio={openStudio} onRelock={onRelock} />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {studioOpen && (
+          <Suspense fallback={null}>
+            <ThemeStudio onClose={closeStudio} />
+          </Suspense>
         )}
       </AnimatePresence>
 

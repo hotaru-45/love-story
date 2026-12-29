@@ -1,8 +1,8 @@
 import { AlertCircle, RotateCw } from 'lucide-react'
 
 const TONES = {
-  dark: { box: 'border-rose-400/30 bg-rose-500/10 text-rose-200', btn: 'text-blush hover:bg-white/10' },
-  light: { box: 'border-rose-300 bg-rose-50 text-rose-700', btn: 'text-rose-800 hover:bg-rose-100' },
+  dark: { box: 'border-alert/30 bg-alert/10 text-alert', btn: 'text-blush hover:bg-white/10' },
+  light: { box: 'border-red-300 bg-red-50 text-red-700', btn: 'text-red-800 hover:bg-red-100' },
 }
 
 // Lỗi đứng yên ngay trong khung (không dùng toast tự tắt), kèm nút thử lại.

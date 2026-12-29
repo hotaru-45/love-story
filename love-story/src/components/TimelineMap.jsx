@@ -28,7 +28,7 @@ function MapNode({ story, index, onOpen }) {
         className={`relative z-10 flex h-12 w-12 items-center justify-center justify-self-center rounded-full border md:order-2 md:h-14 md:w-14 ${
           locked
             ? 'border-white/10 bg-plum-900 text-dusk'
-            : 'border-rose-300/30 bg-plum-800 text-rose-200 shadow-[0_0_0_6px_rgba(13,10,16,1)]'
+            : 'border-rose-300/30 bg-plum-800 text-rose-200 shadow-[0_0_0_6px_var(--color-night)]'
         }`}
         aria-hidden="true"
       >
@@ -87,6 +87,7 @@ export default function TimelineMap({ onOpen }) {
   return (
     <section id="timeline-map" className="relative px-6 py-24 sm:py-32">
       <SectionHeading
+        art="compass"
         eyebrow="Phần II · Hành trình"
         title="Những cột mốc trên đường"
         description="Mỗi điểm là một ngày đáng nhớ. Có một thứ được giấu ở cuối con đường — để ý kỹ nhé."

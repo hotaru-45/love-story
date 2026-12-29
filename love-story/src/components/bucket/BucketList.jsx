@@ -233,6 +233,7 @@ export default function BucketList({ onOpenStory }) {
   return (
     <section id="bucket" className="relative mx-auto w-full max-w-5xl scroll-mt-24 px-6 py-24">
       <SectionHeading
+        art="star"
         eyebrow="Ước mơ chung"
         title="Những điều muốn làm cùng nhau"
         description="Ghi lại những điều muốn cùng làm. Làm xong thì gắn một tấm ảnh, có khi thành luôn một chương kỷ niệm."

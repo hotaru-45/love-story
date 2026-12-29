@@ -192,6 +192,7 @@ export default function ChatReplay({ onOpenStory }) {
   return (
     <section id="chat-memory" className="px-6 py-24 sm:py-32">
       <SectionHeading
+        art="chat"
         eyebrow="Phần IV · Tin nhắn"
         title="Những dòng tin còn giữ"
         description="Chạm vào một tin nhắn để xem nó thuộc về câu chuyện nào."

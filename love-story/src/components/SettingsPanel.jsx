@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Archive, Feather, Gauge, Lock, Music, PenLine, X } from 'lucide-react'
+import { Archive, Feather, Gauge, Lock, Music, Palette, PenLine, X } from 'lucide-react'
 import { usePreferences } from '../hooks/preferencesContext'
 import LazyMount from './ui/LazyMount'
 import NotificationToggle from './pwa/NotificationToggle'
@@ -40,7 +40,7 @@ function Toggle({ icon: Icon, label, description, checked, onChange }) {
   )
 }
 
-export default function SettingsPanel({ onClose, onRelock }) {
+export default function SettingsPanel({ onClose, onOpenStudio, onRelock }) {
   const { music, reducedMotion, performanceMode, setMusic, setReducedMotion, setPerformanceMode } = usePreferences()
   const [contentEditorOpen, setContentEditorOpen] = useState(false)
   const [archiveOpen, setArchiveOpen] = useState(false)
@@ -101,6 +101,10 @@ export default function SettingsPanel({ onClose, onRelock }) {
         </div>
 
         <div className="mt-3 flex flex-col gap-2 border-t border-white/8 px-1 pt-4">
+          <button type="button" onClick={onOpenStudio} className="btn-ghost w-full">
+            <Palette className="h-4 w-4" aria-hidden="true" />
+            Trang trí: màu, nền, phông chữ
+          </button>
           <button type="button" onClick={() => setContentEditorOpen(true)} className="btn-ghost w-full">
             <PenLine className="h-4 w-4" aria-hidden="true" />
             Chỉnh sửa nội dung

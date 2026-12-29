@@ -56,7 +56,7 @@ export default function ArchiveExport({ open, onClose }) {
         </p>
         {phase === 'working' && (
           <div role="status" aria-live="polite" className="flex flex-col gap-2">
-            <Progress percent={percent} strokeColor="#e11d48" />
+            <Progress percent={percent} strokeColor="var(--color-rose-600)" />
             <p className="text-sm text-neutral-600">{progress.label}</p>
           </div>
         )}

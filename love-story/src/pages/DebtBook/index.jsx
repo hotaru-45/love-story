@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, KeyRound, Lock } from 'lucide-react'
 import { usePreferences } from '../../hooks/preferencesContext'
@@ -23,6 +23,7 @@ import Afterword from './Afterword'
 import WeddingInvitation from './WeddingInvitation'
 import Ledger from './Ledger'
 import AntdRoot from '../../components/AntdRoot'
+import { pauseAppearance } from '../../utils/theme'
 import './debtBook.css'
 
 const DebtEditor = lazy(() => import('./DebtEditor'))
@@ -236,6 +237,8 @@ function DebtBook() {
 }
 
 export default function DebtBookPage() {
+  // Trang này có màu giấy úa riêng, không theo bộ màu ở bảng "Trang trí".
+  useLayoutEffect(() => pauseAppearance(), [])
   return (
     <AntdRoot token={DEBT_TOKEN}>
       <DebtBook />

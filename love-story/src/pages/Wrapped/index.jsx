@@ -68,7 +68,7 @@ function Player({ summary }) {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(70%_50%_at_20%_15%,rgba(190,18,60,0.22),transparent),radial-gradient(60%_45%_at_85%_85%,rgba(230,196,138,0.10),transparent)]"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(70%_50%_at_20%_15%,color-mix(in_srgb,var(--color-rose-700)_22%,transparent),transparent),radial-gradient(60%_45%_at_85%_85%,color-mix(in_srgb,var(--color-gold)_10%,transparent),transparent)]"
       />
 
       <div className="relative z-10 mx-auto flex w-full max-w-2xl items-center gap-3 px-4 pt-4" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>

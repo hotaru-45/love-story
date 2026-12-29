@@ -11,6 +11,7 @@ import InlineError from './ui/InlineError'
 import YearCelebration from './YearCelebration'
 import MoodPicker from './daily/MoodPicker'
 import DailyQuestionCard from './daily/DailyQuestionCard'
+import Art from './ui/Art'
 import { moodLabel, moodMeta } from '../data/dailyMoodMeta'
 
 dayjs.locale('vi')
@@ -52,7 +53,7 @@ function PartnerStatus({ name, done, isMe, mood }) {
           {m && (
             <span className="inline-flex items-center gap-1 text-mist">
               <span aria-hidden="true">·</span>
-              <m.Icon className={`h-3.5 w-3.5 ${m.colorClass}`} aria-hidden="true" />
+              <Art name={m.art} still className="h-5 w-5" />
               {m.label}
             </span>
           )}
@@ -130,7 +131,7 @@ function TodayCard() {
             key="glow"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(244,63,94,0.18),transparent)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,color-mix(in_srgb,var(--color-rose-500)_18%,transparent),transparent)]"
             aria-hidden="true"
           />
         )}
@@ -205,8 +206,8 @@ function ProgressRing({ value, target }) {
         />
         <defs>
           <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fb7185" />
-            <stop offset="100%" stopColor="#e6c48a" />
+            <stop offset="0%" style={{ stopColor: 'var(--color-rose-400)' }} />
+            <stop offset="100%" style={{ stopColor: 'var(--color-gold)' }} />
           </linearGradient>
         </defs>
       </svg>
@@ -460,6 +461,7 @@ export default function DailyCheckIn() {
     <section id="check-in" className="relative px-6 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
+          art="hearts"
           eyebrow="Mỗi ngày · Điểm danh"
           title="Một ngày, hai trái tim"
           description="Mỗi ngày cả hai cùng điểm danh, một trái tim sẽ sáng lên. Đủ 365 trái tim là tròn một năm."

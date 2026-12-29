@@ -129,6 +129,7 @@ export default function TimeCapsules() {
   return (
     <section id="capsules" className="relative mx-auto w-full max-w-5xl scroll-mt-24 px-6 py-24">
       <SectionHeading
+        art="hourglass"
         eyebrow="Gửi tương lai"
         title="Thư hẹn giờ"
         description="Viết cho nhau một lá thư rồi khoá lại. Tới đúng ngày đã hẹn, lá thư mới chịu mở."
@@ -146,7 +147,7 @@ export default function TimeCapsules() {
           </div>
         ) : capsules.length === 0 && !error ? (
           <EmptyState
-            icon={Mail}
+            art="letter"
             title="Chưa có lá thư nào"
             description="Viết một lá cho ngày kỷ niệm 1 năm nhé?"
             action={writeButton}

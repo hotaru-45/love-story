@@ -115,6 +115,7 @@ export default function PlacesMap({ onOpenStory }) {
     <section ref={sectionRef} id="places" aria-labelledby="places-title" className="relative px-6 py-24 sm:py-32">
       <div className="mx-auto flex max-w-5xl flex-col gap-10">
         <SectionHeading
+          art="map"
           eyebrow="Phần II · Nơi chốn"
           title={<span id="places-title">Những nơi mình đã đi</span>}
           description="Mỗi trái tim là một nơi có chuyện của hai đứa. Chạm vào để mở lại chương đó."
@@ -122,7 +123,7 @@ export default function PlacesMap({ onOpenStory }) {
 
         {places.length === 0 ? (
           <EmptyState
-            icon={MapPin}
+            art="compass"
             title="Chưa có nơi nào được ghim"
             description="Mở một chương, kéo xuống mục Nơi chốn và chạm lên bản đồ để ghim nơi hai người đã đến."
           />
@@ -132,7 +133,7 @@ export default function PlacesMap({ onOpenStory }) {
               <div ref={mapEl} className="h-full w-full" role="region" aria-label="Bản đồ những nơi đã đi" />
               {!near && <div className="absolute inset-0 animate-pulse bg-white/[0.03]" aria-hidden="true" />}
             </div>
-            {loadError && <p role="alert" className="text-sm text-rose-200">{loadError}</p>}
+            {loadError && <p role="alert" className="text-sm text-alert">{loadError}</p>}
             <ul className="flex flex-wrap gap-2" aria-label="Danh sách nơi đã đi">
               {places.map((p) => (
                 <li key={p.id}>

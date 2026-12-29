@@ -303,6 +303,7 @@ export default function SharedNotes() {
     <section id="notes" className="relative px-6 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
+          art="memo"
           eyebrow="Góc chung · Note"
           title="Những điều muốn nói với nhau"
           description={`Bảng note chung của ${coupleInfo.person1 || 'anh'} và ${coupleInfo.person2 || 'em'} — viết gì cũng được, người kia sẽ thấy ngay.`}

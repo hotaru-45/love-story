@@ -123,6 +123,7 @@ export default function MemoryGallery() {
     <section id="gallery" className="px-6 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
+          art="camera"
           eyebrow="Phần III · Album"
           title="Khung hình của chúng mình"
           description="Chạm vào ảnh để phóng to, đọc lại chuyện ngày hôm đó hoặc để lại một ghi chú nhỏ."

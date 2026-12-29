@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion'
 import { Dropdown } from 'antd'
-import { ChevronDown, Heart, Lock, Menu, Settings, X } from 'lucide-react'
+import { ChevronDown, Heart, Lock, Menu, Palette, Settings, X } from 'lucide-react'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
 import { scrollToSection } from '../utils/scrollToSection'
 
@@ -75,7 +75,7 @@ function useActiveSection(sections) {
   return active
 }
 
-export default function TopNav({ onOpenSettings, onRelock }) {
+export default function TopNav({ onOpenSettings, onOpenStudio, onRelock }) {
   const { coupleInfo } = useLoveStoryData()
   const { scrollY, scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 })
@@ -168,7 +168,18 @@ export default function TopNav({ onOpenSettings, onRelock }) {
           )}
         </ul>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center sm:gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false)
+              onOpenStudio()
+            }}
+            className="icon-btn text-mist"
+            aria-label="Trang trí"
+          >
+            <Palette className="h-5 w-5" aria-hidden="true" />
+          </button>
           <button type="button" onClick={() => {
               setMenuOpen(false)
               onOpenSettings()

@@ -25,7 +25,7 @@ function HeartRain({ count = 36 }) {
         delay: rand(i, 3) * 2.5,
         duration: 4 + rand(i, 4) * 4,
         drift: (rand(i, 5) - 0.5) * 120,
-        color: ['#fb7185', '#f43f5e', '#e6c48a', '#fecdd3'][i % 4],
+        color: ['rose-400', 'rose-500', 'gold', 'rose-200'].map((c) => `var(--color-${c})`)[i % 4],
       })),
     [count],
   )
@@ -99,7 +99,7 @@ export default function YearCelebration({ open, onClose, preview = false }) {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_50%_at_50%_40%,rgba(225,29,72,0.25),transparent),radial-gradient(40%_40%_at_50%_80%,rgba(230,196,138,0.15),transparent)]"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_50%_at_50%_40%,color-mix(in_srgb,var(--color-rose-600)_25%,transparent),transparent),radial-gradient(40%_40%_at_50%_80%,color-mix(in_srgb,var(--color-gold)_15%,transparent),transparent)]"
             />
             {!reducedMotion && <HeartRain />}
 
