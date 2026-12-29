@@ -32,7 +32,7 @@ function raw(over = {}) {
       { _id: 'k3', title: 'Đã mở', content: 'C', author_id: 'u-female', author_partner: 'female', open_at: '2026-12-01' },
     ],
     checkin: { full_days: 3, best_streak: 2 },
-    debt: { invitation: { groom: 'Duy' }, items: [{ title: 'một đám cưới', body: 'x', icon: 'church' }], answer_hash: 'HASH' },
+    debt: { invitation: { groom: 'Duy' }, items: [{ title: 'một đám cưới', body: 'x', icon: 'church', reply: 'em đáp', reply_name: 'Thảo' }], answer_hash: 'HASH' },
     debt_unlocked_ids: ['u-male'],
     files,
     ...over,
@@ -48,6 +48,8 @@ test('thư khoá của người kia bị loại, thư khoá của mình và thư
 test('sổ nợ chỉ có khi tài khoản đã mở cổng, và không lộ answer_hash', () => {
   const a = filterArchive(raw(), him, today);
   assert.equal(a.debt.items[0].title, 'một đám cưới');
+  assert.equal(a.debt.items[0].reply, 'em đáp');
+  assert.equal(a.debt.items[0].reply_name, 'Thảo');
   assert.equal(a.debt.answer_hash, undefined);
   assert.equal(filterArchive(raw(), her, today).debt, null);
 });

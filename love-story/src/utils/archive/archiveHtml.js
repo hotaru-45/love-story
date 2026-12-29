@@ -28,6 +28,7 @@ figcaption{font-size:13px;color:#cdbcc7;margin-top:6px}
 .two{display:grid;gap:12px}@media(min-width:620px){.two{grid-template-columns:1fr 1fr}}
 .tag{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;background:rgba(230,196,138,.15);color:#f3dfb8}
 .debt{background:#efe5d2;color:#3e3025}.debt .eyebrow{color:#7d2b22}
+.debt .reply{background:#fffdf8;color:#2c3e57;padding:14px 16px;margin:14px 0 0}.debt .reply .eyebrow{color:#2c3e57}
 footer{margin-top:80px;text-align:center;color:#a08d99;font-size:13px}
 @media print{body{background:#fff;color:#000}.card,.msg{background:#f4f4f4;color:#000}}
 `
@@ -118,7 +119,7 @@ export function renderArchiveHtml(d, assets) {
     ? `<div class="card debt"><p class="eyebrow">Thiệp cưới chưa từng gửi</p>
         <h3>${e(d.debt.invitation.groom || male)} &amp; ${e(d.debt.invitation.bride || female)}</h3>
         ${d.debt.invitation.verse ? para(d.debt.invitation.verse) : ''}</div>
-        ${d.debt.items.map((i) => `<div class="card debt"><p class="eyebrow">Anh nợ em · chưa trả</p><h3>${e(i.title)}</h3>${i.body ? para(i.body) : ''}</div>`).join('')}`
+        ${d.debt.items.map((i) => `<div class="card debt"><p class="eyebrow">Anh nợ em · chưa trả</p><h3>${e(i.title)}</h3>${i.body ? para(i.body) : ''}${i.reply ? `<div class="reply"><p class="eyebrow">${e(i.reply_name || female)} viết lại</p>${para(i.reply)}</div>` : ''}</div>`).join('')}`
     : ''
 
   const letter = s.final_letter_paragraphs?.length

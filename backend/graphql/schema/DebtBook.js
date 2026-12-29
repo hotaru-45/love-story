@@ -16,6 +16,7 @@ const {
   checkAnswer,
   cleanDebtTitle,
   cleanDebtBody,
+  cleanReply,
   cleanIcon,
   cleanQuestion,
   cleanInvitation,
@@ -23,6 +24,7 @@ const {
   effectiveAnswerHash,
   shapeDebtItem,
   canWriteDebt,
+  canReplyDebt,
   createAttemptLimiter,
 } = require('../utils/debtBook');
 
@@ -136,6 +138,7 @@ const resolvers = {
       return {
         me_partner: me.partner,
         can_write: canWriteDebt(me),
+        can_reply: canReplyDebt(me),
         question: book.question,
         invitation: shapeInvitation(book.invitation),
         items: docs.map((d) => shapeDebtItem(d, me)),
@@ -225,6 +228,23 @@ const resolvers = {
       await DebtItems(context.tenant).updateOne({ _id: doc._id }, { is_delete: true });
       return true;
     },
+
+    // Lời đáp chỉ đụng tới reply*, không bao giờ đụng lời của anh trong title/body.
+    DebtReply_save: async (parent, args, context) => {
+      const { me } = await requireUnlocked(context);
+      requirePartner(me);
+      if (!canReplyDebt(me)) throw new Error('Lời đáp chỉ em được viết.');
+      if (!mongoose.isValidObjectId(args._id)) throw new Error('Không tìm thấy món nợ này');
+      const reply = cleanReply(args.reply);
+      const $set = reply
+        ? { reply, reply_name: me.full_name || me.username, reply_at: new Date() }
+        : { reply: '', reply_name: '', reply_at: null };
+      const saved = await DebtItems(context.tenant)
+        .findOneAndUpdate({ _id: args._id, is_delete: { $ne: true } }, { $set }, { returnDocument: 'after' })
+        .lean();
+      if (!saved) throw new Error('Không tìm thấy món nợ này');
+      return shapeDebtItem(saved, me);
+    },
   },
 };
 
@@ -239,6 +259,7 @@ const resolversComposition = {
   'Mutation.DebtItem_create': guard,
   'Mutation.DebtItem_update': guard,
   'Mutation.DebtItem_delete': guard,
+  'Mutation.DebtReply_save': guard,
 };
 
 module.exports = composeResolvers(resolvers, resolversComposition);

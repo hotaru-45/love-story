@@ -565,7 +565,7 @@ export async function removePushSubscription(endpoint) {
 // ── Trang ẩn "Anh nợ em" ─────────────────────────────────────────────────────
 // Server trả lỗi DEBT_LOCKED khi tài khoản chưa trả lời đúng câu hỏi bí mật.
 export const DEBT_LOCKED = 'DEBT_LOCKED'
-const DEBT_ITEM_FIELDS = `_id title body icon author_partner author_name is_mine sort_order created_at`
+const DEBT_ITEM_FIELDS = `_id title body reply reply_name reply_at icon author_partner author_name is_mine sort_order created_at`
 const DEBT_INVITATION_FIELDS = `groom bride groom_family bride_family verse date_text lunar_text place_text closing`
 
 export async function fetchDebtGate() {
@@ -575,7 +575,7 @@ export async function fetchDebtGate() {
 
 export async function fetchDebtPage() {
   const data = await graphqlRequest(
-    `query { Debt_page { me_partner can_write question invitation { ${DEBT_INVITATION_FIELDS} } items { ${DEBT_ITEM_FIELDS} } } }`,
+    `query { Debt_page { me_partner can_write can_reply question invitation { ${DEBT_INVITATION_FIELDS} } items { ${DEBT_ITEM_FIELDS} } } }`,
   )
   return data.Debt_page
 }
@@ -622,6 +622,15 @@ export async function updateDebtItem({ _id, title, body, icon }) {
     { _id, title, body, icon },
   )
   return data.DebtItem_update
+}
+
+// Lời em viết lại dưới một món nợ; reply rỗng = gỡ lời.
+export async function saveDebtReply({ _id, reply }) {
+  const data = await graphqlRequest(
+    `mutation($_id: ID!, $reply: String!) { DebtReply_save(_id: $_id, reply: $reply) { ${DEBT_ITEM_FIELDS} } }`,
+    { _id, reply },
+  )
+  return data.DebtReply_save
 }
 
 export async function deleteDebtItem(_id) {

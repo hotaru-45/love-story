@@ -13,7 +13,7 @@ export default function DebtReceipt({ item, number, canWrite, onEdit, onDelete }
   return (
     <article
       aria-label={`Giấy nợ số ${no}. ${side}: ${item.title}. Chưa trả.`}
-      className="debt-paper receipt-perf flex h-full flex-col px-6 pb-6 pt-8 sm:px-7"
+      className="debt-paper receipt-perf flex flex-col px-6 pb-6 pt-8 sm:px-7"
     >
       <header className="relative z-[1] flex items-center justify-between gap-3 border-b border-dashed border-umber/25 pb-3">
         <p className="text-[10px] font-semibold uppercase tracking-[0.35em] text-umber/75">Giấy nợ</p>

@@ -19,6 +19,9 @@ type DebtItem {
     _id: ID
     title: String
     body: String
+    reply: String
+    reply_name: String
+    reply_at: String
     icon: String
     author_partner: String
     author_name: String
@@ -30,6 +33,7 @@ type DebtItem {
 type DebtPage {
     me_partner: String
     can_write: Boolean
+    can_reply: Boolean
     question: String
     invitation: DebtInvitation
     items: [DebtItem]
@@ -58,4 +62,5 @@ type Mutation {
     DebtItem_create(title: String!, body: String, icon: String): DebtItem
     DebtItem_update(_id: ID!, title: String, body: String, icon: String): DebtItem
     DebtItem_delete(_id: ID!): Boolean
+    DebtReply_save(_id: ID!, reply: String!): DebtItem
 }

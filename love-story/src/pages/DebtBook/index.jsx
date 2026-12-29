@@ -9,6 +9,7 @@ import {
   deleteDebtItem,
   fetchDebtPage,
   lockDebt,
+  saveDebtReply,
   updateDebtGate,
   updateDebtInvitation,
   updateDebtItem,
@@ -21,6 +22,7 @@ import Afterword from './Afterword'
 import WeddingInvitation from './WeddingInvitation'
 import Ledger from './Ledger'
 import DebtEditor from './DebtEditor'
+import ReplyEditor from './ReplyEditor'
 import InvitationEditor from './InvitationEditor'
 import SecretSettings from './SecretSettings'
 import './debtBook.css'
@@ -30,7 +32,7 @@ export default function DebtBookPage() {
   const { lite } = usePreferences()
   const navigate = useNavigate()
   const [state, setState] = useState({ status: 'loading' }) // loading | locked | error | ready
-  const [editing, setEditing] = useState(null) // null | {kind:'item', item?} | {kind:'invitation'} | {kind:'secret'}
+  const [editing, setEditing] = useState(null) // null | {kind:'item', item?} | {kind:'reply', item} | {kind:'invitation'} | {kind:'secret'}
   const [actionError, setActionError] = useState('')
 
   const load = useCallback(async () => {
@@ -72,6 +74,11 @@ export default function DebtBookPage() {
       const saved = await createDebtItem(values)
       patchPage((p) => ({ ...p, items: [...p.items, saved] }))
     }
+  }
+
+  async function saveReply(item, reply) {
+    const saved = await saveDebtReply({ _id: item._id, reply })
+    patchPage((p) => ({ ...p, items: p.items.map((i) => (i._id === saved._id ? saved : i)) }))
   }
 
   async function removeItem(item) {
@@ -156,6 +163,8 @@ export default function DebtBookPage() {
             onAdd={() => setEditing({ kind: 'item' })}
             onEdit={(item) => setEditing({ kind: 'item', item })}
             onDelete={removeItem}
+            canReply={page.can_reply}
+            onReply={(item) => setEditing({ kind: 'reply', item })}
           />
 
           {actionError && (
@@ -191,6 +200,9 @@ export default function DebtBookPage() {
 
       {editing?.kind === 'item' && (
         <DebtEditor item={editing.item} onSave={saveItem} onClose={() => setEditing(null)} />
+      )}
+      {editing?.kind === 'reply' && (
+        <ReplyEditor item={editing.item} onSave={saveReply} onClose={() => setEditing(null)} />
       )}
       {editing?.kind === 'invitation' && (
         <InvitationEditor invitation={page.invitation} onSave={saveInvitation} onClose={() => setEditing(null)} />

@@ -99,7 +99,7 @@ function filterArchive(raw, me, today) {
       unlocked && raw.debt
         ? {
             invitation: raw.debt.invitation || {},
-            items: alive(raw.debt.items).map((i) => ({ title: i.title || '', body: i.body || '', icon: i.icon || 'other' })),
+            items: alive(raw.debt.items).map((i) => ({ title: i.title || '', body: i.body || '', reply: i.reply || '', reply_name: i.reply_name || '', icon: i.icon || 'other' })),
           }
         : null,
   };

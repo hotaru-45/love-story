@@ -181,6 +181,46 @@
     radial-gradient(circle 5px at 9px 0, transparent 98%, #000) top left / 18px 100% repeat-x;
 }
 
+/* Một món nợ = tờ giấy nợ + mảnh em viết lại. Từ 2 cột trở lên dùng subgrid để
+   các tờ cùng hàng cao bằng nhau và các mảnh cùng hàng bắt đầu ngang nhau. */
+.debt-pair {
+  display: flex;
+  flex-direction: column;
+}
+.debt-pair > .debt-paper {
+  flex: 1 0 auto;
+}
+@media (min-width: 48rem) {
+  @supports (grid-template-rows: subgrid) {
+    .debt-pair {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+  }
+}
+
+/* Lời em: giấy sáng hơn, mực xanh đen (≈ 10:1), dán chồng nhẹ lên mép dưới tờ nợ */
+.debt-reply {
+  position: relative;
+  z-index: 2;
+  margin-top: -10px;
+  color: #2c3e57;
+  background: linear-gradient(180deg, #fffdf8, #f8f4ea);
+  box-shadow: 0 1px 2px rgba(44, 62, 87, 0.14), 0 16px 32px -20px rgba(44, 62, 87, 0.5);
+}
+.debt-reply__tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 84px;
+  height: 24px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(214, 196, 156, 0.82);
+  box-shadow: 0 1px 2px rgba(62, 48, 37, 0.18);
+}
+
 /* Con dấu CHƯA TRẢ: viền kép, xoay, mực loang */
 .stamp {
   display: inline-flex;

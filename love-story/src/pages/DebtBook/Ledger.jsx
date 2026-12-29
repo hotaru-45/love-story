@@ -2,12 +2,14 @@ import { useId } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Feather, Plus } from 'lucide-react'
 import DebtReceipt from './DebtReceipt'
+import DebtReply from './DebtReply'
 
 const EASE = [0.22, 1, 0.36, 1]
 
 // Sổ nợ một phía: chỉ "Anh nợ em", chỉ tài khoản nam được viết (spec §2, §6.4).
-export default function Ledger({ items, canWrite, onAdd, onEdit, onDelete }) {
+export default function Ledger({ items, canWrite, canReply, onAdd, onEdit, onDelete, onReply }) {
   const baseId = useId()
+  const replies = items.filter((i) => i.reply).length
 
   return (
     <section aria-labelledby={`${baseId}-title`} className="relative z-10 px-5 py-24 sm:py-32">
@@ -19,6 +21,7 @@ export default function Ledger({ items, canWrite, onAdd, onEdit, onDelete }) {
         <p className="mt-3 text-sm text-dust">
           {items.length ? `${items.length} tờ giấy nợ, tất cả đều chưa trả` : 'Chưa có tờ giấy nợ nào'}
         </p>
+        {replies > 0 && <p className="mt-1 text-sm text-[#2c3e57]">Em đã viết lại dưới {replies} tờ</p>}
       </div>
 
       <div className="mx-auto mt-14 max-w-5xl">
@@ -36,6 +39,7 @@ export default function Ledger({ items, canWrite, onAdd, onEdit, onDelete }) {
               {items.map((item, i) => (
                 <motion.li
                   key={item._id}
+                  className="debt-pair"
                   layout
                   initial={{ opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -43,6 +47,7 @@ export default function Ledger({ items, canWrite, onAdd, onEdit, onDelete }) {
                   transition={{ duration: 0.7, ease: EASE }}
                 >
                   <DebtReceipt item={item} number={i + 1} canWrite={canWrite} onEdit={onEdit} onDelete={onDelete} />
+                  <DebtReply item={item} canReply={canReply} onReply={onReply} />
                 </motion.li>
               ))}
             </AnimatePresence>

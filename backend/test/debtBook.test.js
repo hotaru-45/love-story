@@ -96,6 +96,9 @@ test('shapeDebtItem', () => {
   assert.equal(mine.created_at, '2026-12-10T00:00:00.000Z');
   assert.equal(shapeDebtItem(doc, { _id: 'u2' }).is_mine, false);
   assert.equal(shapeDebtItem(doc, null).is_mine, false);
+  assert.deepEqual([mine.reply, mine.reply_name, mine.reply_at], ['', '', '']);
+  const answered = shapeDebtItem({ ...doc, reply: 'r\nr2', reply_name: 'Thảo', reply_at: new Date('2026-12-24T01:00:00Z') }, null);
+  assert.deepEqual([answered.reply, answered.reply_name, answered.reply_at], ['r\nr2', 'Thảo', '2026-12-24T01:00:00.000Z']);
 });
 
 test('createAttemptLimiter: 5 lần sai khoá 10 phút', () => {
@@ -131,4 +134,31 @@ test('canWriteDebt: chỉ tài khoản nam được viết vào sổ', () => {
   assert.equal(canWriteDebt({ partner: 'female' }), false);
   assert.equal(canWriteDebt({ partner: '' }), false);
   assert.equal(canWriteDebt(null), false);
+});
+
+test('canReplyDebt: chỉ tài khoản nữ được viết lời đáp', () => {
+  const { canReplyDebt } = require('../graphql/utils/debtBook');
+  assert.equal(canReplyDebt({ partner: 'female' }), true);
+  assert.equal(canReplyDebt({ partner: 'male' }), false);
+  assert.equal(canReplyDebt({ partner: '' }), false);
+  assert.equal(canReplyDebt(null), false);
+});
+
+test('cleanReply: trim, giữ xuống dòng, cho phép rỗng, tối đa 1200', () => {
+  const { cleanReply } = require('../graphql/utils/debtBook');
+  assert.equal(cleanReply('  a\nb '), 'a\nb');
+  assert.equal(cleanReply('  '), '');
+  assert.throws(() => cleanReply('x'.repeat(1201)), /1200/);
+});
+
+test('splitLegacyBody: tách lời đáp viết nối sau lời gốc, không đoán khi lời gốc đã sửa', () => {
+  const { splitLegacyBody } = require('../graphql/utils/debtBook');
+  for (const { body } of DEFAULT_DEBTS) {
+    assert.deepEqual(splitLegacyBody(`${body}\nEm nợ anh.\nĐoạn hai`), { body, reply: 'Em nợ anh.\nĐoạn hai' });
+    assert.equal(splitLegacyBody(body), null);
+    assert.equal(splitLegacyBody(`${body}\n  `), null);
+    assert.equal(splitLegacyBody(`${body} thêm chữ\nEm`), null);
+  }
+  assert.equal(splitLegacyBody('Lời khác\nEm nợ anh'), null);
+  assert.equal(splitLegacyBody(''), null);
 });

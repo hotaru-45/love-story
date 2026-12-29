@@ -4,6 +4,7 @@ const { hmacSHA512Hex, safeEqualHex } = require('./hmac');
 const DEBT_ICONS = ['church', 'ring', 'invitation', 'dress', 'suit', 'photo', 'home', 'honeymoon', 'baby', 'aging', 'promise', 'other'];
 const TITLE_MAX = 80;
 const BODY_MAX = 1200;
+const REPLY_MAX = 1200;
 const QUESTION_MAX = 160;
 
 // Trường của tấm thiệp → độ dài tối đa.
@@ -59,6 +60,13 @@ const cleanQuestion = (q) => cleanRequired(q, QUESTION_MAX, 'Câu hỏi');
 function cleanDebtBody(b) {
   const s = String(b ?? '').trim();
   if (s.length > BODY_MAX) throw new Error(`Đoạn kể tối đa ${BODY_MAX} ký tự`);
+  return s;
+}
+
+// Lời em viết lại; rỗng = gỡ lời đáp.
+function cleanReply(r) {
+  const s = String(r ?? '').trim();
+  if (s.length > REPLY_MAX) throw new Error(`Lời đáp tối đa ${REPLY_MAX} ký tự`);
   return s;
 }
 
@@ -163,14 +171,29 @@ const DEFAULT_DEBTS = [
   },
 ];
 
+// Trước khi có trường `reply`, lời đáp được viết nối vào sau lời gốc trong `body`.
+// Chỉ tách khi phần đầu trùng từng chữ với lời gốc; khác thì trả null, không đoán.
+function splitLegacyBody(body) {
+  const text = String(body ?? '');
+  const origin = DEFAULT_DEBTS.find((d) => text.startsWith(`${d.body}\n`));
+  if (!origin) return null;
+  const reply = text.slice(origin.body.length + 1).trim();
+  return reply ? { body: origin.body, reply } : null;
+}
+
 // Sổ này là lời của anh: chỉ tài khoản nam được viết, sửa, đổi thiệp và câu hỏi.
 const canWriteDebt = (me) => me?.partner === 'male';
+// Lời đáp là lời của em: anh không sửa được.
+const canReplyDebt = (me) => me?.partner === 'female';
 
 function shapeDebtItem(doc, me) {
   return {
     _id: String(doc._id),
     title: doc.title || '',
     body: doc.body || '',
+    reply: doc.reply || '',
+    reply_name: doc.reply_name || '',
+    reply_at: doc.reply_at ? new Date(doc.reply_at).toISOString() : '',
     icon: cleanIcon(doc.icon),
     author_partner: doc.author_partner || '',
     author_name: doc.author_name || '',
@@ -219,12 +242,15 @@ module.exports = {
   DEFAULT_DEBTS,
   TITLE_MAX,
   BODY_MAX,
+  REPLY_MAX,
   QUESTION_MAX,
   normalizeAnswer,
   hashAnswer,
   checkAnswer,
   cleanDebtTitle,
   cleanDebtBody,
+  cleanReply,
+  splitLegacyBody,
   cleanIcon,
   cleanQuestion,
   cleanInvitation,
@@ -233,5 +259,6 @@ module.exports = {
   effectiveAnswerHash,
   shapeDebtItem,
   canWriteDebt,
+  canReplyDebt,
   createAttemptLimiter,
 };
