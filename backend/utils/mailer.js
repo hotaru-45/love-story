@@ -21,7 +21,7 @@ function getTransporter() {
   return transporter;
 }
 
-async function sendMail({ to, subject, html, text }) {
+async function sendMail({ to, subject, html, text, attachments }) {
   if (!isMailConfigured()) throw new Error('SMTP chưa cấu hình (SMTP_USER / SMTP_PASS)');
   const fromName = process.env.MAIL_FROM_NAME || 'Love Story';
   return getTransporter().sendMail({
@@ -30,6 +30,7 @@ async function sendMail({ to, subject, html, text }) {
     subject,
     html,
     text,
+    attachments,
   });
 }
 

@@ -5,7 +5,7 @@ const auth = require('../auth');
 const { composeResolvers } = require('@graphql-tools/resolvers-composition');
 const { DebtBook, DebtItems, Users } = require('../../models');
 const { getCurrentMember } = require('../utils/coupleMember');
-const { requirePartner } = require('../utils/requirePartner');
+const { requirePartner, memberOnly } = require('../utils/requirePartner');
 const { getOrCreateSettings } = require('../utils/loveStorySettings');
 const {
   DEFAULT_QUESTION,
@@ -252,17 +252,18 @@ const resolvers = {
 };
 
 const guard = [auth.check_tenant(), auth.authentication()];
+const writeGuard = [...guard, memberOnly()];
 const resolversComposition = {
   'Query.Debt_gate': guard,
   'Query.Debt_page': guard,
   'Mutation.Debt_unlock': guard,
   'Mutation.Debt_lock': guard,
-  'Mutation.DebtGate_update': guard,
-  'Mutation.DebtInvitation_update': guard,
-  'Mutation.DebtItem_create': guard,
-  'Mutation.DebtItem_update': guard,
-  'Mutation.DebtItem_delete': guard,
-  'Mutation.DebtReply_save': guard,
+  'Mutation.DebtGate_update': writeGuard,
+  'Mutation.DebtInvitation_update': writeGuard,
+  'Mutation.DebtItem_create': writeGuard,
+  'Mutation.DebtItem_update': writeGuard,
+  'Mutation.DebtItem_delete': writeGuard,
+  'Mutation.DebtReply_save': writeGuard,
 };
 
 module.exports = composeResolvers(resolvers, resolversComposition);

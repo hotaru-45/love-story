@@ -1,4 +1,5 @@
 const auth = require('../auth');
+const { memberOnly } = require('../utils/requirePartner');
 const { composeResolvers } = require('@graphql-tools/resolvers-composition');
 const { StoryChapters } = require('../../models');
 const { resolveUploadFile } = require('../utils/resolveUploadFile');
@@ -58,9 +59,9 @@ const resolvers = {
 
 const resolversComposition = {
     'Query.Story_chapters': [auth.check_tenant(), auth.authentication()],
-    'Mutation.StoryChapter_create': [auth.check_tenant(), auth.authentication()],
-    'Mutation.StoryChapter_update': [auth.check_tenant(), auth.authentication()],
-    'Mutation.StoryChapter_delete': [auth.check_tenant(), auth.authentication()],
+    'Mutation.StoryChapter_create': [auth.check_tenant(), auth.authentication(), memberOnly()],
+    'Mutation.StoryChapter_update': [auth.check_tenant(), auth.authentication(), memberOnly()],
+    'Mutation.StoryChapter_delete': [auth.check_tenant(), auth.authentication(), memberOnly()],
 };
 
 module.exports = composeResolvers(resolvers, resolversComposition);

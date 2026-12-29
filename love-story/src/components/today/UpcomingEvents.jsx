@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Popconfirm } from 'antd'
 import dayjs from 'dayjs'
@@ -8,7 +8,8 @@ import { useDaily } from '../../hooks/dailyContext'
 import { createCoupleEvent, deleteCoupleEvent, fetchUpcomingEvents, updateCoupleEvent } from '../../utils/loveStoryApi'
 import { eventKindMeta } from '../../data/eventKindMeta'
 import InlineError from '../ui/InlineError'
-import EventEditor from './EventEditor'
+
+const EventEditor = lazy(() => import('./EventEditor'))
 
 const fmt = (key, f = 'DD/MM') => dayjs(key).format(f)
 
@@ -117,7 +118,11 @@ export default function UpcomingEvents({ className = '' }) {
         </>
       )}
 
-      {editing && <EventEditor event={editing.event} onClose={() => setEditing(null)} onSubmit={handleSubmit} />}
+      {editing && (
+        <Suspense fallback={null}>
+          <EventEditor event={editing.event} onClose={() => setEditing(null)} onSubmit={handleSubmit} />
+        </Suspense>
+      )}
     </div>
   )
 }

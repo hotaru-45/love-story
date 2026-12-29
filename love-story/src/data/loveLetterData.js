@@ -19,7 +19,7 @@ export const loveLetterConfig = {
 //   để `null` sẽ tự lấy theo `loveLetterConfig.anniversaryDate`.
 export const LOVE_LETTER_CONFIG = {
   enabled: true,
-  forceShow: true,
+  forceShow: false,
   anniversaryDay: null,
 };
 

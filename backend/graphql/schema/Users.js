@@ -1,4 +1,5 @@
 const auth = require('../auth');
+const { memberOnly } = require('../utils/requirePartner');
 const { SECRET } = require('../../constants');
 const { hashPassword, verifyPassword } = require('../utils/passwordHash');
 const { composeResolvers } = require('@graphql-tools/resolvers-composition');
@@ -63,7 +64,7 @@ const resolvers = {
 
 const resolversComposition = {
     'Query.User': [auth.check_tenant(), auth.authentication()],
-    'Mutation.User_self_update': [auth.check_tenant(), auth.authentication()],
+    'Mutation.User_self_update': [auth.check_tenant(), auth.authentication(), memberOnly()],
 };
 
 module.exports = composeResolvers(resolvers, resolversComposition);

@@ -21,7 +21,7 @@ const longLived = (cacheName) =>
     cacheName,
     plugins: [
       new CacheableResponsePlugin({ statuses: [0, 200] }),
-      new ExpirationPlugin({ maxEntries: 200, maxAgeSeconds: THIRTY_DAYS }),
+      new ExpirationPlugin({ maxEntries: 400, maxAgeSeconds: THIRTY_DAYS }),
     ],
   })
 

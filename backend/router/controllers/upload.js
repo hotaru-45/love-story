@@ -4,19 +4,27 @@ const formidable = require('formidable');
 const logger = require('../../logger');
 const parseCookies = require('../utils/parseCookies');
 const verifyToken = require('../utils/verifyToken');
+const { getMemberOrThrow } = require('../../graphql/utils/requirePartner');
 const setCors = require('../utils/cors');
 const { uploadToCloudinary } = require('../../utils/cloudinary');
 const { UploadFiles } = require('../../models');
 const { isAllowedUpload, MAX_UPLOAD_BYTES } = require('../utils/uploadPolicy');
 
-function uploadHandler(req, res, params) {
+async function uploadHandler(req, res, params) {
   const tenant = req?.headers?.tenant || parseCookies(req)?.tenant;
 
   res.setHeader('Content-Type', 'application/json; charset=UTF-8');
   setCors(req, res);
 
-  if (!verifyToken(req)) {
+  const payload = verifyToken(req);
+  if (!payload) {
     return res.end(JSON.stringify({ error: 'Unauthorized' }));
+  }
+  // Tài khoản xem không được tải file lên (cùng quy tắc với các mutation).
+  try {
+    await getMemberOrThrow({ payload, tenant });
+  } catch (e) {
+    return res.end(JSON.stringify({ error: e.message }));
   }
 
   const form = new formidable.IncomingForm({ multiples: true, keepExtensions: false, maxFileSize: MAX_UPLOAD_BYTES });

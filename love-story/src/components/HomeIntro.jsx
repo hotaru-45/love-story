@@ -7,6 +7,7 @@ import { useUnlockSystem } from '../hooks/unlockContext'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
 import { usePreferences } from '../hooks/preferencesContext'
 import LoveCounter from './LoveCounter'
+import { responsiveImage } from '../utils/image'
 import { scrollToSection } from '../utils/scrollToSection'
 
 const LOGO_EASTER_EGG_THRESHOLD = 5
@@ -65,7 +66,7 @@ export default function HomeIntro() {
       <motion.div style={lite ? undefined : { y: imageY }} className="absolute inset-0 -z-10">
         {heroBackground && (
           <img
-            src={heroBackground}
+            {...responsiveImage(heroBackground, '100vw')}
             alt=""
             loading="eager"
             fetchPriority="high"

@@ -12,6 +12,12 @@ async function getMemberOrThrow(context) {
   return requirePartner(await getCurrentMember(context));
 }
 
+// Middleware cho resolversComposition: chặn tài khoản xem trước khi vào mutation.
+const memberOnly = () => (next) => async (root, args, context, info) => {
+  await getMemberOrThrow(context);
+  return next(root, args, context, info);
+};
+
 const otherPartner = (p) => (p === 'male' ? 'female' : 'male');
 
-module.exports = { requirePartner, getMemberOrThrow, otherPartner };
+module.exports = { requirePartner, getMemberOrThrow, memberOnly, otherPartner };

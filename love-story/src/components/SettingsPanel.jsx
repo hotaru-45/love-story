@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Archive, Feather, Gauge, Lock, Music, PenLine, X } from 'lucide-react'
 import { usePreferences } from '../hooks/preferencesContext'
-import ContentSettingsEditor from './ContentSettingsEditor'
+import LazyMount from './ui/LazyMount'
 import NotificationToggle from './pwa/NotificationToggle'
-import ArchiveExport from './ArchiveExport'
+
+const ContentSettingsEditor = lazy(() => import('./ContentSettingsEditor'))
+const ArchiveExport = lazy(() => import('./ArchiveExport'))
 
 function Toggle({ icon: Icon, label, description, checked, onChange }) {
   return (
@@ -107,7 +109,9 @@ export default function SettingsPanel({ onClose, onRelock }) {
             <Archive className="h-4 w-4" aria-hidden="true" />
             Tải bản lưu trữ
           </button>
-          <ArchiveExport open={archiveOpen} onClose={() => setArchiveOpen(false)} />
+          <LazyMount when={archiveOpen}>
+            <ArchiveExport open={archiveOpen} onClose={() => setArchiveOpen(false)} />
+          </LazyMount>
           <button
             type="button"
             onClick={() => {
@@ -123,7 +127,11 @@ export default function SettingsPanel({ onClose, onRelock }) {
       </motion.div>
 
       <AnimatePresence>
-        {contentEditorOpen && <ContentSettingsEditor onClose={() => setContentEditorOpen(false)} />}
+        {contentEditorOpen && (
+          <Suspense fallback={null}>
+            <ContentSettingsEditor onClose={() => setContentEditorOpen(false)} />
+          </Suspense>
+        )}
       </AnimatePresence>
     </motion.div>
   )

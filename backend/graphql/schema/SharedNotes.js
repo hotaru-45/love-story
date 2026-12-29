@@ -1,4 +1,5 @@
 const auth = require('../auth');
+const { memberOnly } = require('../utils/requirePartner');
 const { composeResolvers } = require('@graphql-tools/resolvers-composition');
 const { SharedNotes } = require('../../models');
 const NoteSchema = require('../../models/schemas/T2006_SharedNotes');
@@ -100,13 +101,14 @@ const resolvers = {
 };
 
 const guard = [auth.check_tenant(), auth.authentication()];
+const writeGuard = [...guard, memberOnly()];
 const resolversComposition = {
   'Query.Shared_notes': guard,
-  'Mutation.SharedNote_create': guard,
-  'Mutation.SharedNote_update': guard,
-  'Mutation.SharedNote_pin': guard,
-  'Mutation.SharedNote_delete': guard,
-  'Mutation.SharedNote_restore': guard,
+  'Mutation.SharedNote_create': writeGuard,
+  'Mutation.SharedNote_update': writeGuard,
+  'Mutation.SharedNote_pin': writeGuard,
+  'Mutation.SharedNote_delete': writeGuard,
+  'Mutation.SharedNote_restore': writeGuard,
 };
 
 module.exports = composeResolvers(resolvers, resolversComposition);

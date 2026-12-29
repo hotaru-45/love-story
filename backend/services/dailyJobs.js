@@ -43,6 +43,7 @@ registerDailyJob('checkinReminder', ({ force, test }) =>
 
 registerDailyJob('capsuleOpen', (ctx) => require('./capsuleOpen').runCapsuleOpen(ctx));
 registerDailyJob('eventReminder', (ctx) => require('./eventReminder').runEventReminder(ctx));
+registerDailyJob('backup', (ctx) => require('./backup').runBackup(ctx));
 
 // Có job lỗi → endpoint trả 500 để GitHub Actions thử lại (thiếu tenant chỉ là bỏ qua).
 function hasJobError(results) {

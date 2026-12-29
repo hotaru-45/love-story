@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, KeyRound, Lock } from 'lucide-react'
 import { usePreferences } from '../../hooks/preferencesContext'
@@ -22,14 +22,19 @@ import OrdinaryDay from './OrdinaryDay'
 import Afterword from './Afterword'
 import WeddingInvitation from './WeddingInvitation'
 import Ledger from './Ledger'
-import DebtEditor from './DebtEditor'
-import ReplyEditor from './ReplyEditor'
-import InvitationEditor from './InvitationEditor'
-import SecretSettings from './SecretSettings'
+import AntdRoot from '../../components/AntdRoot'
 import './debtBook.css'
 
+const DebtEditor = lazy(() => import('./DebtEditor'))
+const ReplyEditor = lazy(() => import('./ReplyEditor'))
+const InvitationEditor = lazy(() => import('./InvitationEditor'))
+const SecretSettings = lazy(() => import('./SecretSettings'))
+
+// Theme antd riêng cho trang ẩn "Anh nợ em": son đỏ cũ, không hồng.
+const DEBT_TOKEN = { colorPrimary: '#7d2b22', colorLink: '#7d2b22', colorBgElevated: '#f7f0e3', borderRadius: 6 }
+
 // Trang ẩn "Anh nợ em" (spec: docs/superpowers/specs/2026-12-10-anh-no-em-design.md).
-export default function DebtBookPage() {
+function DebtBook() {
   const { lite } = usePreferences()
   const navigate = useNavigate()
   const [state, setState] = useState({ status: 'loading' }) // loading | locked | error | ready
@@ -212,18 +217,28 @@ export default function DebtBookPage() {
         </main>
       )}
 
-      {editing?.kind === 'item' && (
-        <DebtEditor item={editing.item} onSave={saveItem} onClose={() => setEditing(null)} />
-      )}
-      {editing?.kind === 'reply' && (
-        <ReplyEditor item={editing.item} onSave={saveReply} onClose={() => setEditing(null)} />
-      )}
-      {editing?.kind === 'invitation' && (
-        <InvitationEditor invitation={page.invitation} onSave={saveInvitation} onClose={() => setEditing(null)} />
-      )}
-      {editing?.kind === 'secret' && (
-        <SecretSettings question={page.question} onSave={saveSecret} onClose={() => setEditing(null)} />
-      )}
+      <Suspense fallback={null}>
+        {editing?.kind === 'item' && (
+          <DebtEditor item={editing.item} onSave={saveItem} onClose={() => setEditing(null)} />
+        )}
+        {editing?.kind === 'reply' && (
+          <ReplyEditor item={editing.item} onSave={saveReply} onClose={() => setEditing(null)} />
+        )}
+        {editing?.kind === 'invitation' && (
+          <InvitationEditor invitation={page.invitation} onSave={saveInvitation} onClose={() => setEditing(null)} />
+        )}
+        {editing?.kind === 'secret' && (
+          <SecretSettings question={page.question} onSave={saveSecret} onClose={() => setEditing(null)} />
+        )}
+      </Suspense>
     </div>
+  )
+}
+
+export default function DebtBookPage() {
+  return (
+    <AntdRoot token={DEBT_TOKEN}>
+      <DebtBook />
+    </AntdRoot>
   )
 }

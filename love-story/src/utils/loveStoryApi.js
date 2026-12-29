@@ -116,6 +116,19 @@ export async function fetchLoveStoryPage() {
   return data.LoveStory_page
 }
 
+// Dữ liệu trang chủ được hỏi sớm (utils/preloadHome.js); lần đọc đầu tiên lấy
+// lại đúng request đó, các lần sau hỏi mới.
+let warmPage = null
+export function warmLoveStoryPage() {
+  warmPage ??= fetchLoveStoryPage()
+  warmPage.catch(() => {})
+}
+export function takeLoveStoryPage() {
+  const page = warmPage ?? fetchLoveStoryPage()
+  warmPage = null
+  return page
+}
+
 const PUBLIC_SETTINGS_QUERY = `
   query LoveStoryPublicSettings($code_company: String!) {
     LoveStory_public_settings(code_company: $code_company) {

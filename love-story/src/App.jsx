@@ -1,19 +1,16 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { HashRouter, Navigate, Routes, Route, useNavigate } from 'react-router-dom'
-import { App as AntdApp, ConfigProvider } from 'antd'
 import PreferencesProvider from './components/PreferencesProvider'
-import UnlockProvider from './components/UnlockProvider'
-import LoveStoryDataProvider from './components/LoveStoryDataProvider'
-import DailyProvider from './components/DailyProvider'
+import PageLoading from './components/PageLoading'
 import Login from './pages/Login'
-import Experience from './pages/Experience'
 import ClosingNotice from './components/closing/ClosingNotice'
 import { usePreferences } from './hooks/preferencesContext'
-import viVN from 'antd/locale/vi_VN'
 import { clearAuthenticated, isAuthenticated, AUTH_EXPIRED_EVENT } from './utils/auth'
 import { unlinkPushOnLogout } from './hooks/usePushSubscription'
+import { loadHome } from './utils/preloadHome'
 
+const HomePage = lazy(loadHome)
 const DebtBookPage = lazy(() => import('./pages/DebtBook'))
 const AnswerBookPage = lazy(() => import('./pages/AnswerBook'))
 const WrappedPage = lazy(() => import('./pages/Wrapped'))
@@ -22,23 +19,6 @@ const NotFoundPage = lazy(() => import('./pages/NotFound'))
 // Build với VITE_ONLY_404=1 thì cả web chỉ hiện trang 404 (tạm ẩn web).
 // Build lại bình thường (npm run deploy) là web trở về như cũ.
 const ONLY_404 = import.meta.env.VITE_ONLY_404 === '1'
-
-// Token antd đồng bộ với design system trong styles/index.css (rose-600 đạt
-// tương phản 4.5:1 với chữ trắng; font Be Vietnam Pro).
-const APP_THEME = {
-  token: {
-    colorPrimary: '#e11d48',
-    colorLink: '#e11d48',
-    borderRadius: 14,
-    fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
-    controlHeight: 40,
-    controlHeightLG: 48,
-  },
-  components: {
-    Button: { primaryShadow: 'none', fontWeight: 500 },
-    Modal: { borderRadiusLG: 24 },
-  },
-}
 
 // Lắng nghe sự kiện phát ra khi API phát hiện token hết hạn (xem
 // `utils/auth.js#notifyAuthExpired`) và điều hướng về trang Login thay vì để
@@ -75,24 +55,10 @@ function HomeRoute() {
   }
 
   return (
-    <ConfigProvider theme={APP_THEME} locale={viVN}>
-      <AntdApp>
-        <LoveStoryDataProvider>
-          <DailyProvider>
-            <UnlockProvider>
-              <Experience onRelock={handleRelock} />
-            </UnlockProvider>
-          </DailyProvider>
-        </LoveStoryDataProvider>
-      </AntdApp>
-    </ConfigProvider>
+    <Suspense fallback={<PageLoading />}>
+      <HomePage onRelock={handleRelock} />
+    </Suspense>
   )
-}
-
-// Theme antd riêng cho trang ẩn "Anh nợ em": son đỏ cũ, không hồng.
-const DEBT_THEME = {
-  ...APP_THEME,
-  token: { ...APP_THEME.token, colorPrimary: '#7d2b22', colorLink: '#7d2b22', colorBgElevated: '#f7f0e3', borderRadius: 6 },
 }
 
 function DebtRoute() {
@@ -100,13 +66,9 @@ function DebtRoute() {
     return <Navigate to="/" replace />
   }
   return (
-    <ConfigProvider theme={DEBT_THEME} locale={viVN}>
-      <AntdApp>
-        <Suspense fallback={<div className="min-h-svh bg-ash" />}>
-          <DebtBookPage />
-        </Suspense>
-      </AntdApp>
-    </ConfigProvider>
+    <Suspense fallback={<div className="min-h-svh bg-ash" />}>
+      <DebtBookPage />
+    </Suspense>
   )
 }
 

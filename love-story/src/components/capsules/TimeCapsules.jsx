@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { Suspense, lazy, useCallback, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Tooltip } from 'antd'
 import { Lock, Mail, MailOpen, PenLine } from 'lucide-react'
@@ -15,9 +15,10 @@ import {
   markCapsuleRead,
   updateTimeCapsule,
 } from '../../utils/loveStoryApi'
-import CapsuleWriter from './CapsuleWriter'
 import CapsuleLetter from './CapsuleLetter'
 import { formatKey } from './capsuleDates'
+
+const CapsuleWriter = lazy(() => import('./CapsuleWriter'))
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -174,13 +175,15 @@ export default function TimeCapsules() {
       </div>
 
       {writer && (
-        <CapsuleWriter
-          open
-          capsule={writer.capsule}
-          startDate={coupleInfo.startDate}
-          onClose={() => setWriter(null)}
-          onSubmit={handleSubmit}
-        />
+        <Suspense fallback={null}>
+          <CapsuleWriter
+            open
+            capsule={writer.capsule}
+            startDate={coupleInfo.startDate}
+            onClose={() => setWriter(null)}
+            onSubmit={handleSubmit}
+          />
+        </Suspense>
       )}
 
       <AnimatePresence>

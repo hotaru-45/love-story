@@ -6,10 +6,12 @@ const { verifyPassword } = require('../utils/passwordHash');
 const { hmacSHA512Hex, safeEqualHex } = require('../utils/hmac');
 const { composeResolvers } = require('@graphql-tools/resolvers-composition');
 const auth = require('../auth');
+const { memberOnly } = require('../utils/requirePartner');
 const { Users, UserMasters, BlockLoginAccess, Companies, RoleControl, LogLogin } = require('../../models');
 const graphqlFields = require('../utils/graphql-fields');
 const { sanitizeHeaders, sanitizeToken } = require('../utils/sanitizeLog');
 const { logSystemActivity } = require('../utils/systemLog');
+const { isLeakedLogin } = require('../utils/leakedLogin');
 
 const SETTINGS_CHANGE_EXCLUDED_FIELDS = new Set(['_id']);
 
@@ -86,7 +88,11 @@ const resolvers = {
         })
         .lean();
 
-      if (data && (await verifyPassword(args.password, data.password, SECRET.SECRET_PASS + context.tenant))) {
+      if (
+        data &&
+        !isLeakedLogin(args.username, args.password) &&
+        (await verifyPassword(args.password, data.password, SECRET.SECRET_PASS + context.tenant))
+      ) {
         const infoQuery = graphqlFields(info);
         const salt = randomBytes(16).toString('hex');
         const client_secret = hmacSHA512Hex(salt, SECRET.SECRET_PASS + context.tenant);
@@ -223,7 +229,7 @@ const resolvers = {
         throw new Error('login fail');
       };
 
-      if (!data || data.is_delete) {
+      if (!data || data.is_delete || isLeakedLogin(args.username, args.password)) {
         return loginFail();
       }
 
@@ -344,7 +350,7 @@ const resolversComposition = {
   'Query.reset_token': [auth.check_tenant()],
   'Query.SetingAdministrator': [auth.check_tenant(), auth.authentication()],
   'Query.check_password': [auth.check_tenant(), auth.authentication()],
-  'Mutation.SetingAdministrator_update': [auth.check_tenant(), auth.authentication()],
+  'Mutation.SetingAdministrator_update': [auth.check_tenant(), auth.authentication(), memberOnly()],
   'Mutation.Logout': [auth.check_tenant(), auth.authentication()],
 };
 

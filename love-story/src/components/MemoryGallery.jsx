@@ -1,14 +1,17 @@
-import { useEffect, useState } from 'react'
+import { lazy, useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { App as AntdApp, Popconfirm } from 'antd'
 import { ImagePlus, Pencil, Trash2, X } from 'lucide-react'
 import { getMood } from '../data/moodMeta'
 import { useUnlockSystem } from '../hooks/unlockContext'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
+import { responsiveImage } from '../utils/image'
 import MemoryViewer from './MemoryViewer'
-import GalleryPhotoEditor from './GalleryPhotoEditor'
+import LazyMount from './ui/LazyMount'
 import SectionHeading from './ui/SectionHeading'
 import Portal from './ui/Portal'
+
+const GalleryPhotoEditor = lazy(() => import('./GalleryPhotoEditor'))
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -133,7 +136,12 @@ export default function MemoryGallery() {
                 <Tile key={story.id} index={i} onClick={() => setActiveId(story.id)} label={`Xem kỷ niệm: ${story.title}`}>
                   {story.image ? (
                     <img
-                      src={story.image}
+                      {...responsiveImage(
+                        story.image,
+                        i % 6 === 0
+                          ? '(min-width: 1200px) 580px, (min-width: 1024px) 50vw, (min-width: 640px) 66vw, 100vw'
+                          : '(min-width: 1200px) 290px, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw',
+                      )}
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -179,7 +187,7 @@ export default function MemoryGallery() {
                 className="group relative block w-full break-inside-avoid overflow-hidden rounded-2xl bg-plum-800 ring-1 ring-white/5"
               >
                 <img
-                  src={photo.src}
+                  {...responsiveImage(photo.src, '(min-width: 1200px) 290px, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw')}
                   alt=""
                   loading="lazy"
                   decoding="async"
@@ -225,8 +233,12 @@ export default function MemoryGallery() {
         </AnimatePresence>
       </Portal>
 
-      <GalleryPhotoEditor open={addingPhoto} photo={null} onClose={() => setAddingPhoto(false)} />
-      <GalleryPhotoEditor open={Boolean(editingPhoto)} photo={editingPhoto} onClose={() => setEditingPhoto(null)} />
+      <LazyMount when={addingPhoto}>
+        <GalleryPhotoEditor open={addingPhoto} photo={null} onClose={() => setAddingPhoto(false)} />
+      </LazyMount>
+      <LazyMount when={Boolean(editingPhoto)}>
+        <GalleryPhotoEditor open={Boolean(editingPhoto)} photo={editingPhoto} onClose={() => setEditingPhoto(null)} />
+      </LazyMount>
     </section>
   )
 }

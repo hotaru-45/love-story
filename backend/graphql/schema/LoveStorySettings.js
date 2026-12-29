@@ -1,4 +1,5 @@
 const auth = require('../auth');
+const { memberOnly } = require('../utils/requirePartner');
 const { composeResolvers } = require('@graphql-tools/resolvers-composition');
 const { LoveStorySettings } = require('../../models');
 const { resolveUploadFile } = require('../utils/resolveUploadFile');
@@ -35,7 +36,7 @@ const resolvers = {
 const resolversComposition = {
     'Query.LoveStory_settings': [auth.check_tenant(), auth.authentication()],
     'Query.LoveStory_public_settings': [auth.check_company()],
-    'Mutation.LoveStorySettings_update': [auth.check_tenant(), auth.authentication()],
+    'Mutation.LoveStorySettings_update': [auth.check_tenant(), auth.authentication(), memberOnly()],
 };
 
 module.exports = composeResolvers(resolvers, resolversComposition);

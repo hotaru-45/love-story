@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { App as AntdApp, ConfigProvider, Form, Input, theme as antdTheme } from "antd";
-import viVN from "antd/locale/vi_VN";
-import { ArrowRight, Heart, KeyRound, LoaderCircle, RotateCcw, User } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Heart, KeyRound, LoaderCircle, RotateCcw, User } from "lucide-react";
 import dayjs from "dayjs";
 import "dayjs/locale/vi";
 import { setAuthenticated } from "../../utils/auth";
 import { loginRequest } from "../../utils/api";
 import { fetchPublicSettings, fileUrl } from "../../utils/loveStoryApi";
+import { responsiveImage } from "../../utils/image";
+import { loadHome, preloadHome } from "../../utils/preloadHome";
 
 dayjs.locale("vi");
 
@@ -25,29 +25,6 @@ const LOVE_QUOTES = [
 ];
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// antd ở chế độ tối, đồng bộ màu với design system (styles/index.css).
-const loginTheme = {
-  algorithm: antdTheme.darkAlgorithm,
-  token: {
-    colorPrimary: "#fb7185",
-    colorBgContainer: "rgba(255,255,255,0.04)",
-    colorBgElevated: "#211727",
-    colorBorder: "rgba(255,255,255,0.12)",
-    colorText: "#f6e9ee",
-    colorTextPlaceholder: "#a08d99",
-    colorTextLabel: "#cdbcc7",
-    colorError: "#fda4af",
-    borderRadius: 14,
-    controlHeightLG: 52,
-    fontSize: 15,
-    fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
-  },
-  components: {
-    Input: { activeShadow: "0 0 0 4px rgba(251,113,133,0.15)", hoverBorderColor: "rgba(251,113,133,0.5)" },
-    Form: { labelColor: "#cdbcc7", verticalLabelPadding: "0 0 6px" },
-  },
-};
 
 function useRotatingQuote() {
   const [index, setIndex] = useState(() => Math.floor(Math.random() * LOVE_QUOTES.length));
@@ -80,7 +57,7 @@ function Showcase({ coupleInfo, heroBackground }) {
     <div className="grain relative h-[42svh] w-full shrink-0 overflow-hidden md:h-full md:w-[56%] lg:w-[60%]">
       {heroBackground ? (
         <img
-          src={heroBackground}
+          {...responsiveImage(heroBackground, "(min-width: 768px) 60vw, 100vw")}
           alt=""
           fetchPriority="high"
           className="animate-ken-burns h-full w-full object-cover"
@@ -126,31 +103,83 @@ function Showcase({ coupleInfo, heroBackground }) {
   );
 }
 
+// Ô nhập tự viết (không dùng antd) để trang đăng nhập mở thật nhanh.
+function LoginField({ id, label, icon: Icon, error, inputRef, children, ...inputProps }) {
+  return (
+    <div className="mb-6">
+      <label htmlFor={id} className="mb-1.5 block text-[15px] text-mist">
+        {label}
+      </label>
+      <div className="login-field" data-invalid={Boolean(error)}>
+        <Icon className="h-4 w-4 shrink-0 text-dusk" aria-hidden="true" />
+        <input
+          id={id}
+          name={id}
+          ref={inputRef}
+          placeholder={label}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          {...inputProps}
+        />
+        {children}
+      </div>
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-rose-300">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function LoginCard({ settingsReady, settingsError, onRetry }) {
   const navigate = useNavigate();
-  const { notification } = AntdApp.useApp();
-  const [form] = Form.useForm();
+  const usernameRef = useRef(null);
+  const passwordRef = useRef(null);
+  const [errors, setErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
-  async function handleLogin(formValues) {
+  // Trong lúc gõ mật khẩu thì tải sẵn mã trang chủ.
+  useEffect(() => {
+    const id = setTimeout(() => loadHome().catch(() => {}), 1500);
+    return () => clearTimeout(id);
+  }, []);
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    if (submitting) return;
+    // Đọc thẳng từ ô nhập: có trình duyệt tự điền mà không bắn onChange.
+    const username = usernameRef.current.value.trim();
+    const password = passwordRef.current.value;
+    const missing = {
+      username: username ? "" : "Vui lòng nhập tên đăng nhập",
+      password: password ? "" : "Vui lòng nhập mật khẩu",
+    };
+    setErrors(missing);
+    if (missing.username || missing.password) {
+      (missing.username ? usernameRef : passwordRef).current.focus();
+      return;
+    }
+
     setSubmitting(true);
-    const { token, tenant, error } = await loginRequest({
-      username: formValues.username.trim(),
-      password: formValues.password,
-    });
+    const { token, tenant, error } = await loginRequest({ username, password });
 
     if (error) {
       setSubmitting(false);
-      notification.error({ title: "Không thể đăng nhập", description: error, placement: "top" });
+      setErrors({ form: error });
       return;
     }
 
     setAuthenticated(token, tenant);
+    preloadHome();
     setLeaving(true);
     await wait(450);
     navigate("/home", { replace: true });
   }
+
+  const clearError = (key) => () => (errors[key] || errors.form) && setErrors((e) => ({ ...e, [key]: "", form: "" }));
 
   return (
     <div className={`w-full max-w-[420px] transition-[opacity,transform] duration-500 ${leaving ? "translate-y-2 opacity-0" : "opacity-100"}`}>
@@ -161,31 +190,43 @@ function LoginCard({ settingsReady, settingsError, onRetry }) {
           Nơi này chỉ dành cho hai người. Đăng nhập để mở lại những kỷ niệm của mình.
         </p>
 
-        <Form
-          form={form}
-          layout="vertical"
-          requiredMark={false}
-          onFinish={handleLogin}
-          autoComplete="on"
-          className="!mt-9"
-        >
-          <Form.Item name="username" label="Tên đăng nhập" rules={[{ required: true, message: "Vui lòng nhập tên đăng nhập" }]}>
-            <Input
-              size="large"
-              autoComplete="username"
-              prefix={<User className="mr-1 h-4 w-4 text-dusk" aria-hidden="true" />}
-              placeholder="Tên đăng nhập"
-            />
-          </Form.Item>
+        <form onSubmit={handleLogin} noValidate className="mt-9">
+          <LoginField
+            id="username"
+            label="Tên đăng nhập"
+            icon={User}
+            inputRef={usernameRef}
+            error={errors.username}
+            onChange={clearError("username")}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+          />
+          <LoginField
+            id="password"
+            label="Mật khẩu"
+            icon={KeyRound}
+            type={showPassword ? "text" : "password"}
+            inputRef={passwordRef}
+            error={errors.password}
+            onChange={clearError("password")}
+            autoComplete="current-password"
+          >
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+              className="-mr-2.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-dusk transition-colors hover:text-blush"
+            >
+              {showPassword ? <Eye className="h-4 w-4" aria-hidden="true" /> : <EyeOff className="h-4 w-4" aria-hidden="true" />}
+            </button>
+          </LoginField>
 
-          <Form.Item name="password" label="Mật khẩu" rules={[{ required: true, message: "Vui lòng nhập mật khẩu" }]}>
-            <Input.Password
-              size="large"
-              autoComplete="current-password"
-              prefix={<KeyRound className="mr-1 h-4 w-4 text-dusk" aria-hidden="true" />}
-              placeholder="Mật khẩu"
-            />
-          </Form.Item>
+          {errors.form && (
+            <p role="alert" className="mb-4 rounded-2xl border border-rose-300/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+              {errors.form}
+            </p>
+          )}
 
           <button type="submit" disabled={submitting} className="btn-primary mt-4 w-full py-3.5 text-base">
             {submitting ? (
@@ -214,7 +255,7 @@ function LoginCard({ settingsReady, settingsError, onRetry }) {
               </button>
             </div>
           )}
-        </Form>
+        </form>
       </div>
     </div>
   );
@@ -259,7 +300,7 @@ function usePublicSettings() {
   };
 }
 
-function LoginScreen() {
+export default function Login() {
   const { ready, error, retry, coupleInfo, heroBackground } = usePublicSettings();
 
   return (
@@ -277,15 +318,5 @@ function LoginScreen() {
         />
       </main>
     </div>
-  );
-}
-
-export default function Login() {
-  return (
-    <ConfigProvider theme={loginTheme} locale={viVN}>
-      <AntdApp>
-        <LoginScreen />
-      </AntdApp>
-    </ConfigProvider>
   );
 }

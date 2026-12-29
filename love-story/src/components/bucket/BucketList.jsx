@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Dropdown } from 'antd'
 import dayjs from 'dayjs'
@@ -17,7 +17,9 @@ import {
   updateBucketItem,
 } from '../../utils/loveStoryApi'
 import { BUCKET_CATEGORIES, BUCKET_SUGGESTIONS, bucketCategoryMeta } from '../../data/bucketMeta'
-import BucketCompleteModal from './BucketCompleteModal'
+import { responsiveImage } from '../../utils/image'
+
+const BucketCompleteModal = lazy(() => import('./BucketCompleteModal'))
 
 const TITLE_MAX = 120
 const EASE = [0.22, 1, 0.36, 1]
@@ -111,7 +113,7 @@ function DoneCard({ item, canWrite, onUndo, onOpenStory }) {
     <li className="flex flex-col gap-3 rounded-2xl bg-[#fbf6ee] p-3 pb-4 text-ink shadow-[0_24px_50px_-28px_rgba(0,0,0,0.85)]">
       <div className="aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#efe2cf]">
         {item.photo ? (
-          <img src={item.photo} alt={`Ảnh: ${item.title}`} loading="lazy" className="h-full w-full object-cover" />
+          <img {...responsiveImage(item.photo, '(min-width: 1024px) 350px, (min-width: 640px) 50vw, 100vw')} alt={`Ảnh: ${item.title}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-ink/40">
             <Camera className="h-8 w-8" aria-hidden="true" />
@@ -382,7 +384,9 @@ export default function BucketList({ onOpenStory }) {
       </div>
 
       {completing && (
-        <BucketCompleteModal item={completing} onClose={() => setCompleting(null)} onSubmit={handleComplete} />
+        <Suspense fallback={null}>
+          <BucketCompleteModal item={completing} onClose={() => setCompleting(null)} onSubmit={handleComplete} />
+        </Suspense>
       )}
     </section>
   )

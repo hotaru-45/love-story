@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import dayjs from 'dayjs'
+import { imageAt } from '../../utils/image'
 import { BookHeart, ChevronLeft, ChevronRight, MessageCircleQuestion, StickyNote } from 'lucide-react'
 
 const EASE = [0.22, 1, 0.36, 1]
@@ -23,7 +24,7 @@ function ItemBody({ item, onOpenStory }) {
       >
         <span className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-white/5">
           {item.image ? (
-            <img src={item.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <img src={imageAt(item.image, 240)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
           ) : (
             <span className="flex h-full w-full items-center justify-center text-rose-300">
               <BookHeart className="h-6 w-6" aria-hidden="true" />

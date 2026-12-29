@@ -45,27 +45,19 @@ export default defineConfig({
     }),
   ],
   build: {
-    // antd (dùng gần như ở mọi trang: Form, Modal, DatePicker, Upload...) tự
-    // nó đã hơn 900kB sau khi tách riêng ở dưới — không tách nhỏ thêm được
-    // bao nhiêu, nên nới ngưỡng cảnh báo thay vì cố ép xuống 500kB mặc định.
-    chunkSizeWarningLimit: 1000,
+    // antd không gom vào một file: để bundler tự chia theo trang dùng tới, nhờ
+    // vậy trang đăng nhập không tải antd, còn Form/DatePicker/Upload chỉ tải khi
+    // mở form chỉnh sửa.
+    chunkSizeWarningLimit: 600,
     rolldownOptions: {
       output: {
-        // Tách các lib nặng (antd, framer-motion, react-router...) ra khỏi
-        // chunk chính — trước đó tất cả gộp vào 1 file ~1MB do được import
-        // trực tiếp (không lazy) ở App.jsx/Login.
-        manualChunks(id) {
-          if (!id.includes('node_modules')) return undefined
-          // Chỉ dùng khi bấm "Tải ảnh thiệp" (import động): để Vite tách chunk riêng, tải lúc cần.
-          if (id.includes('html-to-image')) return undefined
-          // Bản đồ (Leaflet + CSS) chỉ tải khi section bản đồ / ô chọn nơi sắp hiện.
-          if (id.includes('/leaflet/')) return undefined
-          if (id.includes('@ant-design') || id.includes('/antd/')) return 'antd'
-          if (id.includes('framer-motion')) return 'framer-motion'
-          if (id.includes('react-router') || id.includes('/react-dom/') || id.includes('/react/') || id.includes('/scheduler/')) {
-            return 'react-vendor'
-          }
-          return 'vendor'
+        codeSplitting: {
+          groups: [
+            { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/, priority: 20 },
+            { name: 'framer-motion', test: /node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/, priority: 10 },
+            // Mỗi icon là một file riêng: gom lại để khỏi thành hàng chục request nhỏ.
+            { name: 'icons', test: /node_modules[\\/]lucide-react[\\/]/, priority: 5 },
+          ],
         },
       },
     },

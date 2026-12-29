@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { App as AntdApp, Modal, Dropdown, Button } from 'antd'
 import { ExclamationCircleFilled } from '@ant-design/icons'
@@ -6,9 +6,12 @@ import { ArrowRight, Lock, MoreHorizontal, Pencil, Plus, Rewind, Sparkles, Trash
 import { getMood } from '../data/moodMeta'
 import { useUnlockSystem } from '../hooks/unlockContext'
 import { useLoveStoryData } from '../hooks/loveStoryDataContext'
-import StoryChapterEditor from './StoryChapterEditor'
+import { responsiveImage } from '../utils/image'
+import LazyMount from './ui/LazyMount'
 import SectionHeading from './ui/SectionHeading'
 import MoodChip from './ui/MoodChip'
+
+const StoryChapterEditor = lazy(() => import('./StoryChapterEditor'))
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -45,7 +48,7 @@ function StoryChapterCard({ story, index, onOpen, onEdit, onDelete }) {
       >
         {story.image ? (
           <img
-            src={story.image}
+            {...responsiveImage(story.image, '(min-width: 1200px) 660px, (min-width: 768px) 56vw, 100vw')}
             alt={locked ? '' : story.title}
             loading={index === 0 ? 'eager' : 'lazy'}
             decoding="async"
@@ -274,8 +277,12 @@ export default function StoryEngine({ onOpen }) {
         )}
       </div>
 
-      <StoryChapterEditor open={adding} story={null} onClose={() => setAdding(false)} />
-      <StoryChapterEditor open={Boolean(editing)} story={editing} onClose={() => setEditing(null)} />
+      <LazyMount when={adding}>
+        <StoryChapterEditor open={adding} story={null} onClose={() => setAdding(false)} />
+      </LazyMount>
+      <LazyMount when={Boolean(editing)}>
+        <StoryChapterEditor open={Boolean(editing)} story={editing} onClose={() => setEditing(null)} />
+      </LazyMount>
       <DeleteChapterModal story={deleteTarget} onCancel={() => setDeleteTarget(null)} onConfirm={handleDelete} />
     </section>
   )

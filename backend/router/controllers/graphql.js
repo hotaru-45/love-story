@@ -44,6 +44,10 @@ function createDocument(query) {
   return parse(source);
 }
 
+function isMutation(query) {
+  return createDocument(query).definitions.some((d) => d.operation === 'mutation');
+}
+
 async function log_API(context, query, variables, headers, error) {
   const rawTenant = context?.tenant;
   const tenant = (await isValidTenant(rawTenant)) ? rawTenant : 'master';
@@ -125,8 +129,12 @@ function graphqlHandler(req, res, params) {
                 result.data.error = result.errors[0];
                 delete result.errors;
               }
-              if (!fieldS.includes('login')) {
-                log_API(context, fields.query, fields.variables, req?.headers, result.errors);
+              // Chỉ ghi log thao tác ghi và lỗi: trang chủ tự làm mới mỗi 30s, ghi cả
+              // query đọc thì collection log phình mãi (Atlas free chỉ có 512 MB).
+              if (!fieldS.includes('login') && (result.errors || isMutation(fields.query))) {
+                log_API(context, fields.query, fields.variables, req?.headers, result.errors).catch((e) =>
+                  logger.error(`log_API: ${e.message}`)
+                );
               }
               setCors(req, res);
               res.writeHead(

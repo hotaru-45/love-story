@@ -1,4 +1,5 @@
 const auth = require('../auth');
+const { memberOnly } = require('../utils/requirePartner');
 const { composeResolvers } = require('@graphql-tools/resolvers-composition');
 const { GalleryPhotos } = require('../../models');
 const { resolveUploadFile } = require('../utils/resolveUploadFile');
@@ -51,9 +52,9 @@ const resolvers = {
 
 const resolversComposition = {
     'Query.Gallery_photos': [auth.check_tenant(), auth.authentication()],
-    'Mutation.GalleryPhoto_create': [auth.check_tenant(), auth.authentication()],
-    'Mutation.GalleryPhoto_update': [auth.check_tenant(), auth.authentication()],
-    'Mutation.GalleryPhoto_delete': [auth.check_tenant(), auth.authentication()],
+    'Mutation.GalleryPhoto_create': [auth.check_tenant(), auth.authentication(), memberOnly()],
+    'Mutation.GalleryPhoto_update': [auth.check_tenant(), auth.authentication(), memberOnly()],
+    'Mutation.GalleryPhoto_delete': [auth.check_tenant(), auth.authentication(), memberOnly()],
 };
 
 module.exports = composeResolvers(resolvers, resolversComposition);

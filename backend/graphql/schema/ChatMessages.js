@@ -1,4 +1,5 @@
 const auth = require('../auth');
+const { memberOnly } = require('../utils/requirePartner');
 const { composeResolvers } = require('@graphql-tools/resolvers-composition');
 const { ChatMessages } = require('../../models');
 
@@ -46,9 +47,9 @@ const resolvers = {
 
 const resolversComposition = {
     'Query.Chat_messages': [auth.check_tenant(), auth.authentication()],
-    'Mutation.ChatMessage_create': [auth.check_tenant(), auth.authentication()],
-    'Mutation.ChatMessage_update': [auth.check_tenant(), auth.authentication()],
-    'Mutation.ChatMessage_delete': [auth.check_tenant(), auth.authentication()],
+    'Mutation.ChatMessage_create': [auth.check_tenant(), auth.authentication(), memberOnly()],
+    'Mutation.ChatMessage_update': [auth.check_tenant(), auth.authentication(), memberOnly()],
+    'Mutation.ChatMessage_delete': [auth.check_tenant(), auth.authentication(), memberOnly()],
 };
 
 module.exports = composeResolvers(resolvers, resolversComposition);

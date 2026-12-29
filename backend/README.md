@@ -48,6 +48,9 @@ Khởi động lần đầu, `server.js` tự seed:
 - Tài khoản **master** (`sadmin`/`sadmin`) — dùng cho `LoginMaster`, quản trị toàn hệ thống.
 - Company `LOVESTORY` + user **`love`/`123456`** — đây là tài khoản trang Login FE dùng, qua query `login(code_company: "LOVESTORY", ...)`.
 
+Các mật khẩu mặc định trên chỉ dùng được ở máy local: khi `NODE_ENV=production` server luôn từ chối
+chúng (`graphql/utils/leakedLogin.js`). Tài khoản xem trên web thật lấy mật khẩu từ `VIEWER_PASSWORD`.
+
 Test nhanh không cần FE:
 
 ```bash
@@ -112,6 +115,22 @@ Ghi lại để lần sau (đổi cluster, tạo tenant mới...) không mất c
    vậy nên không phát hiện được lúc dev). Tenant seed sẵn cho FE
    (`COUPLE_TENANT_ID` trong `server.js`) dùng chuỗi ngắn cố định
    (`'lovestory'`) thay vì `randomUUID()` để né giới hạn này.
+
+## 🗝️ Sao lưu tự động
+
+Đặt `BACKUP_PASSPHRASE` (từ 12 ký tự) trên Render là bật. Server gửi về `NOTIFY_TO`:
+- mỗi 7 ngày một bản đầy đủ dữ liệu (trừ log);
+- ảnh / ghi âm: mỗi file một lần, chia nhiều ngày nếu nhiều.
+
+File đính kèm `.lsbak` đã mã hoá AES-256. **Mất cụm mật khẩu là không mở lại được** — cất một bản ngoài Render.
+
+Mở lại: tải mọi file `.lsbak` vào một thư mục rồi chạy trong `backend/`:
+
+```bash
+BACKUP_PASSPHRASE="..." node tools/restoreBackup.js ./tai-ve ./da-mo
+# nạp luôn vào một database trống (có dữ liệu thì công cụ từ chối):
+BACKUP_PASSPHRASE="..." node tools/restoreBackup.js ./tai-ve ./da-mo "mongodb://127.0.0.1:27017"
+```
 
 ## 🔑 Biến môi trường (`.env`, xem thêm `ex.env`)
 

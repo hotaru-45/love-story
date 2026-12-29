@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { CloudOff, Heart, RotateCcw } from 'lucide-react'
+import { CloudOff, RotateCcw } from 'lucide-react'
+import PageLoading from './PageLoading'
 import { LoveStoryDataContext } from '../hooks/loveStoryDataContext'
 import {
   fetchLoveStoryPage,
+  takeLoveStoryPage,
   fileUrl,
   audioUrl,
   uploadImage as uploadImageRequest,
@@ -92,7 +94,7 @@ export default function LoveStoryDataProvider({ children }) {
   // state trong callback của promise (không set đồng bộ trong effect).
   useEffect(() => {
     let cancelled = false
-    fetchLoveStoryPage()
+    takeLoveStoryPage()
       .then((data) => {
         if (!cancelled) setPage(data)
       })
@@ -190,20 +192,7 @@ export default function LoveStoryDataProvider({ children }) {
   )
 
   if (loading && !page) {
-    return (
-      <div
-        role="status"
-        className="flex min-h-svh w-full items-center justify-center bg-night px-6 text-blush"
-      >
-        <div className="flex flex-col items-center gap-5">
-          <Heart className="h-8 w-8 animate-pulse text-rose-400" fill="currentColor" aria-hidden="true" />
-          <p className="font-display text-xl italic text-mist">Đang mở lại kỷ niệm của hai người…</p>
-          <p className="max-w-xs text-center text-xs text-dusk">
-            Lần đầu có thể mất vài chục giây vì máy chủ đang thức dậy.
-          </p>
-        </div>
-      </div>
-    )
+    return <PageLoading />
   }
 
   if (error && !page) {

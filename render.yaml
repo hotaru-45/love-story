@@ -49,6 +49,9 @@ services:
         sync: false
       - key: NOTIFY_TO
         sync: false
+      # Sao lưu tự động hằng tuần, mã hoá bằng cụm này (xem backend/services/backup.js)
+      - key: BACKUP_PASSPHRASE
+        sync: false
       # Web Push (sinh bằng: npx web-push generate-vapid-keys); SUBJECT dạng mailto:...
       - key: VAPID_PUBLIC_KEY
         sync: false

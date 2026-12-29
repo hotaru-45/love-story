@@ -21,6 +21,9 @@ const POLL_MS = 30_000
 const sortNotes = (list) =>
   [...list].sort((a, b) => Number(b.pinned) - Number(a.pinned) || (a.created_at < b.created_at ? 1 : -1))
 
+// Poll 30s thường trả y như cũ: giữ nguyên tham chiếu để React khỏi vẽ lại cả trang.
+const keepSame = (next) => (prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next)
+
 // Dữ liệu điểm danh + note chung. Tự làm mới mỗi 30s khi tab đang mở và ngay
 // khi quay lại tab — để thấy người kia vừa điểm danh / vừa viết note.
 export default function DailyProvider({ children }) {
@@ -44,9 +47,9 @@ export default function DailyProvider({ children }) {
     try {
       const [s, n, q] = await Promise.allSettled([fetchCheckInStatus(), fetchSharedNotes(), fetchDailyQuestion()])
       if (stale()) return
-      if (s.status === 'fulfilled') setStatus(s.value)
-      if (n.status === 'fulfilled') setNotes(sortNotes(n.value))
-      if (q.status === 'fulfilled') setQuestion(q.value)
+      if (s.status === 'fulfilled') setStatus(keepSame(s.value))
+      if (n.status === 'fulfilled') setNotes(keepSame(sortNotes(n.value)))
+      if (q.status === 'fulfilled') setQuestion(keepSame(q.value))
       const failed = s.status === 'rejected' ? s.reason : null
       setError(failed ? failed.message || 'Không tải được dữ liệu' : null)
     } finally {
