@@ -1,4 +1,4 @@
-import{G as e,H as t,U as n,y as r}from"./index-b7FVJZmK.js";var i={"&":`&amp;`,"<":`&lt;`,">":`&gt;`,'"':`&quot;`,"'":`&#39;`};function a(e){return String(e??``).replace(/[&<>"']/g,e=>i[e])}var o=e=>e?String(e).slice(0,10).split(`-`).reverse().join(`/`):``,s=e=>`<p class="pre">${a(e)}</p>`,c=`
+import{K as e,U as t,W as n,y as r}from"./index-P0zWMf9K.js";var i={"&":`&amp;`,"<":`&lt;`,">":`&gt;`,'"':`&quot;`,"'":`&#39;`};function a(e){return String(e??``).replace(/[&<>"']/g,e=>i[e])}var o=e=>e?String(e).slice(0,10).split(`-`).reverse().join(`/`):``,s=e=>`<p class="pre">${a(e)}</p>`,c=`
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#0d0a10;color:#f6e9ee;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:760px;margin:0 auto;padding:48px 20px 96px}
@@ -23,6 +23,7 @@ figcaption{font-size:13px;color:#cdbcc7;margin-top:6px}
 .two{display:grid;gap:12px}@media(min-width:620px){.two{grid-template-columns:1fr 1fr}}
 .tag{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;background:rgba(230,196,138,.15);color:#f3dfb8}
 .debt{background:#efe5d2;color:#3e3025}.debt .eyebrow{color:#7d2b22}
+.debt .reply{background:#fffdf8;color:#2c3e57;padding:14px 16px;margin:14px 0 0}.debt .reply .eyebrow{color:#2c3e57}
 footer{margin-top:80px;text-align:center;color:#a08d99;font-size:13px}
 @media print{body{background:#fff;color:#000}.card,.msg{background:#f4f4f4;color:#000}}
 `;function l(e,t,n){return n?`<section id="${e}"><h2>${a(t)}</h2>${n}</section>`:``}function u(e,t,n){let r=e&&t.get(e);return r?`<img src="${r}" alt="${a(n)}" loading="lazy">`:``}function d(e,t){let n=e&&t.get(e);return n?`<audio controls preload="none" src="${n}"></audio>`:``}function f(e,t){let n=e.settings,r=n.couple_person1||`Anh`,i=n.couple_person2||`Em`,f=e=>e===`male`?r:e===`female`?i:``,p=e.chapters.map(e=>`<article class="card">
@@ -39,7 +40,7 @@ footer{margin-top:80px;text-align:center;color:#a08d99;font-size:13px}
         ${e.content?s(e.content):``}${d(e.voice_url,t)}<p style="text-align:right;font-style:italic">— ${a(e.author_name||f(e.author_partner))}</p></div>`).join(``),x=e.debt?`<div class="card debt"><p class="eyebrow">Thiệp cưới chưa từng gửi</p>
         <h3>${a(e.debt.invitation.groom||r)} &amp; ${a(e.debt.invitation.bride||i)}</h3>
         ${e.debt.invitation.verse?s(e.debt.invitation.verse):``}</div>
-        ${e.debt.items.map(e=>`<div class="card debt"><p class="eyebrow">Anh nợ em · chưa trả</p><h3>${a(e.title)}</h3>${e.body?s(e.body):``}</div>`).join(``)}`:``,S=n.final_letter_paragraphs?.length?`<div class="paper">${n.final_letter_title?`<h3>${a(n.final_letter_title)}</h3>`:``}${n.final_letter_paragraphs.map(s).join(``)}${n.final_letter_signature?`<p style="text-align:right;font-style:italic">${a(n.final_letter_signature)}</p>`:``}</div>`:``,C=[[`chuong`,`Những chương kỷ niệm`,p],[`anh`,`Ảnh`,h],[`tin-nhan`,`Tin nhắn`,g],[`tra-loi`,`Sổ câu trả lời`,_],[`note`,`Note`,v],[`muon-lam`,`Những điều muốn làm`,y],[`thu`,`Thư hẹn giờ`,b],[`no`,`Anh nợ em`,x],[`loi-cuoi`,`Lời cuối`,S]].filter(([,,e])=>e),w=e.checkin?`<p class="center muted">${e.checkin.full_days} ngày cùng điểm danh · chuỗi dài nhất ${e.checkin.best_streak} ngày</p>`:``;return`<!DOCTYPE html>
+        ${e.debt.items.map(e=>`<div class="card debt"><p class="eyebrow">Anh nợ em · chưa trả</p><h3>${a(e.title)}</h3>${e.body?s(e.body):``}${e.reply?`<div class="reply"><p class="eyebrow">${a(e.reply_name||i)} viết lại</p>${s(e.reply)}</div>`:``}</div>`).join(``)}`:``,S=n.final_letter_paragraphs?.length?`<div class="paper">${n.final_letter_title?`<h3>${a(n.final_letter_title)}</h3>`:``}${n.final_letter_paragraphs.map(s).join(``)}${n.final_letter_signature?`<p style="text-align:right;font-style:italic">${a(n.final_letter_signature)}</p>`:``}</div>`:``,C=[[`chuong`,`Những chương kỷ niệm`,p],[`anh`,`Ảnh`,h],[`tin-nhan`,`Tin nhắn`,g],[`tra-loi`,`Sổ câu trả lời`,_],[`note`,`Note`,v],[`muon-lam`,`Những điều muốn làm`,y],[`thu`,`Thư hẹn giờ`,b],[`no`,`Anh nợ em`,x],[`loi-cuoi`,`Lời cuối`,S]].filter(([,,e])=>e),w=e.checkin?`<p class="center muted">${e.checkin.full_days} ngày cùng điểm danh · chuỗi dài nhất ${e.checkin.best_streak} ngày</p>`:``;return`<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${a(r)} &amp; ${a(i)} · Bản lưu trữ</title><style>${c}</style></head>
 <body><main>
