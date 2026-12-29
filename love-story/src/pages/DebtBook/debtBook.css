@@ -281,10 +281,8 @@ html:has(.debt-page)::-webkit-scrollbar-thumb {
   background: rgba(168, 134, 79, 0.55);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .debt-page * {
-    scroll-behavior: auto;
-  }
+.reduce-motion .debt-page * {
+  scroll-behavior: auto;
 }
 
 /* ---------- Thiệp 12×17 cm (tải ảnh / in) ---------- */
@@ -456,11 +454,4 @@ html:has(.debt-page)::-webkit-scrollbar-thumb {
 .lite-mode .debt-stamp__paid,
 .lite-mode .debt-stamp__unpaid {
   transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .day-window__fade,
-  .debt-stamp__paid,
-  .debt-stamp__unpaid {
-    transition: none;
-  }
 }

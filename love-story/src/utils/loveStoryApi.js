@@ -538,6 +538,33 @@ export async function markPingsSeen() {
 }
 
 // ── Một năm của mình ─────────────────────────────────────────────────────────
+const PREFERENCE_FIELDS = `
+  can_save
+  values { theme hue backdrop ambience headingFont music reducedMotion performanceMode }
+`
+
+export async function fetchPreferences() {
+  const data = await graphqlRequest(`query { Preferences_mine { ${PREFERENCE_FIELDS} } }`)
+  return data.Preferences_mine
+}
+
+// `change`: chỉ các mục vừa đổi.
+export async function savePreferences(change) {
+  const data = await graphqlRequest(
+    `mutation (
+      $theme: String, $hue: Int, $backdrop: String, $ambience: String, $headingFont: String
+      $music: Boolean, $reducedMotion: Boolean, $performanceMode: Boolean
+    ) {
+      Preferences_save(
+        theme: $theme, hue: $hue, backdrop: $backdrop, ambience: $ambience, headingFont: $headingFont
+        music: $music, reducedMotion: $reducedMotion, performanceMode: $performanceMode
+      ) { ${PREFERENCE_FIELDS} }
+    }`,
+    change,
+  )
+  return data.Preferences_save
+}
+
 export async function fetchWrapped() {
   const data = await graphqlRequest(`query { Wrapped_summary {
     male_name female_name start_date today days_together

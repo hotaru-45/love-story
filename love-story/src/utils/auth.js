@@ -17,9 +17,20 @@ export function getTenant() {
   }
 }
 
+// Id tài khoản đang đăng nhập, đọc từ token (server mới là nơi kiểm tra chữ ký).
+export function getUserId() {
+  try {
+    return JSON.parse(atob(getToken().split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || null
+  } catch {
+    return null
+  }
+}
+
 export function isAuthenticated() {
   return Boolean(getToken())
 }
+
+export const LOGIN_EVENT = 'love-story-login'
 
 export function setAuthenticated(token, tenant) {
   try {
@@ -28,6 +39,7 @@ export function setAuthenticated(token, tenant) {
   } catch {
     // localStorage unavailable (private mode, quota) — session stays in-memory only
   }
+  window.dispatchEvent(new Event(LOGIN_EVENT))
 }
 
 export function clearAuthenticated() {

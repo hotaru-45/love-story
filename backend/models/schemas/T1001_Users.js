@@ -45,6 +45,10 @@ var schema = new mongoose.Schema(
             type: Object,
             description: 'Thông tin người dùng',
         },
+        preferences: {
+            type: Object,
+            description: 'cài đặt web của tài khoản: trang trí, nhạc nền, hiệu ứng, hiệu năng (xem graphql/utils/preferences.js)',
+        },
         store_id: {
             type: String,
             default: '',

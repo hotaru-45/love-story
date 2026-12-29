@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
 import { MapPin } from 'lucide-react'
+import { usePreferences } from '../../hooks/preferencesContext'
 import { useLoveStoryData } from '../../hooks/loveStoryDataContext'
 import { useUnlockSystem } from '../../hooks/unlockContext'
 import SectionHeading from '../ui/SectionHeading'
@@ -29,7 +29,7 @@ function popupNode(place, onOpen) {
 export default function PlacesMap({ onOpenStory }) {
   const { stories } = useLoveStoryData()
   const { isUnlocked } = useUnlockSystem()
-  const reduceMotion = useReducedMotion()
+  const { reducedMotion: reduceMotion } = usePreferences()
   const sectionRef = useRef(null)
   const mapEl = useRef(null)
   const mapRef = useRef(null)

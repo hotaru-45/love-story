@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { useReducedMotion } from 'framer-motion'
 import { Mic, RotateCcw, Square, Trash2 } from 'lucide-react'
+import { usePreferences } from '../../hooks/preferencesContext'
 import useVoiceRecorder from '../../hooks/useVoiceRecorder'
 import VoicePlayer from './VoicePlayer'
 import { formatTime } from './formatTime'
@@ -11,7 +11,7 @@ const MAX_MS = 180000
 // value: File vừa ghi (chưa upload) | null. existingUrl: ghi âm đã lưu trước đó.
 export default function VoiceRecorder({ value, existingUrl, onChange, onRemoveExisting, tone = 'light' }) {
   const rec = useVoiceRecorder({ maxMs: MAX_MS })
-  const reduceMotion = useReducedMotion()
+  const { reducedMotion: reduceMotion } = usePreferences()
   const onChangeRef = useRef(onChange)
 
   useEffect(() => {

@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Archive, Feather, Gauge, Lock, Music, Palette, PenLine, X } from 'lucide-react'
 import { usePreferences } from '../hooks/preferencesContext'
+import { SAVE_NOTES } from '../utils/accountPrefs'
 import LazyMount from './ui/LazyMount'
 import NotificationToggle from './pwa/NotificationToggle'
 
@@ -41,7 +42,7 @@ function Toggle({ icon: Icon, label, description, checked, onChange }) {
 }
 
 export default function SettingsPanel({ onClose, onOpenStudio, onRelock }) {
-  const { music, reducedMotion, performanceMode, setMusic, setReducedMotion, setPerformanceMode } = usePreferences()
+  const { music, reducedMotion, performanceMode, accountSave, setMusic, setReducedMotion, setPerformanceMode } = usePreferences()
   const [contentEditorOpen, setContentEditorOpen] = useState(false)
   const [archiveOpen, setArchiveOpen] = useState(false)
 
@@ -97,6 +98,7 @@ export default function SettingsPanel({ onClose, onOpenStudio, onRelock }) {
             checked={performanceMode}
             onChange={setPerformanceMode}
           />
+          <p role="status" className="px-4 pb-1 pt-2 text-xs leading-relaxed text-dusk">{SAVE_NOTES[accountSave]}</p>
           <NotificationToggle />
         </div>
 

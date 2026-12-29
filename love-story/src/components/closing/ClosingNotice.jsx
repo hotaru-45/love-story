@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { HeartCrack } from 'lucide-react'
+import { usePreferences } from '../../hooks/preferencesContext'
 import { timeLeft } from './countdown'
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -173,7 +174,7 @@ export default function ClosingNotice() {
   const [now, setNow] = useState(() => Date.now())
   const [dismissed, setDismissed] = useState(false)
   const buttonRef = useRef(null)
-  const still = useReducedMotion()
+  const { reducedMotion: still } = usePreferences()
   const left = timeLeft(now)
   const show = !dismissed && left.active
 

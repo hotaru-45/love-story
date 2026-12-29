@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { motion } from 'framer-motion'
 import { Check, RotateCcw, X } from 'lucide-react'
 import { usePreferences } from '../hooks/preferencesContext'
+import { SAVE_NOTES } from '../utils/accountPrefs'
 import { AMBIENCES, BACKDROPS, DEFAULT_APPEARANCE, HEADING_FONTS, THEMES, themeColors, themeSwatch } from '../utils/theme'
 
 function Group({ title, hint, children }) {
@@ -103,7 +104,7 @@ function HueSlider({ hue: saved, panelRef, onCommit }) {
 
 // Bảng "Trang trí": không che trang, để đổi tới đâu thấy ngay tới đó.
 export default function ThemeStudio({ onClose }) {
-  const { theme, hue, backdrop, ambience, headingFont, reducedMotion, lite, setAppearance } = usePreferences()
+  const { theme, hue, backdrop, ambience, headingFont, reducedMotion, lite, accountSave, setAppearance } = usePreferences()
   const closeRef = useRef(null)
   const panelRef = useRef(null)
 
@@ -214,7 +215,7 @@ export default function ThemeStudio({ onClose }) {
           </div>
         </Group>
 
-        <p className="mt-6 text-xs leading-relaxed text-dusk">Lựa chọn được lưu trên máy này, nên mỗi người có thể trang trí một kiểu.</p>
+        <p role="status" className="mt-6 text-xs leading-relaxed text-dusk">{SAVE_NOTES[accountSave]}</p>
       </div>
     </motion.aside>
   )

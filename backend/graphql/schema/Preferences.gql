@@ -1,0 +1,35 @@
+type PreferenceValues {
+    theme: String
+    hue: Int
+    backdrop: String
+    ambience: String
+    headingFont: String
+    music: Boolean
+    reducedMotion: Boolean
+    performanceMode: Boolean
+}
+
+type AccountPreferences {
+    # false: tài khoản xem, cài đặt chỉ nằm trên máy
+    can_save: Boolean
+    # Mục nào null là tài khoản chưa từng chỉnh.
+    values: PreferenceValues
+}
+
+type Query {
+    Preferences_mine: AccountPreferences
+}
+
+type Mutation {
+    # Chỉ gửi mục vừa đổi, các mục khác giữ nguyên.
+    Preferences_save(
+        theme: String
+        hue: Int
+        backdrop: String
+        ambience: String
+        headingFont: String
+        music: Boolean
+        reducedMotion: Boolean
+        performanceMode: Boolean
+    ): AccountPreferences
+}

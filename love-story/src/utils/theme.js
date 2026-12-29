@@ -1,5 +1,5 @@
 // "Trang trí": bộ màu, nền, hiệu ứng bay và phông tiêu đề do mỗi người tự chọn.
-// Lưu trên từng máy (PreferencesProvider). Component không cần biết gì: mọi màu
+// Lưu theo tài khoản (hooks/useAccountPrefs.js). Component không cần biết gì: mọi màu
 // đều đi qua token --color-* ở styles/index.css, ở đây chỉ ghi đè token đó.
 
 // `accent`/`base`/`gold`/`aura`: góc màu OKLCH của màu nhấn, nền, chữ phụ và quầng

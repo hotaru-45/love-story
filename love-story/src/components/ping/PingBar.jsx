@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Heart } from 'lucide-react'
 import useResource from '../../hooks/useResource'
+import { usePreferences } from '../../hooks/preferencesContext'
 import { useDaily } from '../../hooks/dailyContext'
 import { useLoveStoryData } from '../../hooks/loveStoryDataContext'
 import { fetchPingStatus, markPingsSeen, sendPing } from '../../utils/loveStoryApi'
@@ -39,7 +40,7 @@ export default function PingBar() {
   const { data, setData, error: loadError, reload } = useResource(fetchPingStatus)
   const { status } = useDaily()
   const { coupleInfo } = useLoveStoryData()
-  const reduceMotion = useReducedMotion()
+  const { reducedMotion: reduceMotion } = usePreferences()
   const [sending, setSending] = useState(null)
   const [justSent, setJustSent] = useState(null)
   const [error, setError] = useState(null)

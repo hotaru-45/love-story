@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Download, ImageDown, PenLine, Printer, Undo2 } from 'lucide-react'
 import { usePreferences } from '../../hooks/preferencesContext'
 import { deckleClip } from './paper'
@@ -12,10 +12,9 @@ const EASE = [0.22, 1, 0.36, 1]
 // Tấm thiệp cưới không bao giờ được gửi (spec §6.3):
 // sealed → opening (nắp lật, thiệp trượt lên) → veiled (giấy can) → open.
 export default function WeddingInvitation({ invitation, canWrite, onEdit }) {
-  const { reducedMotion: prefReduced, lite } = usePreferences()
-  const sysReduced = useReducedMotion()
+  const { lite } = usePreferences()
   // spec §3: giảm chuyển động hoặc chế độ nhẹ thì mở thiệp ngay, không diễn hoạt.
-  const still = prefReduced || lite || sysReduced
+  const still = lite
   const [phase, setPhase] = useState('sealed')
   // Cất thiệp vào lại thì đưa focus về phong bì (lần đầu vào trang thì không).
   const [resealed, setResealed] = useState(false)

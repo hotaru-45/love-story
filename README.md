@@ -46,7 +46,7 @@ ngày, cảm xúc, câu hỏi mỗi ngày (kèm **đoán câu trả lời của 
 cho chương, trang **Một năm của mình** (`/#/nam-cua-minh`), **tải bản lưu trữ** một file
 HTML tự chứa mở offline (Cài đặt → Tải bản lưu trữ), PWA + Web Push, trang ẩn `/#/no`.
 
-**Trang trí** (nút bảng màu): bộ màu, nền, hiệu ứng bay, phông tiêu đề, lưu theo từng máy
+**Cài đặt** và **Trang trí** (nút bảng màu: bộ màu, nền, hiệu ứng bay, phông tiêu đề) lưu theo tài khoản
 (`love-story/src/utils/theme.js`). Hình minh hoạ 3D: Fluent Emoji của Microsoft, giấy phép MIT.
 
 Thiết kế và plan: [`docs/superpowers/`](docs/superpowers).
