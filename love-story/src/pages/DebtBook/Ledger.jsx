@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Feather, Plus } from 'lucide-react'
+import BlankReceipt from './BlankReceipt'
 import DebtReceipt from './DebtReceipt'
 import DebtReply from './DebtReply'
 
@@ -22,6 +23,7 @@ export default function Ledger({ items, canWrite, canReply, onAdd, onEdit, onDel
           {items.length ? `${items.length} tờ giấy nợ, tất cả đều chưa trả` : 'Chưa có tờ giấy nợ nào'}
         </p>
         {replies > 0 && <p className="mt-1 text-sm text-[#2c3e57]">Em đã viết lại dưới {replies} tờ</p>}
+        {items.length > 0 && <p className="mt-4 text-sm italic text-dust">Chạm vào con dấu để thử trả một món.</p>}
       </div>
 
       <div className="mx-auto mt-14 max-w-5xl">
@@ -57,6 +59,9 @@ export default function Ledger({ items, canWrite, canReply, onAdd, onEdit, onDel
                 </motion.li>
               ))}
             </AnimatePresence>
+            <li className="debt-pair">
+              <BlankReceipt number={items.length + 1} />
+            </li>
           </ol>
         )}
 

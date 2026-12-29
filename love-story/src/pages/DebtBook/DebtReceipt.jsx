@@ -1,6 +1,7 @@
 import { Popconfirm } from 'antd'
 import { PenLine, Trash2 } from 'lucide-react'
 import { debtIcon } from './debtIcons'
+import DebtStamp from './DebtStamp'
 import { DEBT_LABEL } from './paper'
 import { DEBT_DAY_TEXT } from '../../utils/debtDay'
 
@@ -40,7 +41,7 @@ export default function DebtReceipt({ item, number, canWrite, onEdit, onDelete }
       )}
 
       <div className="relative z-[1] mt-auto pt-6">
-        <div className="flex items-end justify-between gap-3">
+        <DebtStamp title={item.title}>
           <dl className="space-y-1 text-[12px] text-umber/80">
             <div className="flex gap-1.5 whitespace-nowrap">
               <dt>Ngày lập:</dt>
@@ -51,13 +52,8 @@ export default function DebtReceipt({ item, number, canWrite, onEdit, onDelete }
               <dd className="font-semibold">kiếp sau</dd>
             </div>
           </dl>
-          <span className="stamp shrink-0" role="img" aria-label="Chưa trả">
-            <span className="text-[15px] font-extrabold uppercase tracking-[0.18em]" aria-hidden="true">
-              Chưa trả
-            </span>
-          </span>
-        </div>
-        <p className="mt-3 text-right font-script text-3xl leading-none text-umber/85">{item.author_name}</p>
+        </DebtStamp>
+        <p className="mt-1 text-right font-script text-3xl leading-none text-umber/85">{item.author_name}</p>
 
         {canWrite && item.is_mine && (
           <div className="mt-4 flex justify-end gap-1 border-t border-dashed border-umber/20 pt-3">

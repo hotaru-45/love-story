@@ -363,3 +363,104 @@ html:has(.debt-page)::-webkit-scrollbar-thumb {
     print-color-adjust: exact;
   }
 }
+
+/* ---------- Con dấu bấm được ---------- */
+.debt-stamp {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+}
+.debt-stamp__unpaid,
+.debt-stamp__paid {
+  transition: opacity 0.9s ease;
+}
+/* "Đã trả" dùng mực xanh đen, khác hẳn son đỏ; đóng xuống nhanh, phai đi chậm */
+.debt-stamp__paid {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  border-color: #2c3e57;
+  color: #2c3e57;
+  opacity: 0;
+}
+.debt-stamp[data-paid='true'] .debt-stamp__paid {
+  opacity: 0.9;
+  transition-duration: 0.15s;
+}
+.debt-stamp[data-paid='true'] .debt-stamp__unpaid {
+  opacity: 0;
+  transition-duration: 0.15s;
+}
+
+/* ---------- Tờ để trống ---------- */
+.debt-blank {
+  border: 1px dashed rgba(62, 48, 37, 0.4);
+  background: rgba(241, 232, 214, 0.35);
+}
+.debt-blank__lines {
+  background: repeating-linear-gradient(180deg, transparent 0 39px, rgba(62, 48, 37, 0.22) 39px 40px);
+}
+
+/* ---------- Một ngày bình thường ---------- */
+.day-window {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.day-window__fade {
+  transition: opacity 1.4s ease;
+}
+.day-window__gone-cup {
+  opacity: 0;
+}
+.day-window[data-scene='4'] .day-window__her-cup {
+  opacity: 0;
+}
+.day-window[data-scene='4'] .day-window__gone-cup {
+  opacity: 1;
+}
+/* Điện thoại: cửa sổ ở nửa trên, nền đặc để chữ cuộn qua không lẫn vào hình */
+.day-stage {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 44svh;
+  margin-inline: -1.5rem; /* phủ hết lề px-6 của section */
+  padding: 4.5rem 1.5rem 1rem;
+  background: linear-gradient(180deg, var(--ash) 88%, transparent);
+}
+.day-scene {
+  display: flex;
+  min-height: 62svh;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (min-width: 48rem) {
+  .day-stage {
+    height: 100svh;
+    margin-inline: 0;
+    padding: 18svh 0;
+    background: none;
+  }
+  .day-scene {
+    min-height: 90svh;
+  }
+}
+.lite-mode .day-window__fade,
+.lite-mode .debt-stamp__paid,
+.lite-mode .debt-stamp__unpaid {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .day-window__fade,
+  .debt-stamp__paid,
+  .debt-stamp__unpaid {
+    transition: none;
+  }
+}

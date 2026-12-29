@@ -18,6 +18,7 @@ import Gate from './Gate'
 import Hero from './Hero'
 import Wardrobe from './Wardrobe'
 import Rituals from './Rituals'
+import OrdinaryDay from './OrdinaryDay'
 import Afterword from './Afterword'
 import WeddingInvitation from './WeddingInvitation'
 import Ledger from './Ledger'
@@ -122,6 +123,7 @@ export default function DebtBookPage() {
 
   const page = state.page
   const total = page?.items.length || 0
+  const replies = page?.items.filter((i) => i.reply).length || 0
 
   return (
     <div className={`debt-page ${lite ? 'lite-mode' : ''}`}>
@@ -183,7 +185,9 @@ export default function DebtBookPage() {
             </div>
           )}
 
-          <Afterword total={total} signature={page.invitation.groom} />
+          <OrdinaryDay />
+
+          <Afterword total={total} replies={replies} signature={page.invitation.groom} />
 
           <footer className="relative z-10 flex flex-wrap items-center justify-center gap-2 bg-[#1e1610] px-6 pb-12 pt-2 text-sm text-vellum/80">
             {page.can_write && (
