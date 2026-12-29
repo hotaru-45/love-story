@@ -1,0 +1,1 @@
+import{a as e}from"./rolldown-runtime-Cyuzqnbw.js";import{f as t}from"./react-vendor-DB1UAMWK.js";var n=e(t(),1),r=(0,n.createContext)(null);function i(){let e=(0,n.useContext)(r);if(!e)throw Error(`useLoveStoryData must be used within LoveStoryDataProvider`);return e}export{i as n,r as t};

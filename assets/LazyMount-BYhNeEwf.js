@@ -1,0 +1,1 @@
+import{a as e}from"./rolldown-runtime-Cyuzqnbw.js";import{f as t,l as n}from"./react-vendor-DB1UAMWK.js";var r=e(t(),1),i=n();function a({when:e,children:t}){let[n,a]=(0,r.useState)(e);return e&&!n&&a(!0),n?(0,i.jsx)(r.Suspense,{fallback:null,children:t}):null}export{a as t};
